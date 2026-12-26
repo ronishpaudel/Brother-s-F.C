@@ -279,6 +279,11 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: transform 280ms var(--ease-editorial);
+}
+
+.brand:hover .brand-crest img {
+  transform: scale(1.07);
 }
 
 .brand-text {
@@ -457,6 +462,20 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
 .notif-trigger__icon {
   font-size: 19px;
   color: var(--crimson-bright);
+  transform-origin: top center;
+  transition: transform 260ms var(--ease-editorial);
+}
+
+.notif-trigger:hover .notif-trigger__icon {
+  animation: bellNudge 460ms var(--ease-editorial);
+}
+
+@keyframes bellNudge {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(14deg); }
+  55% { transform: rotate(-11deg); }
+  80% { transform: rotate(6deg); }
+  100% { transform: rotate(0deg); }
 }
 
 .site-header.is-scrolled .notif-trigger__icon {
@@ -706,10 +725,13 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
 }
 
 .unread-dot {
+  position: relative;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--crimson);
+  box-shadow: 0 0 0 0 rgba(200, 16, 46, 0.45);
+  animation: pulseDot 2.4s ease-out infinite;
 }
 
 .notif-item__title {
@@ -742,8 +764,16 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   transition: color 150ms ease;
 }
 
+.notif-panel__all .material-symbols-outlined {
+  transition: transform 220ms var(--ease-editorial);
+}
+
 .notif-panel__all:hover {
   color: var(--crimson);
+}
+
+.notif-panel__all:hover .material-symbols-outlined {
+  transform: translateX(4px);
 }
 
 /* ==========================================================================
@@ -790,6 +820,19 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
 .btn--ghost:hover {
   border-color: var(--ink-primary);
   background: var(--bg-canvas);
+}
+
+.btn .material-symbols-outlined {
+  transition: transform 240ms var(--ease-editorial);
+}
+
+.btn--primary:hover .material-symbols-outlined {
+  transform: translateY(-1px) scale(1.1);
+}
+
+.btn--white:hover .material-symbols-outlined,
+.btn--ghost:hover .material-symbols-outlined {
+  transform: translate(3px, -3px);
 }
 
 .btn--white {
@@ -905,6 +948,20 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   height: 8px;
   border-radius: 50%;
   background: var(--crimson-bright);
+  box-shadow: 0 0 0 0 rgba(224, 26, 52, 0.55);
+  animation: pulseDot 2.6s ease-out infinite;
+}
+
+@keyframes pulseDot {
+  0% {
+    box-shadow: 0 0 0 0 rgba(224, 26, 52, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(224, 26, 52, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(224, 26, 52, 0);
+  }
 }
 
 .hero-title {
@@ -1080,12 +1137,28 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #ffffff;
-  transition: background-color 180ms ease, border-color 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms var(--ease-editorial);
+}
+
+.carousel-btn .material-symbols-outlined {
+  transition: transform 220ms var(--ease-editorial);
 }
 
 .carousel-btn:hover {
   background: var(--crimson);
   border-color: var(--crimson);
+}
+
+.carousel-btn:active {
+  transform: scale(0.94);
+}
+
+#carouselPrev:hover .material-symbols-outlined {
+  transform: translateX(-2.5px);
+}
+
+#carouselNext:hover .material-symbols-outlined {
+  transform: translateX(2.5px);
 }
 
 .stage-3d {
@@ -1384,8 +1457,27 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
 }
 
 .stat-cell {
+  position: relative;
   padding: 28px 24px;
   border-right: 1px solid var(--border-hairline);
+  transition: background-color 220ms ease;
+}
+
+.stat-cell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--crimson);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms var(--ease-editorial);
+}
+
+.stat-cell:hover::before {
+  transform: scaleX(1);
 }
 
 .stat-cell:last-child {
@@ -1396,6 +1488,11 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   color: var(--crimson);
   font-size: 22px;
   margin-bottom: 12px;
+  transition: transform 260ms var(--ease-editorial);
+}
+
+.stat-cell:hover .stat-cell__icon {
+  transform: translateY(-3px) scale(1.1);
 }
 
 .stat-cell__value {
@@ -1577,6 +1674,24 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  transition: color 180ms ease;
+}
+
+.honour-row__score .material-symbols-outlined {
+  transition: transform 240ms var(--ease-editorial);
+}
+
+.honour-row:hover .honour-row__year {
+  color: var(--crimson);
+}
+
+.honour-row:hover .honour-row__score {
+  color: var(--ink-primary);
+}
+
+.honour-row:hover .honour-row__score .material-symbols-outlined,
+.honour-row.is-active .honour-row__score .material-symbols-outlined {
+  transform: translateX(4px);
 }
 
 .honour-row.is-active .honour-row__score {
@@ -1797,6 +1912,12 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-sm);
+  transition: transform 220ms var(--ease-editorial), border-color 180ms ease;
+}
+
+.swatch:hover {
+  transform: translateY(-2px);
+  border-color: var(--ink-primary);
 }
 
 .swatch__chip {
@@ -1804,6 +1925,11 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   height: 22px;
   border-radius: 3px;
   flex-shrink: 0;
+  transition: transform 220ms var(--ease-editorial);
+}
+
+.swatch:hover .swatch__chip {
+  transform: scale(1.12);
 }
 
 .swatch__chip--white {
@@ -1863,6 +1989,14 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   border: 1px solid var(--border-hairline);
   color: var(--crimson);
   font-size: 20px;
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, transform 240ms var(--ease-editorial);
+}
+
+.pillar-item:hover .pillar-item__icon {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #ffffff;
+  transform: translateY(-2px);
 }
 
 .pillar-item__title {
@@ -1870,6 +2004,12 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   font-size: 15px;
   font-weight: 700;
   color: var(--ink-primary);
+  transition: transform 240ms var(--ease-editorial), color 180ms ease;
+}
+
+.pillar-item:hover .pillar-item__title {
+  color: var(--crimson);
+  transform: translateX(3px);
 }
 
 .pillar-item__desc {
@@ -2033,8 +2173,31 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   color: var(--ink-secondary);
 }
 
+.footer-links a {
+  position: relative;
+  padding-bottom: 3px;
+  transition: color 180ms ease;
+}
+
+.footer-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--crimson);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms var(--ease-editorial);
+}
+
 .footer-links a:hover {
   color: var(--crimson);
+}
+
+.footer-links a:hover::after {
+  transform: scaleX(1);
 }
 
 .footer-copy {
@@ -2265,6 +2428,12 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
 
   .parallax-img {
     transform: none !important;
+  }
+
+  .eyebrow__dot,
+  .unread-dot,
+  .notif-trigger:hover .notif-trigger__icon {
+    animation: none !important;
   }
 }
 
