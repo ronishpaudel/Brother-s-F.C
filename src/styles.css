@@ -147,6 +147,11 @@ html[lang='ne'] .brand-name {
   font-size: 19px;
 }
 
+.site-header.is-scrolled .brand-name,
+html[lang='ne'] .site-header.is-scrolled .brand-name {
+  color: var(--ink-primary);
+}
+
 .container {
   width: min(var(--container-max), calc(100% - 48px));
   margin-inline: auto;
@@ -2322,43 +2327,161 @@ html[lang='ne'] .brand-name {
 
 @media (max-width: 720px) {
   .container {
-    width: min(var(--container-max), calc(100% - 32px));
+    width: calc(100% - 28px);
   }
 
   .header-inner {
-    width: calc(100% - 32px);
+    width: calc(100% - 28px);
+    height: 62px;
+    gap: 8px;
+  }
+
+  .site-header.is-scrolled {
+    padding-top: 10px;
   }
 
   .site-header.is-scrolled .header-inner {
-    width: calc(100% - 32px);
-    padding: 0 12px 0 16px;
+    width: calc(100% - 28px);
+    height: 54px;
+    padding: 0 10px 0 12px;
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .brand-crest {
+    width: 32px;
+    height: 32px;
+  }
+
+  .site-header.is-scrolled .brand-crest {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
+  .brand-name,
+  .site-header.is-scrolled .brand-name {
+    font-size: 17px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html[lang='ne'] .brand-name,
+  html[lang='ne'] .site-header.is-scrolled .brand-name {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .brand-sub {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
   }
 
   .site-nav {
     display: none;
   }
 
-  .menu-trigger {
-    display: inline-flex;
+  .header-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .lang-toggle,
+  .site-header.is-scrolled .lang-toggle {
+    height: 32px;
+    padding: 2px;
+  }
+
+  .lang-toggle__btn {
+    height: 26px;
+    min-width: 28px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+
+  .notif-trigger,
+  .site-header.is-scrolled .notif-trigger {
+    height: 32px;
+    padding: 0 9px;
+    gap: 5px;
+  }
+
+  .notif-trigger__icon {
+    font-size: 17px;
   }
 
   .notif-trigger__label {
     display: none;
   }
 
-  .notif-trigger {
-    padding: 0 10px;
+  .notif-badge {
+    min-width: 17px;
+    height: 17px;
+    font-size: 10px;
+    padding: 0 4px;
+  }
+
+  .menu-trigger,
+  .site-header.is-scrolled .menu-trigger {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+  }
+
+  .menu-trigger .material-symbols-outlined {
+    font-size: 19px;
+  }
+
+  .notif-panel,
+  .site-header.is-scrolled .notif-panel {
+    top: 72px;
+    right: 14px;
+    width: calc(100vw - 28px);
+  }
+
+  .hero-actions {
+    gap: 10px;
+  }
+
+  .hero-actions .btn {
+    height: 42px;
+    padding: 0 16px;
+    font-size: 13.5px;
   }
 
   .hero-meta {
+    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .hero-meta__item dd {
+    font-size: 13px;
   }
 
   .honours-section,
   .news-section,
   .club-section {
-    padding: 68px 0;
+    padding: 64px 0;
+  }
+
+  .matchday-section {
+    padding: 44px 0;
+  }
+
+  .stat-cell {
+    padding: 20px 16px;
   }
 
   .news-card,
@@ -2367,20 +2490,47 @@ html[lang='ne'] .brand-name {
   }
 
   .news-card--featured .news-card__body {
-    padding: 24px;
+    padding: 22px;
   }
 
   .honour-row {
-    grid-template-columns: 52px 1fr;
-    gap: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 16px 14px;
+  }
+
+  .honour-row.is-active {
+    padding-left: 16px;
+  }
+
+  .honour-row__year {
+    font-size: 18px;
   }
 
   .honour-row__score {
-    grid-column: 2;
+    margin-top: 2px;
   }
 
   .matchday-card {
-    padding: 22px;
+    padding: 20px;
+  }
+
+  .fixture-teams {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .fixture-vs {
+    display: none;
+  }
+
+  .fixture-details {
+    width: 100%;
+    justify-content: space-between;
+    gap: 14px;
   }
 
   .fixture-time {
@@ -2388,12 +2538,35 @@ html[lang='ne'] .brand-name {
   }
 
   .swatch-strip {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .swatch {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .swatch__chip {
+    width: 16px;
+    height: 16px;
+  }
+
+  .swatch__name {
+    font-size: 11px;
+  }
+
+  .swatch__hex {
+    font-size: 10px;
   }
 
   .toast-notice {
-    right: 16px;
-    bottom: 16px;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    width: auto;
+    padding: 11px 12px 11px 0;
+    gap: 10px;
   }
 
   /* Full-width & full-height edge-to-edge modal on mobile */
