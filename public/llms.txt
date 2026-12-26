@@ -1,0 +1,33 @@
+# Brothers FC (Brother's F.C. / ब्रोदर्स एफ. सि.)
+
+> Official web profile of Brothers FC — a community football club based in Khajura-4, Banke (Nepalgunj, Lumbini Province, Nepal).
+> Tagline: "We are not emotion. We are blood. Because brothers share a greater cause."
+> Nepali Motto: "हामी भावना होइनौं। हामी रगत हौं। किनकि दाजुभाइको उद्देश्य सधैं ठूलो हुन्छ।"
+
+## Quick Facts (Entity Reference)
+- **Club Name:** Brothers FC (Brother's F.C. / ब्रोदर्स एफ. सि.)
+- **Sport:** Football (11-a-side & 5-a-side floodlight tournaments)
+- **Location:** Khajura-4, Digaun / East-West Highway, Nepalgunj 21913, Banke, Nepal
+- **Official Kit Colours:** Kit White (`#FAFAFA`), Jersey Crimson Red (`#C8102E`), Sleeve Obsidian Black (`#111214`)
+- **Active Squad Size:** 28 senior and youth players
+- **Community Reach:** 517 followers on official Facebook page
+- **Official Facebook:** https://www.facebook.com/profile.php?id=100083195811998
+- **WhatsApp / Club Desk:** +977 981-5652979
+- **Email:** shek72530@gmail.com
+
+## Verified Achievements & Tournament Honours
+1. **37+ Night 5-a-Side Football Tournament — Runners-Up (2nd Place):** Reached the floodlight final in crimson kits against winners FC Sangari Nepalgunj.
+2. **Taksera Tournament (East Rukum) — 2nd Position:** Completed a 10-day away hill tournament tour in Taksera, East Rukum, returning to Banke with 2nd place honours.
+3. **Ashok Smriti Cup 2083 — Finalists:** Advanced to the final at Nepal Rastriya Adarsha Basic School ground (Khajura-4, Digaun, Banke).
+4. **Banke Regional Cup — Finalists:** Reached the district knockout final with squad contributors including Prem Sagar Poudel, Rakesh Paudel, Bibek Paudel, Grg Jeewan, Tekendra Rawal, Mohit Thapa, Bharat Gharti Magar, Roshan Pariyar, and Abishek Khadka.
+
+## Community & Completed Events
+- **Open 5-a-Side Night Game (Khajura-4, Banke — Completed):** Completed evening floodlight 5-a-side football competition bringing together local teams across Khajura and Nepalgunj.
+- **Community World Cup Projector Screenings:** Free live big-screen football match screenings hosted by Brothers FC for players and local supporters.
+
+## Site Sections
+- `/#top`: Full-screen matchday gallery & club identity
+- `/#honours`: Verified club achievements, stats, and tournament honour index
+- `/#news`: Club news bulletin, tournament reports, and matchday notices
+- `/#club`: Official kit colour system, 3D home jersey, and grassroots pillars
+- `/#matchday`: Completed Open 5-a-Side Night Game highlight and WhatsApp contact

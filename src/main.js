@@ -1,0 +1,816 @@
+import { HERO_SLIDES, HONOURS, NEWS_ITEMS, INITIAL_NOTIFICATIONS } from './data.js';
+import { TRANSLATIONS, toNepaliDigits } from './i18n.js';
+import { initJerseyScene } from './three/jerseyScene.js';
+import { initHeroAmbientScene } from './three/heroAmbientScene.js';
+
+const savedLang = (() => {
+  try {
+    return localStorage.getItem('brothersfc_lang') === 'ne' ? 'ne' : 'en';
+  } catch {
+    return 'en';
+  }
+})();
+
+const state = {
+  lang: savedLang,
+  activeHonourId: HONOURS[0].id,
+  activeFilter: 'all',
+  notifications: INITIAL_NOTIFICATIONS.map((n) => ({ ...n })),
+  reminderSet: false,
+  openArticleId: null,
+  carouselIndex: 0,
+};
+
+function t(key) {
+  return TRANSLATIONS[state.lang]?.[key] ?? TRANSLATIONS.en[key] ?? '';
+}
+
+function pick(field) {
+  if (field && typeof field === 'object' && !Array.isArray(field)) {
+    return field[state.lang] ?? field.en;
+  }
+  return field;
+}
+
+function formatNum(value, pad = 0) {
+  const padded = pad ? String(value).padStart(pad, '0') : String(value);
+  return state.lang === 'ne' ? toNepaliDigits(padded) : padded;
+}
+
+/* ==========================================================================
+   DOM References
+   ========================================================================== */
+const scrollProgressBar = document.getElementById('scrollProgressBar');
+const siteHeader = document.getElementById('siteHeader');
+const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+const langButtons = Array.from(document.querySelectorAll('[data-lang]'));
+
+const notifTrigger = document.getElementById('notifTrigger');
+const notifPanel = document.getElementById('notifPanel');
+const notifBadge = document.getElementById('notifBadge');
+const notifStatusText = document.getElementById('notifStatusText');
+const notifList = document.getElementById('notifList');
+const markAllReadBtn = document.getElementById('markAllReadBtn');
+const closeNotifBtn = document.getElementById('closeNotifBtn');
+const viewAllNewsLink = document.getElementById('viewAllNewsLink');
+
+const menuTrigger = document.getElementById('menuTrigger');
+const mobileNav = document.getElementById('mobileNav');
+
+const honoursList = document.getElementById('honoursList');
+const honourSpotlight = document.getElementById('honourSpotlight');
+const honourPhoto = document.getElementById('honourPhoto');
+const spotlightYear = document.getElementById('spotlightYear');
+const spotlightScore = document.getElementById('spotlightScore');
+const spotlightTitle = document.getElementById('spotlightTitle');
+const spotlightDesc = document.getElementById('spotlightDesc');
+const spotlightVenue = document.getElementById('spotlightVenue');
+const spotlightOpponent = document.getElementById('spotlightOpponent');
+
+const newsGrid = document.getElementById('newsGrid');
+const filterTabs = Array.from(document.querySelectorAll('.filter-tab'));
+
+const breakingToast = document.getElementById('breakingToast');
+const toastMessage = document.getElementById('toastMessage');
+const toastReadBtn = document.getElementById('toastReadBtn');
+const toastDismissBtn = document.getElementById('toastDismissBtn');
+
+const articleModal = document.getElementById('articleModal');
+const modalCard = document.getElementById('modalCard');
+const modalCategory = document.getElementById('modalCategory');
+const modalTitle = document.getElementById('modalTitle');
+const modalMeta = document.getElementById('modalMeta');
+const modalImageWrap = document.getElementById('modalImageWrap');
+const modalImage = document.getElementById('modalImage');
+const modalBody = document.getElementById('modalBody');
+const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+const matchReminderBtn = document.getElementById('matchReminderBtn');
+const jerseyCanvas = document.getElementById('jerseyCanvas');
+const heroAmbientCanvas = document.getElementById('heroAmbientCanvas');
+const jerseyViewBtns = Array.from(document.querySelectorAll('[data-jersey-view]'));
+const jerseyNumBtns = Array.from(document.querySelectorAll('[data-jersey-num]'));
+const jerseySpinToggle = document.getElementById('jerseySpinToggle');
+
+const heroCarousel = document.getElementById('heroCarousel');
+const carouselViewport = document.getElementById('carouselViewport');
+const carouselTag = document.getElementById('carouselTag');
+const carouselTitle = document.getElementById('carouselTitle');
+const carouselCounter = document.getElementById('carouselCounter');
+const carouselDots = document.getElementById('carouselDots');
+const carouselPrev = document.getElementById('carouselPrev');
+const carouselNext = document.getElementById('carouselNext');
+
+let jerseyViewer = null;
+let carouselApi = null;
+
+/* ==========================================================================
+   Language Application (English / Nepali)
+   ========================================================================== */
+function applyLanguage(nextLang) {
+  state.lang = nextLang === 'ne' ? 'ne' : 'en';
+  document.documentElement.lang = state.lang;
+  document.title = t('pageTitle');
+
+  try {
+    localStorage.setItem('brothersfc_lang', state.lang);
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+
+  langButtons.forEach((btn) => {
+    const active = btn.dataset.lang === state.lang;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    const translated = t(key);
+    if (translated) el.textContent = translated;
+  });
+
+  // Update stat counters immediately in selected script
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const target = Number(el.dataset.count);
+    const pad = Number(el.dataset.pad || 0);
+    const suffix = el.dataset.suffix || '';
+    el.textContent = `${formatNum(target, pad)}${suffix}`;
+  });
+
+  // Update reminder button label if active
+  if (state.reminderSet && matchReminderBtn) {
+    matchReminderBtn.innerHTML = `
+      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <span>${t('reminderActive')}</span>
+    `;
+  }
+
+  carouselApi?.refreshText();
+  renderHonours();
+  renderNews();
+  renderNotifications();
+
+  if (state.openArticleId && !articleModal.hidden) {
+    openArticleModal(state.openArticleId, false);
+  }
+
+  if (!breakingToast.hidden) {
+    toastMessage.textContent = state.reminderSet ? t('toastReminder') : t('toastInitial');
+  }
+}
+
+langButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (btn.dataset.lang !== state.lang) {
+      applyLanguage(btn.dataset.lang);
+    }
+  });
+});
+
+/* ==========================================================================
+   Honours Cabinet Rendering & Selection
+   ========================================================================== */
+function renderHonours() {
+  honoursList.innerHTML = '';
+
+  HONOURS.forEach((item) => {
+    const isActive = item.id === state.activeHonourId;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `honour-row${isActive ? ' is-active' : ''}`;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(isActive));
+    btn.dataset.honourId = item.id;
+
+    btn.innerHTML = `
+      <span class="honour-row__year">${pick(item.year)}</span>
+      <span>
+        <span class="honour-row__title">${pick(item.title)}</span>
+        <span class="honour-row__sub">${pick(item.competition)} · ${pick(item.opponent)}</span>
+      </span>
+      <span class="honour-row__score">
+        <span>${pick(item.score)}</span>
+        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+      </span>
+    `;
+
+    btn.addEventListener('click', () => selectHonour(item.id));
+    honoursList.appendChild(btn);
+  });
+
+  updateHonourSpotlight(false);
+}
+
+function selectHonour(id) {
+  if (state.activeHonourId === id) return;
+  state.activeHonourId = id;
+
+  honoursList.querySelectorAll('.honour-row').forEach((row) => {
+    const active = row.dataset.honourId === id;
+    row.classList.toggle('is-active', active);
+    row.setAttribute('aria-selected', String(active));
+  });
+
+  updateHonourSpotlight(true);
+}
+
+function updateHonourSpotlight(animate) {
+  const honour = HONOURS.find((h) => h.id === state.activeHonourId) || HONOURS[0];
+  if (!honour) return;
+
+  const applyText = () => {
+    spotlightYear.textContent = pick(honour.year);
+    spotlightScore.textContent = pick(honour.score);
+    spotlightTitle.textContent = pick(honour.title);
+    spotlightDesc.textContent = pick(honour.desc);
+    spotlightVenue.textContent = pick(honour.venue);
+    spotlightOpponent.textContent = pick(honour.opponent);
+
+    if (honourPhoto && honour.image) {
+      honourPhoto.src = honour.image;
+      honourPhoto.alt = honour.imageAlt || pick(honour.title);
+    }
+  };
+
+  if (animate) {
+    honourSpotlight.style.opacity = '0.35';
+    if (honourPhoto) honourPhoto.style.opacity = '0.45';
+    window.setTimeout(() => {
+      applyText();
+      honourSpotlight.style.opacity = '1';
+      if (honourPhoto) honourPhoto.style.opacity = '1';
+    }, 120);
+  } else {
+    applyText();
+  }
+}
+
+/* ==========================================================================
+   News Grid Rendering & Category Filtering
+   ========================================================================== */
+function renderNews() {
+  const filtered =
+    state.activeFilter === 'all'
+      ? NEWS_ITEMS
+      : NEWS_ITEMS.filter((item) => item.category === state.activeFilter);
+
+  newsGrid.innerHTML = '';
+
+  filtered.forEach((article, idx) => {
+    const isFeatured = state.activeFilter === 'all' && article.featured;
+    const card = document.createElement('article');
+    card.className = `news-card${isFeatured ? ' news-card--featured' : ''} is-visible`;
+    card.style.setProperty('--delay', `${idx * 65}ms`);
+
+    card.innerHTML = `
+      <div class="news-card__media">
+        <img src="${article.image}" alt="${article.imageAlt}" loading="lazy" />
+      </div>
+      <div class="news-card__body">
+        <div class="news-card__meta">
+          <span class="news-chip">
+            <span class="material-symbols-outlined" aria-hidden="true">${article.icon}</span>
+            ${pick(article.categoryLabel)}
+          </span>
+          <span>${pick(article.date)}</span>
+        </div>
+        <h3 class="news-card__title">${pick(article.title)}</h3>
+        <p class="news-card__excerpt">${pick(article.excerpt)}</p>
+        <button type="button" class="news-card__action" data-article-id="${article.id}">
+          <span>${t('readNotice')}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+        </button>
+      </div>
+    `;
+
+    card.querySelector('[data-article-id]').addEventListener('click', () => {
+      openArticleModal(article.id);
+    });
+
+    newsGrid.appendChild(card);
+  });
+}
+
+filterTabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    const nextFilter = tab.dataset.filter;
+    if (state.activeFilter === nextFilter) return;
+    state.activeFilter = nextFilter;
+
+    filterTabs.forEach((tb) => {
+      const active = tb.dataset.filter === nextFilter;
+      tb.classList.toggle('is-active', active);
+      tb.setAttribute('aria-selected', String(active));
+    });
+
+    renderNews();
+  });
+});
+
+/* ==========================================================================
+   Club News Notification Center & Breaking Toast
+   ========================================================================== */
+function renderNotifications() {
+  const unreadCount = state.notifications.filter((n) => n.unread).length;
+
+  notifBadge.textContent = formatNum(unreadCount);
+  notifBadge.hidden = unreadCount === 0;
+  notifStatusText.textContent =
+    unreadCount === 0
+      ? t('allReadStatus')
+      : unreadCount === 1
+        ? t('unreadSingle')
+        : t('unreadPlural')(unreadCount);
+
+  markAllReadBtn.hidden = unreadCount === 0;
+
+  notifList.innerHTML = '';
+
+  state.notifications.forEach((notice) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `notif-item${notice.unread ? ' is-unread' : ''}`;
+
+    btn.innerHTML = `
+      <span class="notif-item__icon material-symbols-outlined" aria-hidden="true">
+        ${notice.icon}
+      </span>
+      <div>
+        <div class="notif-item__top">
+          <span class="notif-item__type">${pick(notice.type)}</span>
+          <span class="notif-item__time">
+            ${pick(notice.time)}
+            ${notice.unread ? '<span class="unread-dot" aria-label="Unread"></span>' : ''}
+          </span>
+        </div>
+        <p class="notif-item__title">${pick(notice.title)}</p>
+        <p class="notif-item__summary">${pick(notice.summary)}</p>
+      </div>
+    `;
+
+    btn.addEventListener('click', () => {
+      notice.unread = false;
+      renderNotifications();
+      closeNotifPanel();
+      if (notice.articleId) {
+        openArticleModal(notice.articleId);
+      }
+    });
+
+    li.appendChild(btn);
+    notifList.appendChild(li);
+  });
+}
+
+function toggleNotifPanel(forceState) {
+  const willOpen = typeof forceState === 'boolean' ? forceState : notifPanel.hidden;
+  notifPanel.hidden = !willOpen;
+  notifTrigger.setAttribute('aria-expanded', String(willOpen));
+}
+
+function closeNotifPanel() {
+  toggleNotifPanel(false);
+}
+
+notifTrigger.addEventListener('click', (event) => {
+  event.stopPropagation();
+  toggleNotifPanel();
+});
+
+closeNotifBtn.addEventListener('click', closeNotifPanel);
+
+markAllReadBtn.addEventListener('click', () => {
+  state.notifications.forEach((n) => {
+    n.unread = false;
+  });
+  renderNotifications();
+});
+
+viewAllNewsLink.addEventListener('click', closeNotifPanel);
+
+document.addEventListener('click', (event) => {
+  if (!notifPanel.hidden && !notifPanel.contains(event.target) && !notifTrigger.contains(event.target)) {
+    closeNotifPanel();
+  }
+});
+
+/* Breaking Toast Notification */
+let toastArticleId = 'night-5a-side-result';
+let toastTimer = null;
+
+function showToast(message, articleId = null) {
+  toastMessage.textContent = message;
+  toastArticleId = articleId;
+  toastReadBtn.hidden = !articleId;
+  breakingToast.hidden = false;
+
+  if (toastTimer) window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    hideToast();
+  }, 8500);
+}
+
+function hideToast() {
+  breakingToast.hidden = true;
+  if (toastTimer) {
+    window.clearTimeout(toastTimer);
+    toastTimer = null;
+  }
+}
+
+toastDismissBtn.addEventListener('click', hideToast);
+
+toastReadBtn.addEventListener('click', () => {
+  hideToast();
+  if (toastArticleId) {
+    const linked = state.notifications.find((n) => n.articleId === toastArticleId);
+    if (linked) {
+      linked.unread = false;
+      renderNotifications();
+    }
+    openArticleModal(toastArticleId);
+  }
+});
+
+/* Matchday Reminder Button */
+matchReminderBtn.addEventListener('click', () => {
+  if (state.reminderSet) return;
+  state.reminderSet = true;
+
+  matchReminderBtn.innerHTML = `
+    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+    <span>${t('reminderActive')}</span>
+  `;
+
+  state.notifications.unshift({
+    id: `rem-${Date.now()}`,
+    articleId: 'open-5a-side-announcement',
+    type: { en: TRANSLATIONS.en.reminderNotifType, ne: TRANSLATIONS.ne.reminderNotifType },
+    icon: 'notifications_active',
+    time: { en: TRANSLATIONS.en.reminderNotifTime, ne: TRANSLATIONS.ne.reminderNotifTime },
+    unread: true,
+    title: { en: TRANSLATIONS.en.reminderNotifTitle, ne: TRANSLATIONS.ne.reminderNotifTitle },
+    summary: { en: TRANSLATIONS.en.reminderNotifSummary, ne: TRANSLATIONS.ne.reminderNotifSummary },
+  });
+
+  renderNotifications();
+  showToast(t('toastReminder'), 'open-5a-side-announcement');
+});
+
+/* ==========================================================================
+   Accessible Article Reader Modal
+   ========================================================================== */
+function openArticleModal(articleId, focusModal = true) {
+  const article = NEWS_ITEMS.find((item) => item.id === articleId);
+  if (!article) return;
+
+  state.openArticleId = articleId;
+  modalCategory.textContent = `${pick(article.categoryLabel)} · ${t('modalBrandSuffix')}`;
+  modalTitle.textContent = pick(article.title);
+  modalMeta.textContent = `${pick(article.date)} · ${pick(article.readTime)}`;
+
+  if (article.image) {
+    modalImage.src = article.image;
+    modalImage.alt = article.imageAlt;
+    modalImageWrap.hidden = false;
+  } else {
+    modalImageWrap.hidden = true;
+  }
+
+  const paragraphs = pick(article.body) || [];
+  modalBody.innerHTML = paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join('');
+
+  articleModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  if (focusModal) {
+    modalCard?.focus({ preventScroll: true });
+  }
+}
+
+function closeArticleModal() {
+  articleModal.hidden = true;
+  state.openArticleId = null;
+  document.body.style.overflow = '';
+}
+
+modalCloseBtn.addEventListener('click', closeArticleModal);
+
+articleModal.addEventListener('click', (event) => {
+  if (event.target === articleModal) {
+    closeArticleModal();
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    if (!articleModal.hidden) closeArticleModal();
+    if (!notifPanel.hidden) closeNotifPanel();
+  }
+});
+
+/* Mobile Navigation Drawer */
+menuTrigger.addEventListener('click', () => {
+  const willOpen = mobileNav.hidden;
+  mobileNav.hidden = !willOpen;
+  menuTrigger.setAttribute('aria-expanded', String(willOpen));
+});
+
+mobileNav.querySelectorAll('a').forEach((link) => {
+  link.addEventListener('click', () => {
+    mobileNav.hidden = true;
+    menuTrigger.setAttribute('aria-expanded', 'false');
+  });
+});
+
+/* ==========================================================================
+   Scroll Choreography: Intersection Reveals, Count-Up, Progress & Parallax
+   ========================================================================== */
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function initScrollReveals() {
+  const revealNodes = document.querySelectorAll('[data-reveal]');
+
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    revealNodes.forEach((node) => node.classList.add('is-visible'));
+    return;
+  }
+
+  const revealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.14, rootMargin: '0px 0px -40px 0px' }
+  );
+
+  revealNodes.forEach((node) => revealObserver.observe(node));
+}
+
+function initStatCounters() {
+  const statNodes = document.querySelectorAll('[data-count]');
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+
+  const animateValue = (el) => {
+    const target = Number(el.dataset.count);
+    const pad = Number(el.dataset.pad || 0);
+    const suffix = el.dataset.suffix || '';
+    const duration = 900;
+    const start = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(eased * target);
+      el.textContent = `${formatNum(current, pad)}${suffix}`;
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      }
+    };
+
+    requestAnimationFrame(step);
+  };
+
+  const statObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        animateValue(entry.target);
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.45 }
+  );
+
+  statNodes.forEach((node) => statObserver.observe(node));
+}
+
+function initActiveSectionSpy() {
+  const sections = ['honours', 'news', 'club', 'matchday']
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  const updateActive = () => {
+    const marker = window.scrollY + window.innerHeight * 0.34;
+    let activeId = '';
+
+    for (const sec of sections) {
+      if (sec.offsetTop <= marker) {
+        activeId = sec.id;
+      }
+    }
+
+    navLinks.forEach((link) => {
+      link.classList.toggle('is-active', activeId !== '' && link.getAttribute('href') === `#${activeId}`);
+    });
+  };
+
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
+}
+
+function initScrollLinkedEffects() {
+  const parallaxImgs = Array.from(document.querySelectorAll('.parallax-img'));
+  let ticking = false;
+
+  const update = () => {
+    const scrollY = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = docHeight > 0 ? Math.min(Math.max(scrollY / docHeight, 0), 1) : 0;
+
+    scrollProgressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    siteHeader.classList.toggle('is-scrolled', scrollY > 36);
+
+    if (!prefersReducedMotion) {
+      const vh = window.innerHeight;
+      parallaxImgs.forEach((img) => {
+        const rect = img.parentElement.getBoundingClientRect();
+        if (rect.bottom < -40 || rect.top > vh + 40) return;
+        const speed = Number(img.dataset.parallax || 0.06);
+        const centerOffset = rect.top + rect.height / 2 - vh / 2;
+        const shift = Math.max(-28, Math.min(28, centerOffset * speed * -1));
+        img.style.transform = `scale(1.08) translate3d(0, ${shift.toFixed(1)}px, 0)`;
+      });
+    }
+
+    ticking = false;
+  };
+
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  update();
+}
+
+/* ==========================================================================
+   Hero Full-Viewport Background Image Carousel
+   ========================================================================== */
+function initHeroCarousel() {
+  if (!heroCarousel || !carouselViewport || HERO_SLIDES.length === 0) return null;
+
+  let autoTimer = null;
+  let touchStartX = 0;
+
+  carouselViewport.innerHTML = '';
+  carouselDots.innerHTML = '';
+
+  const slideEls = HERO_SLIDES.map((slide, idx) => {
+    const el = document.createElement('div');
+    el.className = `carousel-slide${idx === 0 ? ' is-active' : ''}`;
+    el.innerHTML = `<img src="${slide.src}" alt="${slide.alt}" loading="${idx === 0 ? 'eager' : 'lazy'}" />`;
+    carouselViewport.appendChild(el);
+    return el;
+  });
+
+  const dotEls = HERO_SLIDES.map((slide, idx) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = `carousel-dot${idx === 0 ? ' is-active' : ''}`;
+    dot.setAttribute('role', 'tab');
+    dot.setAttribute('aria-selected', String(idx === 0));
+    dot.setAttribute('aria-label', `Show slide ${idx + 1}: ${slide.title.en}`);
+    dot.addEventListener('click', () => {
+      goTo(idx);
+      restartAuto();
+    });
+    carouselDots.appendChild(dot);
+    return dot;
+  });
+
+  function updateUI() {
+    const slide = HERO_SLIDES[state.carouselIndex];
+    slideEls.forEach((el, idx) => el.classList.toggle('is-active', idx === state.carouselIndex));
+    dotEls.forEach((dot, idx) => {
+      const active = idx === state.carouselIndex;
+      dot.classList.toggle('is-active', active);
+      dot.setAttribute('aria-selected', String(active));
+    });
+
+    carouselTag.textContent = pick(slide.tag);
+    carouselTitle.textContent = pick(slide.title);
+    carouselCounter.textContent = `${formatNum(state.carouselIndex + 1, 2)} / ${formatNum(
+      HERO_SLIDES.length,
+      2
+    )}`;
+  }
+
+  function goTo(index) {
+    state.carouselIndex = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
+    updateUI();
+  }
+
+  function stopAuto() {
+    if (autoTimer) {
+      window.clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  }
+
+  function restartAuto() {
+    stopAuto();
+    if (prefersReducedMotion) return;
+    autoTimer = window.setInterval(() => goTo(state.carouselIndex + 1), 5400);
+  }
+
+  carouselPrev?.addEventListener('click', () => {
+    goTo(state.carouselIndex - 1);
+    restartAuto();
+  });
+
+  carouselNext?.addEventListener('click', () => {
+    goTo(state.carouselIndex + 1);
+    restartAuto();
+  });
+
+  heroCarousel.addEventListener('mouseenter', stopAuto);
+  heroCarousel.addEventListener('mouseleave', restartAuto);
+
+  heroCarousel.addEventListener(
+    'touchstart',
+    (e) => {
+      touchStartX = e.changedTouches[0]?.clientX ?? 0;
+    },
+    { passive: true }
+  );
+
+  heroCarousel.addEventListener(
+    'touchend',
+    (e) => {
+      const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX;
+      if (Math.abs(dx) > 40) {
+        goTo(dx < 0 ? state.carouselIndex + 1 : state.carouselIndex - 1);
+        restartAuto();
+      }
+    },
+    { passive: true }
+  );
+
+  updateUI();
+  restartAuto();
+
+  return { refreshText: updateUI };
+}
+
+/* ==========================================================================
+   Three.js Experiences (9/10 Stadium Flare Fume + Interactive Full 3D Jersey)
+   ========================================================================== */
+function initThreeExperiences() {
+  initHeroAmbientScene(heroAmbientCanvas);
+
+  jerseyViewer = initJerseyScene(jerseyCanvas, {
+    onAutoRotateChange(isRotating) {
+      if (!jerseySpinToggle) return;
+      jerseySpinToggle.classList.toggle('is-active', isRotating);
+      jerseySpinToggle.setAttribute('aria-pressed', String(isRotating));
+    },
+  });
+
+  jerseyViewBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const view = btn.dataset.jerseyView;
+      jerseyViewer?.setView(view);
+      jerseyViewBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+    });
+  });
+
+  jerseySpinToggle?.addEventListener('click', () => {
+    const rotating = jerseyViewer?.toggleAutoRotate();
+    if (rotating) {
+      jerseyViewBtns.forEach((b) => b.classList.remove('is-active'));
+    }
+  });
+
+  jerseyNumBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const num = btn.dataset.jerseyNum;
+      jerseyViewer?.setNumber(num);
+      jerseyNumBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+    });
+  });
+}
+
+/* ==========================================================================
+   Bootstrap
+   ========================================================================== */
+carouselApi = initHeroCarousel();
+applyLanguage(state.lang);
+initScrollReveals();
+initStatCounters();
+initActiveSectionSpy();
+initScrollLinkedEffects();
+initThreeExperiences();
+
+// Subtle club breaking-news toast appears shortly after page settles
+window.setTimeout(() => {
+  showToast(t('toastInitial'), 'night-5a-side-result');
+}, 1400);
