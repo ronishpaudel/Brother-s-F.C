@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Honours &amp; Trophies — Brothers FC Khajura</title>
+    <meta
+      name="description"
+      content="Complete honours cabinet and verified tournament finals of Brothers FC (ब्रोदर्स एफ. सि.), Khajura-4, Banke."
+    />
+    <meta name="theme-color" content="#c8102e" />
+    <link rel="canonical" href="https://brothers-fc.ronishpaudel.com.np/honours" />
+    <meta property="og:url" content="https://brothers-fc.ronishpaudel.com.np/honours" />
+    <meta property="og:title" content="Honours &amp; Trophies — Brothers FC Khajura" />
+    <meta property="og:image" content="https://brothers-fc.ronishpaudel.com.np/images/fb/award-stage.jpg" />
+
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/images/brothers-logo.svg" />
+    <link rel="apple-touch-icon" href="/images/pwa-192.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..600,0..1,-50..200&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body class="subpage-body">
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress__bar" id="scrollProgressBar"></div>
+    </div>
+
+    <header class="site-header" id="siteHeader">
+      <div class="container header-inner">
+        <a href="/" class="brand" aria-label="Brothers FC Home">
+          <span class="brand-crest">
+            <img src="/images/brothers-logo.svg" alt="Brother's F.C. Official Crest" width="38" height="38" />
+          </span>
+          <span class="brand-text">
+            <span class="brand-name" data-i18n="brandName">BROTHERS FC</span>
+            <span class="brand-sub" data-i18n="brandSub">KHAJURA-4 · BANKE</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/honours" class="nav-link is-active" data-i18n="navHonours">Honours</a>
+          <a href="/news" class="nav-link" data-i18n="navNews">News</a>
+          <a href="/#club" class="nav-link" data-i18n="navIdentity">Identity</a>
+          <a href="/#matchday" class="nav-link" data-i18n="navMatchday">Matchday</a>
+        </nav>
+
+        <div class="header-actions">
+          <div class="lang-toggle" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-toggle__btn is-active" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-toggle__btn" data-lang="ne" aria-pressed="false">ने</button>
+          </div>
+
+          <button type="button" class="notif-trigger" id="pwaAlertsTopBtn" aria-label="Enable push notifications">
+            <span class="material-symbols-outlined notif-trigger__icon" aria-hidden="true">notifications_active</span>
+            <span class="notif-trigger__label" data-i18n="pwaEnableAlerts">Push Alerts</span>
+          </button>
+
+          <button type="button" class="menu-trigger" id="menuTrigger" aria-expanded="false" aria-controls="mobileNav" aria-label="Toggle menu">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-nav" id="mobileNav" hidden>
+        <div class="container mobile-nav__inner">
+          <a href="/" class="mobile-nav__link" data-i18n="backToHome">Back to Home</a>
+          <a href="/honours" class="mobile-nav__link" data-i18n="navHonours">Honours</a>
+          <a href="/news" class="mobile-nav__link" data-i18n="mobileNews">News &amp; Notices</a>
+          <a href="/#club" class="mobile-nav__link" data-i18n="mobileIdentity">Kit &amp; Identity</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="subpage-hero">
+        <div class="container">
+          <a href="/" class="back-link">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span data-i18n="backToHome">Back to Home</span>
+          </a>
+          <p class="section-kicker section-kicker--crimson" data-i18n="honoursKicker">CLUB ACHIEVEMENTS</p>
+          <h1 class="subpage-title" data-i18n="honoursTitle">HONOURS CABINET</h1>
+          <p class="subpage-sub" data-i18n="honoursPageSub">
+            Complete verified record of every final, podium finish, and tournament milestone achieved by Brothers FC.
+          </p>
+        </div>
+        <div class="jersey-stripe-bar" aria-hidden="true"></div>
+      </section>
+
+      <!-- Full Honours Archive -->
+      <section class="archive-section archive-section--chalk">
+        <div class="container">
+          <div class="stats-strip" id="honoursStatsStrip">
+            <div class="stat-cell">
+              <span class="stat-cell__icon material-symbols-outlined" aria-hidden="true">emoji_events</span>
+              <div class="stat-cell__value" id="statFinalsVal">04</div>
+              <div class="stat-cell__label" data-i18n="statFinals">Tournament Finals</div>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-cell__icon material-symbols-outlined" aria-hidden="true">military_tech</span>
+              <div class="stat-cell__value" id="statPodiumsVal">02</div>
+              <div class="stat-cell__label" data-i18n="statPodiums">Runner-Up Finishes</div>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-cell__icon material-symbols-outlined" aria-hidden="true">groups</span>
+              <div class="stat-cell__value" id="statSquadVal">28</div>
+              <div class="stat-cell__label" data-i18n="statSquad">Squad Players</div>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-cell__icon material-symbols-outlined" aria-hidden="true">public</span>
+              <div class="stat-cell__value" id="statFollowersVal">517</div>
+              <div class="stat-cell__label" data-i18n="statFollowers">Facebook Supporters</div>
+            </div>
+          </div>
+
+          <div class="honours-cards-grid" id="honoursArchiveGrid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <div class="footer-brand__row">
+            <img src="/images/brothers-logo.svg" alt="Brother's F.C. Crest" class="footer-crest" width="30" height="30" />
+            <span class="brand-name" data-i18n="brandName">BROTHERS FC</span>
+          </div>
+          <p class="footer-note" data-i18n="footerNote">ब्रोदर्स एफ. सि. · Khajura-4, Banke · Nepalgunj, Nepal · Jay Brother’s FC</p>
+        </div>
+        <div class="footer-links">
+          <a href="/" data-i18n="backToHome">Back to Home</a>
+          <a href="/honours" data-i18n="navHonours">Honours</a>
+          <a href="/news" data-i18n="navNews">News</a>
+          <a href="https://www.facebook.com/profile.php?id=100083195811998" target="_blank" rel="noopener noreferrer">Facebook</a>
+        </div>
+        <p class="footer-copy" data-i18n="footerCopy">&copy; 2026 Brothers FC Khajura. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <!-- Honour Detail Modal -->
+    <div class="modal-backdrop" id="honourModal" role="dialog" aria-modal="true" aria-labelledby="honourModalTitle" hidden>
+      <article class="modal-card" id="honourModalCard" tabindex="-1">
+        <div class="modal-card__head">
+          <span class="modal-category" id="honourModalMeta"></span>
+          <button type="button" class="icon-btn" id="honourModalCloseBtn" aria-label="Close">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <h2 class="modal-title" id="honourModalTitle"></h2>
+        <div class="modal-meta" id="honourModalSub"></div>
+        <div class="modal-image-wrap" id="honourModalImgWrap" hidden>
+          <img id="honourModalImg" alt="" />
+        </div>
+        <div class="modal-body" id="honourModalBody"></div>
+      </article>
+    </div>
+
+    <script type="module" src="./src/honoursPage.js"></script>
+  </body>
+</html>

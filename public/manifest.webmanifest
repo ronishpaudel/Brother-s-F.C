@@ -1,0 +1,25 @@
+{
+  "name": "Brothers FC · Khajura-4, Banke",
+  "short_name": "Brothers FC",
+  "description": "We are not emotion. We are blood. Official PWA of Brothers FC (ब्रोदर्स एफ. सि.), Khajura-4, Banke — honours, matchday news, and club notices.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0e0f12",
+  "theme_color": "#c8102e",
+  "icons": [
+    {
+      "src": "/images/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "rewrites": [
+    { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/news", "destination": "/news.html" },
+    { "source": "/honours", "destination": "/honours.html" }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/content.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=30, s-maxage=30" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+import { inject } from '@vercel/analytics';
+import { getBundledContent, loadClubContent } from './contentLoader.js';
+import { TRANSLATIONS } from './i18n.js';
+import { arePwaAlertsEnabled, enablePwaAlerts, initPwa } from './pwa.js';
+
+inject();
+initPwa();
+
+const savedLang = (() => {
+  try {
+    return localStorage.getItem('brothersfc_lang') === 'ne' ? 'ne' : 'en';
+  } catch {
+    return 'en';
+  }
+})();
+
+const state = {
+  lang: savedLang,
+  newsItems: getBundledContent().newsItems,
+  activeFilter: 'all',
+  query: '',
+  openArticleId: null,
+};
+
+function t(key) {
+  return TRANSLATIONS[state.lang]?.[key] ?? TRANSLATIONS.en[key] ?? '';
+}
+
+function pick(field) {
+  if (field && typeof field === 'object' && !Array.isArray(field)) {
+    return field[state.lang] ?? field.en;
+  }
+  return field;
+}
+
+const scrollProgressBar = document.getElementById('scrollProgressBar');
+const siteHeader = document.getElementById('siteHeader');
+const langButtons = Array.from(document.querySelectorAll('[data-lang]'));
+const filterTabs = Array.from(document.querySelectorAll('.filter-tab'));
+const newsSearchInput = document.getElementById('newsSearchInput');
+const newsArchiveGrid = document.getElementById('newsArchiveGrid');
+const newsEmptyState = document.getElementById('newsEmptyState');
+const menuTrigger = document.getElementById('menuTrigger');
+const mobileNav = document.getElementById('mobileNav');
+const pwaAlertsTopBtn = document.getElementById('pwaAlertsTopBtn');
+
+const articleModal = document.getElementById('articleModal');
+const modalCard = document.getElementById('modalCard');
+const modalCategory = document.getElementById('modalCategory');
+const modalTitle = document.getElementById('modalTitle');
+const modalMeta = document.getElementById('modalMeta');
+const modalImageWrap = document.getElementById('modalImageWrap');
+const modalImage = document.getElementById('modalImage');
+const modalBody = document.getElementById('modalBody');
+const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+function updatePwaBtn() {
+  const on = arePwaAlertsEnabled();
+  if (!pwaAlertsTopBtn) return;
+  pwaAlertsTopBtn.innerHTML = `
+    <span class="material-symbols-outlined notif-trigger__icon" aria-hidden="true">${on ? 'check_circle' : 'notifications_active'}</span>
+    <span class="notif-trigger__label">${on ? t('pwaAlertsOn') : t('pwaEnableAlerts')}</span>
+  `;
+}
+
+function applyLanguage(nextLang) {
+  state.lang = nextLang === 'ne' ? 'ne' : 'en';
+  document.documentElement.lang = state.lang;
+  document.title = t('newsPageTitle');
+  try {
+    localStorage.setItem('brothersfc_lang', state.lang);
+  } catch {
+    // ignore
+  }
+
+  langButtons.forEach((btn) => {
+    const active = btn.dataset.lang === state.lang;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const val = t(el.dataset.i18n);
+    if (val) el.textContent = val;
+  });
+
+  if (newsSearchInput) newsSearchInput.placeholder = t('newsSearchPlaceholder');
+  updatePwaBtn();
+  renderArchive();
+
+  if (state.openArticleId && !articleModal.hidden) {
+    openArticleModal(state.openArticleId, false);
+  }
+}
+
+function renderArchive() {
+  const q = state.query.trim().toLowerCase();
+  const list = state.newsItems.filter((item) => {
+    if (state.activeFilter !== 'all' && item.category !== state.activeFilter) return false;
+    if (!q) return true;
+    const hay = `${pick(item.title)} ${pick(item.excerpt)} ${pick(item.categoryLabel)}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  newsArchiveGrid.innerHTML = '';
+  newsEmptyState.hidden = list.length > 0;
+
+  list.forEach((article, idx) => {
+    const isLead = state.activeFilter === 'all' && !q && idx === 0;
+    const card = document.createElement('article');
+    card.className = `news-card${isLead ? ' news-card--featured' : ''} is-visible`;
+
+    card.innerHTML = `
+      <div class="news-card__media">
+        <img src="${article.image}" alt="${article.imageAlt || pick(article.title)}" loading="lazy" />
+      </div>
+      <div class="news-card__body">
+        <div class="news-card__meta">
+          <span class="news-chip">
+            <span class="material-symbols-outlined" aria-hidden="true">${article.icon || 'article'}</span>
+            ${pick(article.categoryLabel)}
+          </span>
+          <span>${pick(article.date)}</span>
+        </div>
+        <h2 class="news-card__title">${pick(article.title)}</h2>
+        <p class="news-card__excerpt">${pick(article.excerpt)}</p>
+        <button type="button" class="news-card__action" data-article-id="${article.id}">
+          <span>${t('readNotice')}</span>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+        </button>
+      </div>
+    `;
+
+    card.querySelector('[data-article-id]').addEventListener('click', () => openArticleModal(article.id));
+    newsArchiveGrid.appendChild(card);
+  });
+}
+
+function openArticleModal(articleId, focusModal = true) {
+  const article = state.newsItems.find((a) => a.id === articleId);
+  if (!article) return;
+
+  state.openArticleId = articleId;
+  modalCategory.textContent = `${pick(article.categoryLabel)} · ${t('modalBrandSuffix')}`;
+  modalTitle.textContent = pick(article.title);
+  modalMeta.textContent = `${pick(article.date)} · ${pick(article.readTime)}`;
+
+  if (article.image) {
+    modalImage.src = article.image;
+    modalImage.alt = article.imageAlt || pick(article.title);
+    modalImageWrap.hidden = false;
+  } else {
+    modalImageWrap.hidden = true;
+  }
+
+  const paragraphs = pick(article.body) || [];
+  modalBody.innerHTML = (Array.isArray(paragraphs) ? paragraphs : [paragraphs])
+    .map((p) => `<p>${p}</p>`)
+    .join('');
+
+  articleModal.hidden = false;
+  document.body.style.overflow = 'hidden';
+
+  const url = new URL(window.location.href);
+  url.searchParams.set('id', articleId);
+  window.history.replaceState({}, '', url.toString());
+
+  if (focusModal) modalCard?.focus({ preventScroll: true });
+}
+
+function closeArticleModal() {
+  articleModal.hidden = true;
+  state.openArticleId = null;
+  document.body.style.overflow = '';
+  const url = new URL(window.location.href);
+  url.searchParams.delete('id');
+  window.history.replaceState({}, '', url.toString());
+}
+
+modalCloseBtn.addEventListener('click', closeArticleModal);
+articleModal.addEventListener('click', (e) => {
+  if (e.target === articleModal) closeArticleModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !articleModal.hidden) closeArticleModal();
+});
+
+langButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (btn.dataset.lang !== state.lang) applyLanguage(btn.dataset.lang);
+  });
+});
+
+filterTabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    state.activeFilter = tab.dataset.filter;
+    filterTabs.forEach((tb) => {
+      const active = tb.dataset.filter === state.activeFilter;
+      tb.classList.toggle('is-active', active);
+      tb.setAttribute('aria-selected', String(active));
+    });
+    renderArchive();
+  });
+});
+
+newsSearchInput?.addEventListener('input', (e) => {
+  state.query = e.target.value;
+  renderArchive();
+});
+
+menuTrigger?.addEventListener('click', () => {
+  const willOpen = mobileNav.hidden;
+  mobileNav.hidden = !willOpen;
+  menuTrigger.setAttribute('aria-expanded', String(willOpen));
+});
+
+pwaAlertsTopBtn?.addEventListener('click', async () => {
+  await enablePwaAlerts({
+    confirmTitle: t('pwaWelcomeTitle'),
+    confirmBody: t('pwaWelcomeBody'),
+    url: '/news',
+  });
+  updatePwaBtn();
+});
+
+window.addEventListener(
+  'scroll',
+  () => {
+    const scrollY = window.scrollY;
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = docH > 0 ? Math.min(Math.max(scrollY / docH, 0), 1) : 0;
+    scrollProgressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    siteHeader.classList.toggle('is-scrolled', scrollY > 36);
+  },
+  { passive: true }
+);
+
+async function bootstrap() {
+  applyLanguage(state.lang);
+  const { content } = await loadClubContent();
+  state.newsItems = content.newsItems;
+  renderArchive();
+
+  const deepId = new URLSearchParams(window.location.search).get('id');
+  if (deepId && state.newsItems.some((a) => a.id === deepId)) {
+    openArticleModal(deepId);
+  }
+}
+
+bootstrap();

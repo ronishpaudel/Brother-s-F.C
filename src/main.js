@@ -1,10 +1,19 @@
 import { inject } from '@vercel/analytics';
-import { HERO_SLIDES, HONOURS, NEWS_ITEMS, INITIAL_NOTIFICATIONS } from './data.js';
+import { getBundledContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS, toNepaliDigits } from './i18n.js';
+import {
+  arePwaAlertsEnabled,
+  enablePwaAlerts,
+  initPwa,
+  notifyIfNewClubPost,
+  onInstallAvailable,
+  promptInstallApp,
+} from './pwa.js';
 import { initJerseyScene } from './three/jerseyScene.js';
 import { initHeroAmbientScene } from './three/heroAmbientScene.js';
 
 inject();
+initPwa();
 
 const savedLang = (() => {
   try {
@@ -14,12 +23,18 @@ const savedLang = (() => {
   }
 })();
 
+const initial = getBundledContent();
+
 const state = {
   lang: savedLang,
-  activeHonourId: HONOURS[0].id,
+  stats: { ...initial.stats },
+  heroSlides: initial.heroSlides,
+  honours: initial.honours,
+  newsItems: initial.newsItems,
+  notifications: initial.notifications.map((n) => ({ ...n })),
+  activeHonourId: initial.honours[0]?.id || '',
   activeFilter: 'all',
-  notifications: INITIAL_NOTIFICATIONS.map((n) => ({ ...n })),
-  reminderSet: false,
+  reminderSet: arePwaAlertsEnabled(),
   openArticleId: null,
   carouselIndex: 0,
 };
@@ -56,6 +71,8 @@ const notifList = document.getElementById('notifList');
 const markAllReadBtn = document.getElementById('markAllReadBtn');
 const closeNotifBtn = document.getElementById('closeNotifBtn');
 const viewAllNewsLink = document.getElementById('viewAllNewsLink');
+const pwaEnableAlertsBtn = document.getElementById('pwaEnableAlertsBtn');
+const pwaInstallBtn = document.getElementById('pwaInstallBtn');
 
 const menuTrigger = document.getElementById('menuTrigger');
 const mobileNav = document.getElementById('mobileNav');
@@ -107,6 +124,36 @@ const carouselNext = document.getElementById('carouselNext');
 let jerseyViewer = null;
 let carouselApi = null;
 
+function syncStatTargets() {
+  const statEls = document.querySelectorAll('[data-count]');
+  const vals = [state.stats.finals, state.stats.podiums, state.stats.squad, state.stats.followers];
+  statEls.forEach((el, idx) => {
+    if (vals[idx] !== undefined) {
+      el.dataset.count = String(vals[idx]);
+      const pad = Number(el.dataset.pad || 0);
+      const suffix = el.dataset.suffix || '';
+      el.textContent = `${formatNum(vals[idx], pad)}${suffix}`;
+    }
+  });
+}
+
+function updatePwaButtonsUI() {
+  const enabled = state.reminderSet || arePwaAlertsEnabled();
+  if (matchReminderBtn && enabled) {
+    matchReminderBtn.innerHTML = `
+      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <span>${t('reminderActive')}</span>
+    `;
+  }
+  if (pwaEnableAlertsBtn) {
+    pwaEnableAlertsBtn.classList.toggle('is-active', enabled);
+    pwaEnableAlertsBtn.innerHTML = `
+      <span class="material-symbols-outlined" aria-hidden="true">${enabled ? 'notifications_active' : 'notifications'}</span>
+      <span>${enabled ? t('pwaAlertsOn') : t('pwaEnableAlerts')}</span>
+    `;
+  }
+}
+
 /* ==========================================================================
    Language Application (English / Nepali)
    ========================================================================== */
@@ -118,7 +165,7 @@ function applyLanguage(nextLang) {
   try {
     localStorage.setItem('brothersfc_lang', state.lang);
   } catch {
-    // Ignore storage errors in restricted contexts
+    // Ignore storage errors
   }
 
   langButtons.forEach((btn) => {
@@ -133,22 +180,8 @@ function applyLanguage(nextLang) {
     if (translated) el.textContent = translated;
   });
 
-  // Update stat counters immediately in selected script
-  document.querySelectorAll('[data-count]').forEach((el) => {
-    const target = Number(el.dataset.count);
-    const pad = Number(el.dataset.pad || 0);
-    const suffix = el.dataset.suffix || '';
-    el.textContent = `${formatNum(target, pad)}${suffix}`;
-  });
-
-  // Update reminder button label if active
-  if (state.reminderSet && matchReminderBtn) {
-    matchReminderBtn.innerHTML = `
-      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-      <span>${t('reminderActive')}</span>
-    `;
-  }
-
+  syncStatTargets();
+  updatePwaButtonsUI();
   carouselApi?.refreshText();
   renderHonours();
   renderNews();
@@ -175,9 +208,14 @@ langButtons.forEach((btn) => {
    Honours Cabinet Rendering & Selection
    ========================================================================== */
 function renderHonours() {
+  if (!honoursList) return;
   honoursList.innerHTML = '';
 
-  HONOURS.forEach((item) => {
+  if (!state.honours.some((h) => h.id === state.activeHonourId) && state.honours[0]) {
+    state.activeHonourId = state.honours[0].id;
+  }
+
+  state.honours.forEach((item) => {
     const isActive = item.id === state.activeHonourId;
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -219,7 +257,7 @@ function selectHonour(id) {
 }
 
 function updateHonourSpotlight(animate) {
-  const honour = HONOURS.find((h) => h.id === state.activeHonourId) || HONOURS[0];
+  const honour = state.honours.find((h) => h.id === state.activeHonourId) || state.honours[0];
   if (!honour) return;
 
   const applyText = () => {
@@ -253,37 +291,40 @@ function updateHonourSpotlight(animate) {
    News Grid Rendering & Category Filtering
    ========================================================================== */
 function renderNews() {
+  if (!newsGrid) return;
   const filtered =
     state.activeFilter === 'all'
-      ? NEWS_ITEMS
-      : NEWS_ITEMS.filter((item) => item.category === state.activeFilter);
+      ? state.newsItems
+      : state.newsItems.filter((item) => item.category === state.activeFilter);
 
   newsGrid.innerHTML = '';
 
-  filtered.forEach((article, idx) => {
-    const isFeatured = state.activeFilter === 'all' && article.featured;
+  filtered.slice(0, 4).forEach((article, idx) => {
+    const isFeatured = state.activeFilter === 'all' && idx === 0;
     const card = document.createElement('article');
     card.className = `news-card${isFeatured ? ' news-card--featured' : ''} is-visible`;
     card.style.setProperty('--delay', `${idx * 65}ms`);
 
     card.innerHTML = `
       <div class="news-card__media">
-        <img src="${article.image}" alt="${article.imageAlt}" loading="lazy" />
+        <img src="${article.image}" alt="${article.imageAlt || pick(article.title)}" loading="lazy" />
       </div>
       <div class="news-card__body">
         <div class="news-card__meta">
           <span class="news-chip">
-            <span class="material-symbols-outlined" aria-hidden="true">${article.icon}</span>
+            <span class="material-symbols-outlined" aria-hidden="true">${article.icon || 'article'}</span>
             ${pick(article.categoryLabel)}
           </span>
           <span>${pick(article.date)}</span>
         </div>
         <h3 class="news-card__title">${pick(article.title)}</h3>
         <p class="news-card__excerpt">${pick(article.excerpt)}</p>
-        <button type="button" class="news-card__action" data-article-id="${article.id}">
-          <span>${t('readNotice')}</span>
-          <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
-        </button>
+        <div class="news-card__actions">
+          <button type="button" class="news-card__action" data-article-id="${article.id}">
+            <span>${t('readNotice')}</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+          </button>
+        </div>
       </div>
     `;
 
@@ -312,7 +353,7 @@ filterTabs.forEach((tab) => {
 });
 
 /* ==========================================================================
-   Club News Notification Center & Breaking Toast
+   Club News Notification Center, PWA Push Alerts & Breaking Toast
    ========================================================================== */
 function renderNotifications() {
   const unreadCount = state.notifications.filter((n) => n.unread).length;
@@ -338,7 +379,7 @@ function renderNotifications() {
 
     btn.innerHTML = `
       <span class="notif-item__icon material-symbols-outlined" aria-hidden="true">
-        ${notice.icon}
+        ${notice.icon || 'campaign'}
       </span>
       <div>
         <div class="notif-item__top">
@@ -357,8 +398,10 @@ function renderNotifications() {
       notice.unread = false;
       renderNotifications();
       closeNotifPanel();
-      if (notice.articleId) {
+      if (notice.articleId && state.newsItems.some((a) => a.id === notice.articleId)) {
         openArticleModal(notice.articleId);
+      } else {
+        window.location.href = '/news';
       }
     });
 
@@ -400,7 +443,7 @@ document.addEventListener('click', (event) => {
 });
 
 /* Breaking Toast Notification */
-let toastArticleId = 'night-5a-side-result';
+let toastArticleId = state.newsItems[0]?.id || 'night-5a-side-result';
 let toastTimer = null;
 
 function showToast(message, articleId = null) {
@@ -437,36 +480,59 @@ toastReadBtn.addEventListener('click', () => {
   }
 });
 
-/* Matchday Reminder Button */
-matchReminderBtn.addEventListener('click', () => {
-  if (state.reminderSet) return;
-  state.reminderSet = true;
-
-  matchReminderBtn.innerHTML = `
-    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-    <span>${t('reminderActive')}</span>
-  `;
-
-  state.notifications.unshift({
-    id: `rem-${Date.now()}`,
-    articleId: 'open-5a-side-announcement',
-    type: { en: TRANSLATIONS.en.reminderNotifType, ne: TRANSLATIONS.ne.reminderNotifType },
-    icon: 'notifications_active',
-    time: { en: TRANSLATIONS.en.reminderNotifTime, ne: TRANSLATIONS.ne.reminderNotifTime },
-    unread: true,
-    title: { en: TRANSLATIONS.en.reminderNotifTitle, ne: TRANSLATIONS.ne.reminderNotifTitle },
-    summary: { en: TRANSLATIONS.en.reminderNotifSummary, ne: TRANSLATIONS.ne.reminderNotifSummary },
+/* PWA Alerts Activation (Shared by Notify button & Notices Drawer) */
+async function triggerEnablePwaAlerts() {
+  const result = await enablePwaAlerts({
+    confirmTitle: t('pwaWelcomeTitle'),
+    confirmBody: t('pwaWelcomeBody'),
+    url: '/news',
   });
 
-  renderNotifications();
-  showToast(t('toastReminder'), 'open-5a-side-announcement');
+  if (result.status === 'denied') {
+    showToast(t('pwaBlockedToast'), null);
+    return;
+  }
+
+  state.reminderSet = true;
+  updatePwaButtonsUI();
+
+  if (!state.notifications.some((n) => n.id === 'pwa-enabled')) {
+    state.notifications.unshift({
+      id: 'pwa-enabled',
+      articleId: state.newsItems[0]?.id || null,
+      type: { en: TRANSLATIONS.en.reminderNotifType, ne: TRANSLATIONS.ne.reminderNotifType },
+      icon: 'notifications_active',
+      time: { en: TRANSLATIONS.en.reminderNotifTime, ne: TRANSLATIONS.ne.reminderNotifTime },
+      unread: true,
+      title: { en: TRANSLATIONS.en.reminderNotifTitle, ne: TRANSLATIONS.ne.reminderNotifTitle },
+      summary: { en: TRANSLATIONS.en.reminderNotifSummary, ne: TRANSLATIONS.ne.reminderNotifSummary },
+    });
+    renderNotifications();
+  }
+
+  showToast(t('toastReminder'), state.newsItems[0]?.id || null);
+}
+
+matchReminderBtn?.addEventListener('click', triggerEnablePwaAlerts);
+pwaEnableAlertsBtn?.addEventListener('click', () => {
+  closeNotifPanel();
+  triggerEnablePwaAlerts();
+});
+
+onInstallAvailable((available) => {
+  if (pwaInstallBtn) pwaInstallBtn.hidden = !available;
+});
+
+pwaInstallBtn?.addEventListener('click', async () => {
+  closeNotifPanel();
+  await promptInstallApp();
 });
 
 /* ==========================================================================
    Accessible Article Reader Modal
    ========================================================================== */
 function openArticleModal(articleId, focusModal = true) {
-  const article = NEWS_ITEMS.find((item) => item.id === articleId);
+  const article = state.newsItems.find((item) => item.id === articleId);
   if (!article) return;
 
   state.openArticleId = articleId;
@@ -476,14 +542,16 @@ function openArticleModal(articleId, focusModal = true) {
 
   if (article.image) {
     modalImage.src = article.image;
-    modalImage.alt = article.imageAlt;
+    modalImage.alt = article.imageAlt || pick(article.title);
     modalImageWrap.hidden = false;
   } else {
     modalImageWrap.hidden = true;
   }
 
   const paragraphs = pick(article.body) || [];
-  modalBody.innerHTML = paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join('');
+  modalBody.innerHTML = (Array.isArray(paragraphs) ? paragraphs : [paragraphs])
+    .map((paragraph) => `<p>${paragraph}</p>`)
+    .join('');
 
   articleModal.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -593,7 +661,7 @@ function initStatCounters() {
 }
 
 function initActiveSectionSpy() {
-  const sections = ['honours', 'news', 'club', 'matchday']
+  const sections = ['club', 'matchday']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -608,7 +676,10 @@ function initActiveSectionSpy() {
     }
 
     navLinks.forEach((link) => {
-      link.classList.toggle('is-active', activeId !== '' && link.getAttribute('href') === `#${activeId}`);
+      const href = link.getAttribute('href');
+      if (href?.startsWith('#')) {
+        link.classList.toggle('is-active', activeId !== '' && href === `#${activeId}`);
+      }
     });
   };
 
@@ -656,61 +727,15 @@ function initScrollLinkedEffects() {
 }
 
 /* ==========================================================================
-   Hero Full-Viewport Background Image Carousel
+   Hero Full-Viewport Background Image Carousel (Dynamic Slides Support)
    ========================================================================== */
 function initHeroCarousel() {
-  if (!heroCarousel || !carouselViewport || HERO_SLIDES.length === 0) return null;
+  if (!heroCarousel || !carouselViewport) return null;
 
   let autoTimer = null;
   let touchStartX = 0;
-
-  carouselViewport.innerHTML = '';
-  carouselDots.innerHTML = '';
-
-  const slideEls = HERO_SLIDES.map((slide, idx) => {
-    const el = document.createElement('div');
-    el.className = `carousel-slide${idx === 0 ? ' is-active' : ''}`;
-    el.innerHTML = `<img src="${slide.src}" alt="${slide.alt}" loading="${idx === 0 ? 'eager' : 'lazy'}" />`;
-    carouselViewport.appendChild(el);
-    return el;
-  });
-
-  const dotEls = HERO_SLIDES.map((slide, idx) => {
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.className = `carousel-dot${idx === 0 ? ' is-active' : ''}`;
-    dot.setAttribute('role', 'tab');
-    dot.setAttribute('aria-selected', String(idx === 0));
-    dot.setAttribute('aria-label', `Show slide ${idx + 1}: ${slide.title.en}`);
-    dot.addEventListener('click', () => {
-      goTo(idx);
-      restartAuto();
-    });
-    carouselDots.appendChild(dot);
-    return dot;
-  });
-
-  function updateUI() {
-    const slide = HERO_SLIDES[state.carouselIndex];
-    slideEls.forEach((el, idx) => el.classList.toggle('is-active', idx === state.carouselIndex));
-    dotEls.forEach((dot, idx) => {
-      const active = idx === state.carouselIndex;
-      dot.classList.toggle('is-active', active);
-      dot.setAttribute('aria-selected', String(active));
-    });
-
-    carouselTag.textContent = pick(slide.tag);
-    carouselTitle.textContent = pick(slide.title);
-    carouselCounter.textContent = `${formatNum(state.carouselIndex + 1, 2)} / ${formatNum(
-      HERO_SLIDES.length,
-      2
-    )}`;
-  }
-
-  function goTo(index) {
-    state.carouselIndex = (index + HERO_SLIDES.length) % HERO_SLIDES.length;
-    updateUI();
-  }
+  let slideEls = [];
+  let dotEls = [];
 
   function stopAuto() {
     if (autoTimer) {
@@ -721,8 +746,70 @@ function initHeroCarousel() {
 
   function restartAuto() {
     stopAuto();
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || state.heroSlides.length <= 1) return;
     autoTimer = window.setInterval(() => goTo(state.carouselIndex + 1), 5400);
+  }
+
+  function updateUI() {
+    const slides = state.heroSlides;
+    if (!slides.length) return;
+    if (state.carouselIndex >= slides.length) state.carouselIndex = 0;
+
+    const slide = slides[state.carouselIndex];
+    slideEls.forEach((el, idx) => el.classList.toggle('is-active', idx === state.carouselIndex));
+    dotEls.forEach((dot, idx) => {
+      const active = idx === state.carouselIndex;
+      dot.classList.toggle('is-active', active);
+      dot.setAttribute('aria-selected', String(active));
+    });
+
+    carouselTag.textContent = pick(slide.tag);
+    carouselTitle.textContent = pick(slide.title);
+    carouselCounter.textContent = `${formatNum(state.carouselIndex + 1, 2)} / ${formatNum(
+      slides.length,
+      2
+    )}`;
+  }
+
+  function goTo(index) {
+    const len = state.heroSlides.length;
+    if (!len) return;
+    state.carouselIndex = (index + len) % len;
+    updateUI();
+  }
+
+  function rebuildSlides() {
+    const slides = state.heroSlides;
+    if (state.carouselIndex >= slides.length) state.carouselIndex = 0;
+
+    carouselViewport.innerHTML = '';
+    carouselDots.innerHTML = '';
+
+    slideEls = slides.map((slide, idx) => {
+      const el = document.createElement('div');
+      el.className = `carousel-slide${idx === state.carouselIndex ? ' is-active' : ''}`;
+      el.innerHTML = `<img src="${slide.src}" alt="${slide.alt || pick(slide.title)}" loading="${idx === 0 ? 'eager' : 'lazy'}" />`;
+      carouselViewport.appendChild(el);
+      return el;
+    });
+
+    dotEls = slides.map((slide, idx) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = `carousel-dot${idx === state.carouselIndex ? ' is-active' : ''}`;
+      dot.setAttribute('role', 'tab');
+      dot.setAttribute('aria-selected', String(idx === state.carouselIndex));
+      dot.setAttribute('aria-label', `Show slide ${idx + 1}`);
+      dot.addEventListener('click', () => {
+        goTo(idx);
+        restartAuto();
+      });
+      carouselDots.appendChild(dot);
+      return dot;
+    });
+
+    updateUI();
+    restartAuto();
   }
 
   carouselPrev?.addEventListener('click', () => {
@@ -758,14 +845,13 @@ function initHeroCarousel() {
     { passive: true }
   );
 
-  updateUI();
-  restartAuto();
+  rebuildSlides();
 
-  return { refreshText: updateUI };
+  return { refreshText: updateUI, rebuildSlides };
 }
 
 /* ==========================================================================
-   Three.js Experiences (9/10 Stadium Flare Fume + Interactive Full 3D Jersey)
+   Three.js Experiences (Compact Flare Fume + Interactive Full 3D Jersey)
    ========================================================================== */
 function initThreeExperiences() {
   initHeroAmbientScene(heroAmbientCanvas);
@@ -803,6 +889,29 @@ function initThreeExperiences() {
 }
 
 /* ==========================================================================
+   Hydrate Live Dynamic Content (Vercel Blob -> GitHub -> content.json)
+   ========================================================================== */
+async function hydrateLiveContent() {
+  const { content } = await loadClubContent();
+  state.stats = { ...content.stats };
+  state.heroSlides = content.heroSlides;
+  state.honours = content.honours;
+  state.newsItems = content.newsItems;
+  state.notifications = content.notifications.map((n) => ({ ...n }));
+  state.activeHonourId = content.honours[0]?.id || '';
+
+  syncStatTargets();
+  carouselApi?.rebuildSlides();
+  renderHonours();
+  renderNews();
+  renderNotifications();
+
+  if (state.notifications[0]) {
+    notifyIfNewClubPost(state.notifications[0], state.lang);
+  }
+}
+
+/* ==========================================================================
    Bootstrap
    ========================================================================== */
 carouselApi = initHeroCarousel();
@@ -812,8 +921,12 @@ initStatCounters();
 initActiveSectionSpy();
 initScrollLinkedEffects();
 initThreeExperiences();
+hydrateLiveContent();
 
-// Subtle club breaking-news toast appears shortly after page settles
 window.setTimeout(() => {
-  showToast(t('toastInitial'), 'night-5a-side-result');
+  const latestTitle = state.notifications[0]?.title
+    ? pick(state.notifications[0].title)
+    : t('toastInitial');
+  const latestArticle = state.notifications[0]?.articleId || state.newsItems[0]?.id || null;
+  showToast(latestTitle, latestArticle);
 }, 1400);

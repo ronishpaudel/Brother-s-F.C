@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /dashboard.html
+Disallow: /api/
 
 # AI & Answer Engine Crawlers
 User-agent: GPTBot
@@ -14,4 +17,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: /sitemap.xml
+Sitemap: https://brothers-fc.ronishpaudel.com.np/sitemap.xml

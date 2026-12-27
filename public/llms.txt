@@ -26,8 +26,6 @@
 - **Community World Cup Projector Screenings:** Free live big-screen football match screenings hosted by Brothers FC for players and local supporters.
 
 ## Site Sections
-- `/#top`: Full-screen matchday gallery & club identity
-- `/#honours`: Verified club achievements, stats, and tournament honour index
-- `/#news`: Club news bulletin, tournament reports, and matchday notices
-- `/#club`: Official kit colour system, 3D home jersey, and grassroots pillars
-- `/#matchday`: Completed Open 5-a-Side Night Game highlight and WhatsApp contact
+- `https://brothers-fc.ronishpaudel.com.np/`: Full-screen matchday gallery, 3D home jersey & club identity
+- `https://brothers-fc.ronishpaudel.com.np/honours`: Complete verified club honours & tournament finals archive
+- `https://brothers-fc.ronishpaudel.com.np/news`: Complete club news bulletin, tournament reports, and matchday notices
