@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T06:10:44.180Z",
+  "updatedAt": "2026-12-27T06:50:02.788Z",
   "updatedBy": "admin",
   "stats": {
     "finals": 5,
@@ -690,7 +690,27 @@
       "link": "https://ronishpaudel.com.np"
     }
   ],
-  "matches": [],
+  "matches": [
+    {
+      "id": "match-fc-snagari-my5hnnm1",
+      "opponent": {
+        "en": "Fc snagari",
+        "ne": "एफसी नागरी"
+      },
+      "competition": {
+        "en": "Khajura goldcup",
+        "ne": "खजुरा गोल्डकप"
+      },
+      "venue": {
+        "en": "Khajura ground d gau",
+        "ne": "खजुरा मैदान गौ"
+      },
+      "kickoffAt": "2026-12-27T14:00:00+05:45",
+      "status": "upcoming",
+      "alertsEnabled": true,
+      "sentAlerts": {}
+    }
+  ],
   "about": {
     "kicker": {
       "en": "EST. 2074/08/21 BS · KHAJURA-4, BANKE, LUMBINI PROVINCE, NEPAL",
