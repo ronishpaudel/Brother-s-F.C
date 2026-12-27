@@ -3,6 +3,7 @@ import { getInstantContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS, toNepaliDigits } from './i18n.js';
 import { renderMdxToHtml } from './mdxRenderer.js';
 import { attachMediaSkeleton } from './mediaLoader.js';
+import { openImageViewer, openMemberProfile } from './mediaViewer.js';
 import { arePwaAlertsEnabled, enablePwaAlerts, initPwa } from './pwa.js';
 import { applySiteChrome } from './siteChrome.js';
 
@@ -108,7 +109,10 @@ function renderTeamMembers() {
 
   state.teamMembers.forEach((member) => {
     const card = document.createElement('article');
-    card.className = 'member-card';
+    card.className = 'member-card is-clickable';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', `${member.name} — view profile`);
 
     const position = pick(member.position);
     const desc = pick(member.desc);
@@ -146,6 +150,31 @@ function renderTeamMembers() {
     const imgEl = imgWrap?.querySelector('img');
     if (imgWrap && imgEl) attachMediaSkeleton(imgEl, imgWrap);
 
+    const openProfile = () => {
+      openMemberProfile({
+        name: member.name,
+        position,
+        descHtml: desc ? linkifyText(desc) : '',
+        image: member.image || '',
+        initials: getInitials(member.name),
+        link: safeLink,
+      });
+    };
+
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a')) return;
+      if (window.getSelection()?.toString()) return;
+      openProfile();
+    });
+
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target.closest('a')) return;
+        e.preventDefault();
+        openProfile();
+      }
+    });
+
     aboutTeamGrid.appendChild(card);
   });
 }
@@ -182,7 +211,28 @@ function renderAbout() {
     aboutMdxContent.innerHTML = renderMdxToHtml(pick(about.mdx));
     aboutMdxContent.querySelectorAll('.media-skeleton').forEach((wrap) => {
       const img = wrap.querySelector('img');
-      if (img) attachMediaSkeleton(img, wrap);
+      if (img) {
+        attachMediaSkeleton(img, wrap);
+        wrap.classList.add('is-zoomable');
+        wrap.setAttribute('role', 'button');
+        wrap.setAttribute('tabindex', '0');
+        wrap.setAttribute('aria-label', img.alt || 'View photo');
+        const figureCaption = wrap.closest('figure')?.querySelector('figcaption')?.textContent || img.alt || '';
+        const open = () =>
+          openImageViewer({
+            src: img.getAttribute('src'),
+            alt: img.alt,
+            caption: figureCaption,
+            shape: 'rect',
+          });
+        wrap.addEventListener('click', open);
+        wrap.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+          }
+        });
+      }
     });
   }
 
@@ -230,6 +280,31 @@ menuTrigger?.addEventListener('click', () => {
   mobileNav.hidden = !willOpen;
   menuTrigger.setAttribute('aria-expanded', String(willOpen));
 });
+
+if (aboutCoverFigure) {
+  aboutCoverFigure.classList.add('is-zoomable');
+  aboutCoverFigure.setAttribute('role', 'button');
+  aboutCoverFigure.setAttribute('tabindex', '0');
+  aboutCoverFigure.setAttribute('aria-label', 'View cover photo');
+  const openCover = () => {
+    const src = aboutCoverImg?.getAttribute('src');
+    if (!src) return;
+    openImageViewer({
+      src,
+      alt: aboutCoverImg.alt,
+      title: pick(state.about?.title),
+      caption: pick(state.about?.coverCaption),
+      shape: 'rect',
+    });
+  };
+  aboutCoverFigure.addEventListener('click', openCover);
+  aboutCoverFigure.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openCover();
+    }
+  });
+}
 
 pwaAlertsTopBtn?.addEventListener('click', async () => {
   await enablePwaAlerts({

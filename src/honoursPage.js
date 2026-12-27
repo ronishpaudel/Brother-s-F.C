@@ -2,6 +2,7 @@ import { inject } from '@vercel/analytics';
 import { getInstantContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS, toNepaliDigits } from './i18n.js';
 import { attachMediaSkeleton, preloadImages } from './mediaLoader.js';
+import { openImageViewer } from './mediaViewer.js';
 import { arePwaAlertsEnabled, enablePwaAlerts, initPwa } from './pwa.js';
 import { applySiteChrome } from './siteChrome.js';
 
@@ -217,6 +218,21 @@ function applyLanguage(nextLang) {
 }
 
 honourModalCloseBtn.addEventListener('click', closeHonourModal);
+
+if (honourModalImgWrap) {
+  honourModalImgWrap.classList.add('is-zoomable');
+  honourModalImgWrap.addEventListener('click', () => {
+    const src = honourModalImg?.getAttribute('src');
+    if (!src) return;
+    openImageViewer({
+      src,
+      alt: honourModalImg.alt,
+      title: honourModalTitle?.textContent || '',
+      caption: honourModalSub?.textContent || '',
+      shape: 'rect',
+    });
+  });
+}
 honourModal.addEventListener('click', (e) => {
   if (e.target === honourModal) closeHonourModal();
 });

@@ -4,6 +4,8 @@
  * once in /dashboard reflects cleanly across Home, /news, /honours, /about, and /dashboard.
  */
 
+import { openImageViewer } from './mediaViewer.js';
+
 const SOCIAL_ICONS = {
   facebook: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8.2h2.75l.42-3.2H13.5V8.55c0-.93.26-1.56 1.6-1.56h1.7V4.12c-.3-.04-1.32-.12-2.5-.12-2.48 0-4.18 1.51-4.18 4.28v2.32H7.3v3.2h2.82V22h3.38Z"/></svg>`,
   instagram: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.22.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.05.41 2.22.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.22a3.7 3.7 0 0 1-.9 1.38c-.42.42-.82.68-1.38.9-.42.16-1.05.36-2.22.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.22-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.05-.41-2.22C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.22.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.05-.36 2.22-.41C8.42 2.21 8.8 2.2 12 2.2Zm0 1.8c-3.14 0-3.52.01-4.76.07-.98.04-1.52.21-1.87.35-.47.18-.81.4-1.16.75-.35.35-.57.69-.75 1.16-.14.35-.3.89-.35 1.87-.06 1.24-.07 1.62-.07 4.76s.01 3.52.07 4.76c.04.98.21 1.52.35 1.87.18.47.4.81.75 1.16.35.35.69.57 1.16.75.35.14.89.3 1.87.35 1.24.06 1.62.07 4.76.07s3.52-.01 4.76-.07c.98-.04 1.52-.21 1.87-.35.47-.18.81-.4 1.16-.75.35-.35.57-.69.75-1.16.14-.35.3-.89.35-1.87.06-1.24.07-1.62.07-4.76s-.01-3.52-.07-4.76c-.04-.98-.21-1.52-.35-1.87a3.1 3.1 0 0 0-.75-1.16 3.1 3.1 0 0 0-1.16-.75c-.35-.14-.89-.3-1.87-.35-1.24-.06-1.62-.07-4.76-.07Zm0 2.97a5.03 5.03 0 1 1 0 10.06 5.03 5.03 0 0 1 0-10.06Zm0 8.26a3.23 3.23 0 1 0 0-6.46 3.23 3.23 0 0 0 0 6.46Zm6.4-8.46a1.18 1.18 0 1 1-2.36 0 1.18 1.18 0 0 1 2.36 0Z"/></svg>`,
@@ -38,6 +40,31 @@ export function applySiteChrome(siteSettings, lang = 'en') {
     if (img.getAttribute('src') !== logoUrl) {
       img.setAttribute('src', logoUrl);
     }
+  });
+
+  // Clicking the footer crest opens FB-style circular badge viewer
+  document.querySelectorAll('.footer-crest').forEach((crest) => {
+    if (crest.dataset.viewerBound) return;
+    crest.dataset.viewerBound = 'true';
+    crest.classList.add('is-zoomable');
+    crest.setAttribute('role', 'button');
+    crest.setAttribute('tabindex', '0');
+    crest.setAttribute('aria-label', "View Brother's F.C. official crest");
+    const openCrest = () =>
+      openImageViewer({
+        src: crest.getAttribute('src'),
+        alt: crest.alt || "Brother's F.C. Official Crest",
+        title: "Brother's F.C.",
+        caption: 'Official Club Crest · Khajura-4, Banke',
+        shape: 'circle',
+      });
+    crest.addEventListener('click', openCrest);
+    crest.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openCrest();
+      }
+    });
   });
 
   // Update browser favicon dynamically if logo changed

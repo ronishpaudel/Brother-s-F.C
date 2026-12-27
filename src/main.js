@@ -2,6 +2,7 @@ import { inject } from '@vercel/analytics';
 import { getInstantContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS, toNepaliDigits } from './i18n.js';
 import { attachMediaSkeleton, navigateWithModifiers, preloadImages } from './mediaLoader.js';
+import { openImageViewer } from './mediaViewer.js';
 import { applySiteChrome } from './siteChrome.js';
 import {
   arePwaAlertsEnabled,
@@ -125,6 +126,7 @@ const carouselCounter = document.getElementById('carouselCounter');
 const carouselDots = document.getElementById('carouselDots');
 const carouselPrev = document.getElementById('carouselPrev');
 const carouselNext = document.getElementById('carouselNext');
+const carouselExpand = document.getElementById('carouselExpand');
 
 let jerseyViewer = null;
 let carouselApi = null;
@@ -298,6 +300,22 @@ function updateHonourSpotlight(animate) {
   } else {
     applyText();
   }
+}
+
+if (honourPhotoFrame) {
+  honourPhotoFrame.classList.add('is-zoomable');
+  honourPhotoFrame.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const src = honourPhoto?.getAttribute('src');
+    if (!src) return;
+    openImageViewer({
+      src,
+      alt: honourPhoto.alt,
+      title: spotlightTitle?.textContent || '',
+      caption: `${spotlightYear?.textContent || ''} · ${spotlightScore?.textContent || ''} · ${spotlightVenue?.textContent || ''}`,
+      shape: 'rect',
+    });
+  });
 }
 
 if (honourVisualCard) {
@@ -628,6 +646,21 @@ function closeArticleModal() {
 
 modalCloseBtn.addEventListener('click', closeArticleModal);
 
+if (modalImageWrap) {
+  modalImageWrap.classList.add('is-zoomable');
+  modalImageWrap.addEventListener('click', () => {
+    const src = modalImage?.getAttribute('src');
+    if (!src) return;
+    openImageViewer({
+      src,
+      alt: modalImage.alt,
+      title: modalTitle?.textContent || '',
+      caption: modalMeta?.textContent || '',
+      shape: 'rect',
+    });
+  });
+}
+
 articleModal.addEventListener('click', (event) => {
   if (event.target === articleModal) {
     closeArticleModal();
@@ -902,6 +935,18 @@ function initHeroCarousel() {
   carouselNext?.addEventListener('click', () => {
     goTo(state.carouselIndex + 1);
     restartAuto();
+  });
+
+  carouselExpand?.addEventListener('click', () => {
+    const slide = state.heroSlides[state.carouselIndex];
+    if (!slide?.src) return;
+    openImageViewer({
+      src: slide.src,
+      alt: slide.alt || pick(slide.title),
+      title: pick(slide.title),
+      caption: pick(slide.tag),
+      shape: 'rect',
+    });
   });
 
   heroCarousel.addEventListener('mouseenter', stopAuto);

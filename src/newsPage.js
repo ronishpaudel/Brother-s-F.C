@@ -2,6 +2,7 @@ import { inject } from '@vercel/analytics';
 import { getInstantContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS } from './i18n.js';
 import { attachMediaSkeleton, preloadImages } from './mediaLoader.js';
+import { openImageViewer } from './mediaViewer.js';
 import { arePwaAlertsEnabled, enablePwaAlerts, initPwa } from './pwa.js';
 import { applySiteChrome } from './siteChrome.js';
 
@@ -213,6 +214,21 @@ function closeArticleModal() {
 }
 
 modalCloseBtn.addEventListener('click', closeArticleModal);
+
+if (modalImageWrap) {
+  modalImageWrap.classList.add('is-zoomable');
+  modalImageWrap.addEventListener('click', () => {
+    const src = modalImage?.getAttribute('src');
+    if (!src) return;
+    openImageViewer({
+      src,
+      alt: modalImage.alt,
+      title: modalTitle?.textContent || '',
+      caption: modalMeta?.textContent || '',
+      shape: 'rect',
+    });
+  });
+}
 articleModal.addEventListener('click', (e) => {
   if (e.target === articleModal) closeArticleModal();
 });
