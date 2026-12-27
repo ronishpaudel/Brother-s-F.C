@@ -1,6 +1,7 @@
 import { inject } from '@vercel/analytics';
 import { getBundledContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS, toNepaliDigits } from './i18n.js';
+import { attachMediaSkeleton, preloadImages } from './mediaLoader.js';
 import { arePwaAlertsEnabled, enablePwaAlerts, initPwa } from './pwa.js';
 
 inject();
@@ -80,13 +81,22 @@ function renderStats() {
 function renderHonoursCards() {
   honoursArchiveGrid.innerHTML = '';
 
-  state.honours.forEach((item) => {
+  state.honours.forEach((item, idx) => {
     const card = document.createElement('article');
-    card.className = 'honour-archive-card';
+    card.className = 'honour-archive-card is-clickable';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', pick(item.title));
 
     card.innerHTML = `
-      <div class="honour-archive-card__media">
-        <img src="${item.image}" alt="${item.imageAlt || pick(item.title)}" loading="lazy" />
+      <div class="honour-archive-card__media media-skeleton">
+        <img
+          src="${item.image}"
+          alt="${item.imageAlt || pick(item.title)}"
+          loading="${idx < 2 ? 'eager' : 'lazy'}"
+          ${idx < 2 ? 'fetchpriority="high"' : ''}
+          decoding="async"
+        />
         <span class="honour-archive-card__year">${pick(item.year)}</span>
       </div>
       <div class="honour-archive-card__body">
@@ -112,7 +122,27 @@ function renderHonoursCards() {
       </div>
     `;
 
-    card.querySelector('[data-honour-id]').addEventListener('click', () => openHonourModal(item.id));
+    const mediaEl = card.querySelector('.honour-archive-card__media');
+    attachMediaSkeleton(mediaEl?.querySelector('img'), mediaEl);
+
+    card.querySelector('[data-honour-id]').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openHonourModal(item.id);
+    });
+
+    card.addEventListener('click', () => {
+      if (window.getSelection()?.toString()) return;
+      openHonourModal(item.id);
+    });
+
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target.closest('button, a')) return;
+        e.preventDefault();
+        openHonourModal(item.id);
+      }
+    });
+
     honoursArchiveGrid.appendChild(card);
   });
 }
@@ -130,6 +160,7 @@ function openHonourModal(id, focusModal = true) {
     honourModalImg.src = item.image;
     honourModalImg.alt = item.imageAlt || pick(item.title);
     honourModalImgWrap.hidden = false;
+    attachMediaSkeleton(honourModalImg, honourModalImgWrap);
   } else {
     honourModalImgWrap.hidden = true;
   }
@@ -137,6 +168,11 @@ function openHonourModal(id, focusModal = true) {
   honourModalBody.innerHTML = `<p>${pick(item.desc)}</p>`;
   honourModal.hidden = false;
   document.body.style.overflow = 'hidden';
+
+  const url = new URL(window.location.href);
+  url.searchParams.set('id', id);
+  window.history.replaceState({}, '', url.toString());
+
   if (focusModal) honourModalCard?.focus({ preventScroll: true });
 }
 
@@ -144,6 +180,10 @@ function closeHonourModal() {
   honourModal.hidden = true;
   state.openHonourId = null;
   document.body.style.overflow = '';
+
+  const url = new URL(window.location.href);
+  url.searchParams.delete('id');
+  window.history.replaceState({}, '', url.toString());
 }
 
 function applyLanguage(nextLang) {
@@ -216,11 +256,25 @@ window.addEventListener(
 
 async function bootstrap() {
   applyLanguage(state.lang);
+
+  const deepId = new URLSearchParams(window.location.search).get('id');
+  if (deepId && state.honours.some((h) => h.id === deepId)) {
+    openHonourModal(deepId);
+  }
+
   const { content } = await loadClubContent();
+  const statsChanged = JSON.stringify(content.stats) !== JSON.stringify(state.stats);
+  const honoursChanged = JSON.stringify(content.honours) !== JSON.stringify(state.honours);
+
   state.stats = { ...content.stats };
   state.honours = content.honours;
-  renderStats();
-  renderHonoursCards();
+  if (statsChanged) renderStats();
+  if (honoursChanged) renderHonoursCards();
+  preloadImages(state.honours.map((h) => h.image));
+
+  if (deepId && !state.openHonourId && state.honours.some((h) => h.id === deepId)) {
+    openHonourModal(deepId);
+  }
 }
 
 bootstrap();

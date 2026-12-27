@@ -1,6 +1,7 @@
 import { inject } from '@vercel/analytics';
 import { getBundledContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS, toNepaliDigits } from './i18n.js';
+import { attachMediaSkeleton, navigateWithModifiers, preloadImages } from './mediaLoader.js';
 import {
   arePwaAlertsEnabled,
   enablePwaAlerts,
@@ -9,8 +10,6 @@ import {
   onInstallAvailable,
   promptInstallApp,
 } from './pwa.js';
-import { initJerseyScene } from './three/jerseyScene.js';
-import { initHeroAmbientScene } from './three/heroAmbientScene.js';
 
 inject();
 initPwa();
@@ -78,6 +77,8 @@ const menuTrigger = document.getElementById('menuTrigger');
 const mobileNav = document.getElementById('mobileNav');
 
 const honoursList = document.getElementById('honoursList');
+const honourVisualCard = document.getElementById('honourVisualCard');
+const honourPhotoFrame = document.getElementById('honourPhotoFrame');
 const honourSpotlight = document.getElementById('honourSpotlight');
 const honourPhoto = document.getElementById('honourPhoto');
 const spotlightYear = document.getElementById('spotlightYear');
@@ -86,6 +87,7 @@ const spotlightTitle = document.getElementById('spotlightTitle');
 const spotlightDesc = document.getElementById('spotlightDesc');
 const spotlightVenue = document.getElementById('spotlightVenue');
 const spotlightOpponent = document.getElementById('spotlightOpponent');
+const spotlightLink = document.getElementById('spotlightLink');
 
 const newsGrid = document.getElementById('newsGrid');
 const filterTabs = Array.from(document.querySelectorAll('.filter-tab'));
@@ -106,6 +108,7 @@ const modalBody = document.getElementById('modalBody');
 const modalCloseBtn = document.getElementById('modalCloseBtn');
 
 const matchReminderBtn = document.getElementById('matchReminderBtn');
+const jerseyStage = document.getElementById('jerseyStage');
 const jerseyCanvas = document.getElementById('jerseyCanvas');
 const heroAmbientCanvas = document.getElementById('heroAmbientCanvas');
 const jerseyViewBtns = Array.from(document.querySelectorAll('[data-jersey-view]'));
@@ -268,9 +271,16 @@ function updateHonourSpotlight(animate) {
     spotlightVenue.textContent = pick(honour.venue);
     spotlightOpponent.textContent = pick(honour.opponent);
 
+    if (spotlightLink) {
+      spotlightLink.href = `/honours?id=${encodeURIComponent(honour.id)}`;
+    }
+
     if (honourPhoto && honour.image) {
-      honourPhoto.src = honour.image;
+      if (honourPhoto.getAttribute('src') !== honour.image) {
+        honourPhoto.src = honour.image;
+      }
       honourPhoto.alt = honour.imageAlt || pick(honour.title);
+      attachMediaSkeleton(honourPhoto, honourPhotoFrame);
     }
   };
 
@@ -287,6 +297,23 @@ function updateHonourSpotlight(animate) {
   }
 }
 
+if (honourVisualCard) {
+  honourVisualCard.addEventListener('click', (event) => {
+    if (event.target.closest('a, button')) return;
+    if (window.getSelection()?.toString()) return;
+    const targetUrl = `/honours?id=${encodeURIComponent(state.activeHonourId || '')}`;
+    navigateWithModifiers(targetUrl, event);
+  });
+
+  honourVisualCard.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      if (event.target.closest('a, button')) return;
+      event.preventDefault();
+      window.location.href = `/honours?id=${encodeURIComponent(state.activeHonourId || '')}`;
+    }
+  });
+}
+
 /* ==========================================================================
    News Grid Rendering & Category Filtering
    ========================================================================== */
@@ -301,13 +328,22 @@ function renderNews() {
 
   filtered.slice(0, 4).forEach((article, idx) => {
     const isFeatured = state.activeFilter === 'all' && idx === 0;
+    const articleUrl = `/news?id=${encodeURIComponent(article.id)}`;
     const card = document.createElement('article');
-    card.className = `news-card${isFeatured ? ' news-card--featured' : ''} is-visible`;
+    card.className = `news-card${isFeatured ? ' news-card--featured' : ''} is-visible is-clickable`;
     card.style.setProperty('--delay', `${idx * 65}ms`);
+    card.setAttribute('role', 'link');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', pick(article.title));
 
     card.innerHTML = `
-      <div class="news-card__media">
-        <img src="${article.image}" alt="${article.imageAlt || pick(article.title)}" loading="lazy" />
+      <div class="news-card__media media-skeleton">
+        <img
+          src="${article.image}"
+          alt="${article.imageAlt || pick(article.title)}"
+          loading="${idx === 0 ? 'eager' : 'lazy'}"
+          decoding="async"
+        />
       </div>
       <div class="news-card__body">
         <div class="news-card__meta">
@@ -320,16 +356,30 @@ function renderNews() {
         <h3 class="news-card__title">${pick(article.title)}</h3>
         <p class="news-card__excerpt">${pick(article.excerpt)}</p>
         <div class="news-card__actions">
-          <button type="button" class="news-card__action" data-article-id="${article.id}">
+          <a href="${articleUrl}" class="news-card__action" data-article-id="${article.id}">
             <span>${t('readNotice')}</span>
             <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
-          </button>
+          </a>
         </div>
       </div>
     `;
 
-    card.querySelector('[data-article-id]').addEventListener('click', () => {
-      openArticleModal(article.id);
+    const mediaEl = card.querySelector('.news-card__media');
+    const imgEl = mediaEl?.querySelector('img');
+    attachMediaSkeleton(imgEl, mediaEl);
+
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('a, button')) return;
+      if (window.getSelection()?.toString()) return;
+      navigateWithModifiers(articleUrl, event);
+    });
+
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        if (event.target.closest('a, button')) return;
+        event.preventDefault();
+        window.location.href = articleUrl;
+      }
     });
 
     newsGrid.appendChild(card);
@@ -480,6 +530,12 @@ toastReadBtn.addEventListener('click', () => {
   }
 });
 
+breakingToast.addEventListener('click', (event) => {
+  if (!toastArticleId) return;
+  if (event.target.closest('button, a')) return;
+  toastReadBtn.click();
+});
+
 /* PWA Alerts Activation (Shared by Notify button & Notices Drawer) */
 async function triggerEnablePwaAlerts() {
   const result = await enablePwaAlerts({
@@ -544,6 +600,7 @@ function openArticleModal(articleId, focusModal = true) {
     modalImage.src = article.image;
     modalImage.alt = article.imageAlt || pick(article.title);
     modalImageWrap.hidden = false;
+    attachMediaSkeleton(modalImage, modalImageWrap);
   } else {
     modalImageWrap.hidden = true;
   }
@@ -782,13 +839,35 @@ function initHeroCarousel() {
     const slides = state.heroSlides;
     if (state.carouselIndex >= slides.length) state.carouselIndex = 0;
 
-    carouselViewport.innerHTML = '';
+    // Preserve pre-rendered SSR-like initial slide 0 to prevent any flicker/reload
+    const existingFirst = carouselViewport.querySelector('[data-initial-slide="true"]');
+    const existingFirstSrc = existingFirst?.querySelector('img')?.getAttribute('src');
+    const canReuseFirst = Boolean(existingFirst && slides[0] && existingFirstSrc === slides[0].src);
+
+    if (canReuseFirst) {
+      Array.from(carouselViewport.children).forEach((child) => {
+        if (child !== existingFirst) child.remove();
+      });
+    } else {
+      carouselViewport.innerHTML = '';
+    }
     carouselDots.innerHTML = '';
 
     slideEls = slides.map((slide, idx) => {
+      if (idx === 0 && canReuseFirst) {
+        existingFirst.classList.toggle('is-active', state.carouselIndex === 0);
+        const firstImg = existingFirst.querySelector('img');
+        if (firstImg) {
+          firstImg.alt = slide.alt || pick(slide.title);
+          attachMediaSkeleton(firstImg, existingFirst);
+        }
+        return existingFirst;
+      }
+
       const el = document.createElement('div');
-      el.className = `carousel-slide${idx === state.carouselIndex ? ' is-active' : ''}`;
-      el.innerHTML = `<img src="${slide.src}" alt="${slide.alt || pick(slide.title)}" loading="${idx === 0 ? 'eager' : 'lazy'}" />`;
+      el.className = `carousel-slide media-skeleton${idx === state.carouselIndex ? ' is-active' : ''}`;
+      el.innerHTML = `<img src="${slide.src}" alt="${slide.alt || pick(slide.title)}" loading="eager" ${idx === 0 ? 'fetchpriority="high" decoding="sync"' : 'decoding="async"'} />`;
+      attachMediaSkeleton(el.querySelector('img'), el);
       carouselViewport.appendChild(el);
       return el;
     });
@@ -851,38 +930,92 @@ function initHeroCarousel() {
 }
 
 /* ==========================================================================
-   Three.js Experiences (Compact Flare Fume + Interactive Full 3D Jersey)
+   Three.js Experiences (Code-Split for Instant First Paint + Hero Image)
    ========================================================================== */
 function initThreeExperiences() {
-  initHeroAmbientScene(heroAmbientCanvas);
+  // Defer ambient flare WebGL slightly so hero image & main thread stay instant
+  const mountAmbient = () => {
+    import('./three/heroAmbientScene.js')
+      .then(({ initHeroAmbientScene }) => {
+        initHeroAmbientScene(heroAmbientCanvas);
+      })
+      .catch(() => {});
+  };
 
-  jerseyViewer = initJerseyScene(jerseyCanvas, {
-    onAutoRotateChange(isRotating) {
-      if (!jerseySpinToggle) return;
-      jerseySpinToggle.classList.toggle('is-active', isRotating);
-      jerseySpinToggle.setAttribute('aria-pressed', String(isRotating));
-    },
-  });
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(mountAmbient, { timeout: 650 });
+  } else {
+    window.setTimeout(mountAmbient, 120);
+  }
+
+  // Lazy-mount 3D Jersey chunk right before user scrolls near #club
+  let jerseyBootPromise = null;
+  let pendingView = null;
+  let pendingNum = null;
+
+  const ensureJerseyViewer = () => {
+    if (jerseyViewer) return Promise.resolve(jerseyViewer);
+    if (!jerseyBootPromise) {
+      jerseyBootPromise = import('./three/jerseyScene.js')
+        .then(({ initJerseyScene }) => {
+          jerseyViewer = initJerseyScene(jerseyCanvas, {
+            onAutoRotateChange(isRotating) {
+              if (!jerseySpinToggle) return;
+              jerseySpinToggle.classList.toggle('is-active', isRotating);
+              jerseySpinToggle.setAttribute('aria-pressed', String(isRotating));
+            },
+          });
+          jerseyStage?.classList.add('is-ready');
+          if (pendingNum) jerseyViewer?.setNumber(pendingNum);
+          if (pendingView) jerseyViewer?.setView(pendingView);
+          return jerseyViewer;
+        })
+        .catch(() => {
+          jerseyStage?.classList.add('is-ready');
+          return null;
+        });
+    }
+    return jerseyBootPromise;
+  };
+
+  if (jerseyStage && 'IntersectionObserver' in window) {
+    const jerseyObserver = new IntersectionObserver(
+      (entries, observer) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          ensureJerseyViewer();
+        }
+      },
+      { rootMargin: '450px 0px' }
+    );
+    jerseyObserver.observe(jerseyStage);
+  } else {
+    ensureJerseyViewer();
+  }
 
   jerseyViewBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const view = btn.dataset.jerseyView;
-      jerseyViewer?.setView(view);
+      pendingView = view;
+      ensureJerseyViewer().then((viewer) => viewer?.setView(view));
       jerseyViewBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
     });
   });
 
   jerseySpinToggle?.addEventListener('click', () => {
-    const rotating = jerseyViewer?.toggleAutoRotate();
-    if (rotating) {
-      jerseyViewBtns.forEach((b) => b.classList.remove('is-active'));
-    }
+    ensureJerseyViewer().then((viewer) => {
+      const rotating = viewer?.toggleAutoRotate();
+      if (rotating) {
+        jerseyViewBtns.forEach((b) => b.classList.remove('is-active'));
+      }
+    });
   });
 
   jerseyNumBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const num = btn.dataset.jerseyNum;
-      jerseyViewer?.setNumber(num);
+      pendingNum = num;
+      ensureJerseyViewer().then((viewer) => viewer?.setNumber(num));
       jerseyNumBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
     });
   });
@@ -890,21 +1023,40 @@ function initThreeExperiences() {
 
 /* ==========================================================================
    Hydrate Live Dynamic Content (Vercel Blob -> GitHub -> content.json)
+   Only re-renders sections whose data changed to avoid any image flash.
    ========================================================================== */
 async function hydrateLiveContent() {
   const { content } = await loadClubContent();
+
+  const statsChanged = JSON.stringify(content.stats) !== JSON.stringify(state.stats);
+  const slidesChanged = JSON.stringify(content.heroSlides) !== JSON.stringify(state.heroSlides);
+  const honoursChanged = JSON.stringify(content.honours) !== JSON.stringify(state.honours);
+  const newsChanged = JSON.stringify(content.newsItems) !== JSON.stringify(state.newsItems);
+  const notifsChanged = JSON.stringify(content.notifications) !== JSON.stringify(state.notifications);
+
   state.stats = { ...content.stats };
   state.heroSlides = content.heroSlides;
   state.honours = content.honours;
   state.newsItems = content.newsItems;
-  state.notifications = content.notifications.map((n) => ({ ...n }));
-  state.activeHonourId = content.honours[0]?.id || '';
+  if (notifsChanged) {
+    state.notifications = content.notifications.map((n) => ({ ...n }));
+  }
+  if (!state.honours.some((h) => h.id === state.activeHonourId)) {
+    state.activeHonourId = content.honours[0]?.id || '';
+  }
 
-  syncStatTargets();
-  carouselApi?.rebuildSlides();
-  renderHonours();
-  renderNews();
-  renderNotifications();
+  if (statsChanged) syncStatTargets();
+  if (slidesChanged) carouselApi?.rebuildSlides();
+  if (honoursChanged) renderHonours();
+  if (newsChanged) renderNews();
+  if (notifsChanged) renderNotifications();
+
+  // Gently warm browser cache for all remaining club photos
+  preloadImages([
+    ...state.heroSlides.map((s) => s.src),
+    ...state.honours.map((h) => h.image),
+    ...state.newsItems.map((n) => n.image),
+  ]);
 
   if (state.notifications[0]) {
     notifyIfNewClubPost(state.notifications[0], state.lang);

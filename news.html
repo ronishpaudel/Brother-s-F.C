@@ -19,6 +19,9 @@
     <link rel="icon" type="image/svg+xml" href="/images/brothers-logo.svg" />
     <link rel="apple-touch-icon" href="/images/pwa-192.png" />
 
+    <link rel="preload" as="image" href="/images/fb/night-action.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/brothers-logo.svg" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -114,7 +117,49 @@
             </label>
           </div>
 
-          <div class="news-grid" id="newsArchiveGrid"></div>
+          <div class="news-grid" id="newsArchiveGrid">
+            <article class="news-card news-card--featured skeleton-card" aria-hidden="true">
+              <div class="news-card__media media-skeleton is-loading"></div>
+              <div class="news-card__body">
+                <div class="news-card__meta">
+                  <span class="skeleton-line skeleton-line--chip"></span>
+                  <span class="skeleton-line skeleton-line--date"></span>
+                </div>
+                <span class="skeleton-line skeleton-line--heading"></span>
+                <span class="skeleton-line skeleton-line--heading skeleton-line--short"></span>
+                <span class="skeleton-line skeleton-line--body"></span>
+                <span class="skeleton-line skeleton-line--body skeleton-line--med"></span>
+                <span class="skeleton-line skeleton-line--cta"></span>
+              </div>
+            </article>
+            <article class="news-card skeleton-card" aria-hidden="true">
+              <div class="news-card__media media-skeleton is-loading"></div>
+              <div class="news-card__body">
+                <div class="news-card__meta"><span class="skeleton-line skeleton-line--chip"></span><span class="skeleton-line skeleton-line--date"></span></div>
+                <span class="skeleton-line skeleton-line--heading"></span>
+                <span class="skeleton-line skeleton-line--body"></span>
+                <span class="skeleton-line skeleton-line--cta"></span>
+              </div>
+            </article>
+            <article class="news-card skeleton-card" aria-hidden="true">
+              <div class="news-card__media media-skeleton is-loading"></div>
+              <div class="news-card__body">
+                <div class="news-card__meta"><span class="skeleton-line skeleton-line--chip"></span><span class="skeleton-line skeleton-line--date"></span></div>
+                <span class="skeleton-line skeleton-line--heading"></span>
+                <span class="skeleton-line skeleton-line--body"></span>
+                <span class="skeleton-line skeleton-line--cta"></span>
+              </div>
+            </article>
+            <article class="news-card skeleton-card" aria-hidden="true">
+              <div class="news-card__media media-skeleton is-loading"></div>
+              <div class="news-card__body">
+                <div class="news-card__meta"><span class="skeleton-line skeleton-line--chip"></span><span class="skeleton-line skeleton-line--date"></span></div>
+                <span class="skeleton-line skeleton-line--heading"></span>
+                <span class="skeleton-line skeleton-line--body"></span>
+                <span class="skeleton-line skeleton-line--cta"></span>
+              </div>
+            </article>
+          </div>
           <p class="empty-state" id="newsEmptyState" hidden data-i18n="noNewsFound">No matching club news found.</p>
         </div>
       </section>
@@ -150,7 +195,7 @@
         </div>
         <h2 class="modal-title" id="modalTitle"></h2>
         <div class="modal-meta" id="modalMeta"></div>
-        <div class="modal-image-wrap" id="modalImageWrap" hidden>
+        <div class="modal-image-wrap media-skeleton" id="modalImageWrap" hidden>
           <img id="modalImage" alt="" />
         </div>
         <div class="modal-body" id="modalBody"></div>

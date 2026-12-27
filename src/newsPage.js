@@ -1,6 +1,7 @@
 import { inject } from '@vercel/analytics';
 import { getBundledContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS } from './i18n.js';
+import { attachMediaSkeleton, preloadImages } from './mediaLoader.js';
 import { arePwaAlertsEnabled, enablePwaAlerts, initPwa } from './pwa.js';
 
 inject();
@@ -108,11 +109,20 @@ function renderArchive() {
   list.forEach((article, idx) => {
     const isLead = state.activeFilter === 'all' && !q && idx === 0;
     const card = document.createElement('article');
-    card.className = `news-card${isLead ? ' news-card--featured' : ''} is-visible`;
+    card.className = `news-card${isLead ? ' news-card--featured' : ''} is-visible is-clickable`;
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', pick(article.title));
 
     card.innerHTML = `
-      <div class="news-card__media">
-        <img src="${article.image}" alt="${article.imageAlt || pick(article.title)}" loading="lazy" />
+      <div class="news-card__media media-skeleton">
+        <img
+          src="${article.image}"
+          alt="${article.imageAlt || pick(article.title)}"
+          loading="${idx < 2 ? 'eager' : 'lazy'}"
+          ${idx === 0 ? 'fetchpriority="high"' : ''}
+          decoding="async"
+        />
       </div>
       <div class="news-card__body">
         <div class="news-card__meta">
@@ -131,7 +141,27 @@ function renderArchive() {
       </div>
     `;
 
-    card.querySelector('[data-article-id]').addEventListener('click', () => openArticleModal(article.id));
+    const mediaEl = card.querySelector('.news-card__media');
+    attachMediaSkeleton(mediaEl?.querySelector('img'), mediaEl);
+
+    card.querySelector('[data-article-id]').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openArticleModal(article.id);
+    });
+
+    card.addEventListener('click', () => {
+      if (window.getSelection()?.toString()) return;
+      openArticleModal(article.id);
+    });
+
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (e.target.closest('button, a')) return;
+        e.preventDefault();
+        openArticleModal(article.id);
+      }
+    });
+
     newsArchiveGrid.appendChild(card);
   });
 }
@@ -149,6 +179,7 @@ function openArticleModal(articleId, focusModal = true) {
     modalImage.src = article.image;
     modalImage.alt = article.imageAlt || pick(article.title);
     modalImageWrap.hidden = false;
+    attachMediaSkeleton(modalImage, modalImageWrap);
   } else {
     modalImageWrap.hidden = true;
   }
@@ -237,12 +268,21 @@ window.addEventListener(
 
 async function bootstrap() {
   applyLanguage(state.lang);
-  const { content } = await loadClubContent();
-  state.newsItems = content.newsItems;
-  renderArchive();
 
   const deepId = new URLSearchParams(window.location.search).get('id');
   if (deepId && state.newsItems.some((a) => a.id === deepId)) {
+    openArticleModal(deepId);
+  }
+
+  const { content } = await loadClubContent();
+  const changed = JSON.stringify(content.newsItems) !== JSON.stringify(state.newsItems);
+  if (changed) {
+    state.newsItems = content.newsItems;
+    renderArchive();
+  }
+  preloadImages(state.newsItems.map((n) => n.image));
+
+  if (deepId && !state.openArticleId && state.newsItems.some((a) => a.id === deepId)) {
     openArticleModal(deepId);
   }
 }

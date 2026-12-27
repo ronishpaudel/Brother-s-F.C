@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brothers-fc-v1';
+const CACHE_NAME = 'brothers-fc-v2';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -7,6 +7,12 @@ const CORE_ASSETS = [
   '/manifest.webmanifest',
   '/images/brothers-logo.svg',
   '/images/pwa-192.png',
+  '/images/fb/night-action.jpg',
+  '/images/fb/squad-2024.jpg',
+  '/images/fb/club-banner.jpg',
+  '/images/fb/award-stage.jpg',
+  '/images/fb/squad-2022.jpg',
+  '/images/fb/squad-2023.jpg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -38,6 +44,25 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || url.pathname === '/content.json') {
     event.respondWith(
       fetch(request).catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // Cache-first with background refresh for club images (instant 0ms repeat loads)
+  if (url.origin === self.location.origin && url.pathname.startsWith('/images/')) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        const networkFetch = fetch(request)
+          .then((response) => {
+            if (response && response.status === 200) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+            }
+            return response;
+          })
+          .catch(() => cached);
+        return cached || networkFetch;
+      })
     );
     return;
   }

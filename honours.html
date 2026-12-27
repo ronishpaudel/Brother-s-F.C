@@ -19,6 +19,10 @@
     <link rel="icon" type="image/svg+xml" href="/images/brothers-logo.svg" />
     <link rel="apple-touch-icon" href="/images/pwa-192.png" />
 
+    <link rel="preload" as="image" href="/images/fb/night-action.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/fb/award-stage.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/brothers-logo.svg" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -121,7 +125,44 @@
             </div>
           </div>
 
-          <div class="honours-cards-grid" id="honoursArchiveGrid"></div>
+          <div class="honours-cards-grid" id="honoursArchiveGrid">
+            <article class="honour-archive-card skeleton-card" aria-hidden="true">
+              <div class="honour-archive-card__media media-skeleton is-loading"></div>
+              <div class="honour-archive-card__body">
+                <div class="honour-spotlight__meta"><span class="skeleton-line skeleton-line--chip"></span><span class="skeleton-line skeleton-line--pill"></span></div>
+                <span class="skeleton-line skeleton-line--heading"></span>
+                <span class="skeleton-line skeleton-line--body"></span>
+                <span class="skeleton-line skeleton-line--body skeleton-line--med"></span>
+              </div>
+            </article>
+            <article class="honour-archive-card skeleton-card" aria-hidden="true">
+              <div class="honour-archive-card__media media-skeleton is-loading"></div>
+              <div class="honour-archive-card__body">
+                <div class="honour-spotlight__meta"><span class="skeleton-line skeleton-line--chip"></span><span class="skeleton-line skeleton-line--pill"></span></div>
+                <span class="skeleton-line skeleton-line--heading"></span>
+                <span class="skeleton-line skeleton-line--body"></span>
+                <span class="skeleton-line skeleton-line--body skeleton-line--med"></span>
+              </div>
+            </article>
+            <article class="honour-archive-card skeleton-card" aria-hidden="true">
+              <div class="honour-archive-card__media media-skeleton is-loading"></div>
+              <div class="honour-archive-card__body">
+                <div class="honour-spotlight__meta"><span class="skeleton-line skeleton-line--chip"></span><span class="skeleton-line skeleton-line--pill"></span></div>
+                <span class="skeleton-line skeleton-line--heading"></span>
+                <span class="skeleton-line skeleton-line--body"></span>
+                <span class="skeleton-line skeleton-line--body skeleton-line--med"></span>
+              </div>
+            </article>
+            <article class="honour-archive-card skeleton-card" aria-hidden="true">
+              <div class="honour-archive-card__media media-skeleton is-loading"></div>
+              <div class="honour-archive-card__body">
+                <div class="honour-spotlight__meta"><span class="skeleton-line skeleton-line--chip"></span><span class="skeleton-line skeleton-line--pill"></span></div>
+                <span class="skeleton-line skeleton-line--heading"></span>
+                <span class="skeleton-line skeleton-line--body"></span>
+                <span class="skeleton-line skeleton-line--body skeleton-line--med"></span>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
     </main>
@@ -156,7 +197,7 @@
         </div>
         <h2 class="modal-title" id="honourModalTitle"></h2>
         <div class="modal-meta" id="honourModalSub"></div>
-        <div class="modal-image-wrap" id="honourModalImgWrap" hidden>
+        <div class="modal-image-wrap media-skeleton" id="honourModalImgWrap" hidden>
           <img id="honourModalImg" alt="" />
         </div>
         <div class="modal-body" id="honourModalBody"></div>

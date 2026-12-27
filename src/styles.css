@@ -1571,9 +1571,44 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
 .honour-spotlight__foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
+  align-items: center;
+  gap: 14px 18px;
   padding-top: 14px;
   border-top: 1px solid var(--border-hairline);
+}
+
+.honour-spotlight__link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--crimson);
+  transition: color 180ms ease;
+}
+
+.honour-spotlight__link .material-symbols-outlined {
+  font-size: 16px;
+  transition: transform 220ms var(--ease-editorial);
+}
+
+.honour-visual-card {
+  cursor: pointer;
+}
+
+.honour-visual-card:hover .honour-photo {
+  transform: scale(1.03);
+}
+
+.honour-visual-card:hover .honour-spotlight {
+  border-color: var(--ink-primary);
+  border-left-color: var(--crimson);
+}
+
+.honour-visual-card:hover .honour-spotlight__link .material-symbols-outlined,
+.honour-spotlight__link:hover .material-symbols-outlined {
+  transform: translate(2px, -2px);
 }
 
 .honour-tag {
@@ -2203,25 +2238,38 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
 }
 
 /* ==========================================================================
-   Subtle Breaking News Notification Toast (Bottom-Right Corner)
+   High-Contrast White Breaking News Notification Toast (Bottom-Right Corner)
    ========================================================================== */
 .toast-notice {
   position: fixed;
   right: 24px;
   bottom: 24px;
   z-index: 110;
-  width: min(410px, calc(100vw - 32px));
+  width: min(430px, calc(100vw - 32px));
   display: grid;
-  grid-template-columns: 3px 24px 1fr auto;
+  grid-template-columns: 4px 36px 1fr auto;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   padding: 14px 14px 14px 0;
-  background: var(--obsidian);
-  color: var(--text-on-dark);
-  border: 1px solid var(--obsidian-border);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 20px 44px -10px rgba(14, 15, 18, 0.38);
+  background: #ffffff;
+  color: var(--ink-primary);
+  border: 1px solid rgba(17, 18, 20, 0.14);
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 22px 48px -10px rgba(14, 15, 18, 0.36),
+    0 10px 22px -8px rgba(200, 16, 46, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.92);
+  cursor: pointer;
   animation: toastSlideUp 380ms var(--ease-editorial);
+  transition: transform 220ms var(--ease-editorial), box-shadow 220ms ease;
+}
+
+.toast-notice:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 26px 56px -10px rgba(14, 15, 18, 0.42),
+    0 12px 26px -8px rgba(200, 16, 46, 0.26),
+    0 0 0 1px #ffffff;
 }
 
 .toast-notice[hidden] {
@@ -2241,57 +2289,63 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
 
 .toast-notice__accent {
   align-self: stretch;
-  background: var(--crimson-bright);
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: linear-gradient(180deg, var(--crimson-bright) 0%, var(--crimson) 100%);
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
 }
 
 .toast-notice__icon {
-  color: var(--crimson-bright);
-  font-size: 22px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(200, 16, 46, 0.11);
+  color: var(--crimson);
+  font-size: 20px;
 }
 
 .toast-notice__kicker {
   margin: 0 0 2px;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 10.5px;
+  font-weight: 800;
   letter-spacing: 0.14em;
-  color: var(--crimson-bright);
+  color: var(--crimson);
 }
 
 .toast-notice__text {
   margin: 0;
-  font-size: 13px;
+  font-size: 13.5px;
+  font-weight: 600;
   line-height: 1.4;
-  color: #f3f3f1;
+  color: var(--ink-primary);
 }
 
 .toast-notice__actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .toast-notice__read {
-  padding: 6px 10px;
+  padding: 7px 12px;
   font-size: 12px;
   font-weight: 700;
   color: #ffffff;
   background: var(--crimson);
   border-radius: var(--radius-sm);
-  transition: background-color 150ms ease;
+  box-shadow: 0 4px 10px -2px rgba(200, 16, 46, 0.45);
+  transition: background-color 150ms ease, transform 150ms ease;
 }
 
 .toast-notice__read:hover {
-  background: var(--crimson-bright);
+  background: var(--crimson-dark);
 }
 
 .toast-notice .icon-btn {
-  color: var(--text-on-dark-muted);
+  color: var(--ink-secondary);
 }
 
 .toast-notice .icon-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
 }
 
 /* ==========================================================================
@@ -2728,8 +2782,15 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
     right: 14px;
     bottom: 14px;
     width: auto;
-    padding: 11px 12px 11px 0;
+    grid-template-columns: 4px 32px 1fr auto;
+    padding: 12px 12px 12px 0;
     gap: 10px;
+  }
+
+  .toast-notice__icon {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
   }
 
   /* Full-width & full-height edge-to-edge modal on mobile */
@@ -3071,5 +3132,214 @@ html[lang='ne'] .subpage-title {
 
   .search-box {
     width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Clickable Card States & Content-Resembling Skeleton Loaders
+   ========================================================================== */
+.news-card.is-clickable,
+.honour-archive-card.is-clickable {
+  cursor: pointer;
+}
+
+.news-card.is-clickable:focus-visible,
+.honour-archive-card.is-clickable:focus-visible,
+.honour-visual-card:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 3px;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Image Frame Skeleton Shimmer (Zero flash for cached/instant images) */
+.media-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #1a1c22;
+}
+
+.media-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.085) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.media-skeleton.is-loading::after {
+  opacity: 1;
+  animation: skeletonShimmer 1.35s var(--ease-editorial) infinite;
+}
+
+.media-skeleton.is-loading > img {
+  opacity: 0;
+}
+
+.media-skeleton.is-loaded > img {
+  opacity: 1;
+  transition: opacity 240ms ease, transform 520ms var(--ease-editorial);
+}
+
+/* Content-Resembling Card & Row Skeleton Lines */
+.skeleton-card {
+  pointer-events: none;
+  user-select: none;
+}
+
+.skeleton-line {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #eae8e3;
+}
+
+.skeleton-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-100%);
+  animation: skeletonShimmer 1.35s var(--ease-editorial) infinite;
+}
+
+.skeleton-line--chip {
+  width: 82px;
+  height: 14px;
+}
+
+.skeleton-line--date {
+  width: 64px;
+  height: 14px;
+}
+
+.skeleton-line--heading {
+  width: 92%;
+  height: 24px;
+  margin-bottom: 10px;
+}
+
+.skeleton-line--short {
+  width: 64%;
+  margin-bottom: 16px;
+}
+
+.skeleton-line--body {
+  width: 100%;
+  height: 14px;
+  margin-bottom: 8px;
+}
+
+.skeleton-line--med {
+  width: 76%;
+  margin-bottom: 20px;
+}
+
+.skeleton-line--cta {
+  margin-top: auto;
+  width: 108px;
+  height: 16px;
+}
+
+.skeleton-line--year {
+  width: 68px;
+  height: 22px;
+}
+
+.skeleton-line--title {
+  width: 72%;
+  height: 16px;
+  margin-bottom: 7px;
+}
+
+.skeleton-line--sub {
+  width: 52%;
+  height: 12px;
+}
+
+.skeleton-line--pill {
+  width: 86px;
+  height: 22px;
+}
+
+.skeleton-honour-row {
+  display: grid;
+  grid-template-columns: 112px 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.skeleton-honour-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 3D Jersey Stage Content-Resembling Silhouette Skeleton */
+.jersey-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+
+.stage-3d--jersey.is-ready .jersey-skeleton {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.jersey-skeleton__kit {
+  position: relative;
+  width: 44%;
+  height: 58%;
+  border-radius: 26% 26% 10% 10% / 14% 14% 8% 8%;
+  background: rgba(17, 18, 20, 0.06);
+  overflow: hidden;
+}
+
+.jersey-skeleton__kit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.6) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-100%);
+  animation: skeletonShimmer 1.4s var(--ease-editorial) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-skeleton.is-loading::after,
+  .skeleton-line::after,
+  .jersey-skeleton__kit::after {
+    animation: none;
   }
 }
