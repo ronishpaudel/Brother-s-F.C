@@ -173,12 +173,23 @@ export default async function handler(req, res) {
 
   try {
     const nowMs = Date.now();
+    const twoHoursMs = 2 * 60 * 60 * 1000;
     const { source, data: content } = await loadLiveContent();
     const matches = Array.isArray(content.matches) ? content.matches : [];
     const due = getDueMatchAlerts(matches, nowMs);
 
+    // Automatically mark matches whose kickoff + 2h has elapsed as completed
+    let completedCount = 0;
+    for (const m of matches) {
+      const kMs = Date.parse(m?.kickoffAt);
+      if (m && m.status !== 'completed' && Number.isFinite(kMs) && nowMs >= kMs + twoHoursMs) {
+        m.status = 'completed';
+        completedCount += 1;
+      }
+    }
+
     const triggered = [];
-    if (due.length > 0) {
+    if (due.length > 0 || completedCount > 0) {
       if (!Array.isArray(content.notifications)) content.notifications = [];
 
       for (const item of due) {

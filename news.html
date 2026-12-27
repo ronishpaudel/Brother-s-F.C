@@ -67,7 +67,8 @@
           <a href="/honours" class="nav-link" data-i18n="navHonours">Honours</a>
           <a href="/news" class="nav-link is-active" data-i18n="navNews">News</a>
           <a href="/about" class="nav-link" data-i18n="navAbout">About Us</a>
-          <a href="/#matchday" class="nav-link" data-i18n="navMatchday">Matchday</a>
+          <a href="/matchday" class="nav-link" data-i18n="navMatchday">Matchday</a>
+          <a href="/install" class="nav-link" data-i18n="navInstall">Install</a>
         </nav>
 
         <div class="header-actions">
@@ -93,6 +94,8 @@
           <a href="/honours" class="mobile-nav__link" data-i18n="navHonours">Honours</a>
           <a href="/news" class="mobile-nav__link" data-i18n="mobileNews">News &amp; Notices</a>
           <a href="/about" class="mobile-nav__link" data-i18n="mobileAbout">About Us</a>
+          <a href="/matchday" class="mobile-nav__link" data-i18n="navMatchday">Matchday</a>
+          <a href="/install" class="mobile-nav__link" data-i18n="pwaInstallApp">Install App</a>
         </div>
       </div>
     </header>
@@ -203,9 +206,15 @@
       <article class="modal-card" id="modalCard" tabindex="-1">
         <div class="modal-card__head">
           <span class="modal-category" id="modalCategory">CLUB NOTICE</span>
-          <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Close notice">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
+          <div class="modal-card__actions">
+            <button type="button" class="modal-share-btn" id="modalHeaderShareBtn" aria-label="Share article">
+              <span class="material-symbols-outlined" aria-hidden="true">share</span>
+              <span data-i18n="shareLabel">Share</span>
+            </button>
+            <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Close notice">
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+          </div>
         </div>
         <h2 class="modal-title" id="modalTitle"></h2>
         <div class="modal-meta" id="modalMeta"></div>
@@ -213,7 +222,10 @@
           <img id="modalImage" alt="" />
         </div>
         <div class="modal-body" id="modalBody"></div>
-        <div class="modal-share-slot" id="modalShareSlot"></div>
+        <section class="modal-related" id="modalRelatedSection" aria-labelledby="modalRelatedHeading" hidden>
+          <h3 class="modal-related__heading" id="modalRelatedHeading">Related Club News</h3>
+          <div class="modal-related__list" id="modalRelatedList"></div>
+        </section>
       </article>
     </div>
 

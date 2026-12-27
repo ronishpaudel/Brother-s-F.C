@@ -10,7 +10,9 @@
     { "source": "/dashboard", "destination": "/dashboard.html" },
     { "source": "/news", "destination": "/news.html" },
     { "source": "/honours", "destination": "/honours.html" },
-    { "source": "/about", "destination": "/about.html" }
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/install", "destination": "/install.html" },
+    { "source": "/matchday", "destination": "/matchday.html" }
   ],
   "headers": [
     {

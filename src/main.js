@@ -112,8 +112,17 @@ const modalMeta = document.getElementById('modalMeta');
 const modalImageWrap = document.getElementById('modalImageWrap');
 const modalImage = document.getElementById('modalImage');
 const modalBody = document.getElementById('modalBody');
-const modalShareSlot = document.getElementById('modalShareSlot');
+const modalHeaderShareBtn = document.getElementById('modalHeaderShareBtn');
+const modalRelatedSection = document.getElementById('modalRelatedSection');
+const modalRelatedHeading = document.getElementById('modalRelatedHeading');
+const modalRelatedList = document.getElementById('modalRelatedList');
 const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+const matchScheduleTableWrap = document.getElementById('matchScheduleTableWrap');
+const matchTableKicker = document.getElementById('matchTableKicker');
+const matchTableTitle = document.getElementById('matchTableTitle');
+const matchTableCount = document.getElementById('matchTableCount');
+const matchScheduleBody = document.getElementById('matchScheduleBody');
 
 const matchReminderBtn = document.getElementById('matchReminderBtn');
 const matchBadgeIcon = document.getElementById('matchBadgeIcon');
@@ -173,7 +182,97 @@ function updatePwaButtonsUI() {
   }
 }
 
+function renderMatchScheduleTable() {
+  if (!matchScheduleTableWrap || !matchScheduleBody) return;
+  const list = Array.isArray(state.matches) ? state.matches : [];
+  if (list.length === 0) {
+    matchScheduleTableWrap.hidden = true;
+    return;
+  }
+
+  const nowMs = Date.now();
+  const twoHoursMs = 2 * 60 * 60 * 1000;
+  const isNe = state.lang === 'ne';
+
+  if (matchTableKicker) {
+    matchTableKicker.textContent = isNe
+      ? 'खेल तालिका · नेपाल समय'
+      : 'MATCHDAY CRON SCHEDULE · NEPAL TIME';
+  }
+  if (matchTableTitle) {
+    matchTableTitle.textContent = isNe ? 'खेल तालिका र अवस्था' : 'MATCHES & FIXTURE STATUS';
+  }
+  if (matchTableCount) {
+    matchTableCount.textContent = isNe
+      ? `${toNepaliDigits(list.length)} खेल`
+      : `${list.length} ${list.length === 1 ? 'Match' : 'Matches'}`;
+  }
+
+  const thLabels = isNe
+    ? ['प्रतियोगिता', 'विपक्षी', 'मैदान', 'समय (NST)', 'अवस्था']
+    : ['Match', 'Opponent', 'Ground', 'Kickoff (NST)', 'Status'];
+  ['thMatch', 'thOpponent', 'thVenue', 'thTime', 'thStatus'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = thLabels[i];
+  });
+
+  const sorted = [...list].sort((a, b) => {
+    const ta = Date.parse(a.kickoffAt) || 0;
+    const tb = Date.parse(b.kickoffAt) || 0;
+    const aEnded = a.status === 'completed' || (ta && nowMs > ta + twoHoursMs);
+    const bEnded = b.status === 'completed' || (tb && nowMs > tb + twoHoursMs);
+    if (aEnded !== bEnded) return aEnded ? 1 : -1;
+    return aEnded ? tb - ta : ta - tb;
+  });
+
+  matchScheduleBody.innerHTML = sorted
+    .map((m) => {
+      const kickoffMs = Date.parse(m.kickoffAt);
+      const hasTime = Number.isFinite(kickoffMs);
+      let stateKey = 'upcoming';
+      if (m.status === 'completed' || (hasTime && nowMs > kickoffMs + twoHoursMs)) {
+        stateKey = 'ended';
+      } else if (m.status === 'live' || (hasTime && nowMs >= kickoffMs)) {
+        stateKey = 'live';
+      }
+
+      const statusText =
+        stateKey === 'ended'
+          ? isNe
+            ? 'सम्पन्न'
+            : 'Ended'
+          : stateKey === 'live'
+            ? isNe
+              ? 'सुरु भयो · लाइभ'
+              : 'Started · Live'
+            : isNe
+              ? 'आगामी'
+              : 'Upcoming';
+
+      const comp = pick(m.competition) || (isNe ? 'म्याचडे' : 'Matchday');
+      const opp = pick(m.opponent) || 'TBA';
+      const venue = pick(m.venue) || 'Khajura-4, Banke';
+      const timeLabel = formatKickoffNepal(m.kickoffAt, state.lang) || '—';
+
+      return `
+        <tr>
+          <td data-label="${thLabels[0]}"><strong>${comp}</strong></td>
+          <td data-label="${thLabels[1]}">Brothers FC vs ${opp}</td>
+          <td data-label="${thLabels[2]}">${venue}</td>
+          <td data-label="${thLabels[3]}">${timeLabel}</td>
+          <td data-label="${thLabels[4]}">
+            <span class="match-status-pill match-status-pill--${stateKey}">${statusText}</span>
+          </td>
+        </tr>
+      `;
+    })
+    .join('');
+
+  matchScheduleTableWrap.hidden = false;
+}
+
 function renderMatchdayCard() {
+  renderMatchScheduleTable();
   const nextMatch = getNextActiveMatch(state.matches);
   if (!nextMatch) return;
 
@@ -693,13 +792,12 @@ pwaEnableAlertsBtn?.addEventListener('click', () => {
   triggerEnablePwaAlerts();
 });
 
-onInstallAvailable((available) => {
-  if (pwaInstallBtn) pwaInstallBtn.hidden = !available;
+onInstallAvailable(() => {
+  if (pwaInstallBtn) pwaInstallBtn.hidden = false;
 });
 
-pwaInstallBtn?.addEventListener('click', async () => {
+pwaInstallBtn?.addEventListener('click', () => {
   closeNotifPanel();
-  await promptInstallApp();
 });
 
 /* ==========================================================================
@@ -728,7 +826,49 @@ function openArticleModal(articleId, focusModal = true) {
     .map((paragraph) => `<p>${paragraph}</p>`)
     .join('');
 
-  mountInlineShareBar(modalShareSlot, article, state.lang, state.siteSettings?.logo);
+  if (modalHeaderShareBtn) {
+    modalHeaderShareBtn.onclick = () => {
+      openShareModal(article, state.lang, state.siteSettings?.logo);
+    };
+  }
+
+  if (modalRelatedSection && modalRelatedList) {
+    const others = state.newsItems
+      .filter((item) => item.id !== article.id)
+      .sort((a, b) => Number(b.category === article.category) - Number(a.category === article.category))
+      .slice(0, 3);
+
+    if (others.length > 0) {
+      if (modalRelatedHeading) {
+        modalRelatedHeading.textContent = state.lang === 'ne' ? 'थप सम्बन्धित समाचार' : 'Related Club News';
+      }
+      modalRelatedList.innerHTML = others
+        .map(
+          (rel) => `
+            <button type="button" class="modal-related__item" data-related-id="${rel.id}">
+              ${rel.image ? `<img class="modal-related__thumb" src="${rel.image}" alt="" loading="lazy" />` : ''}
+              <div class="modal-related__copy">
+                <span class="modal-related__meta">${pick(rel.categoryLabel)} · ${pick(rel.date)}</span>
+                <strong class="modal-related__title">${pick(rel.title)}</strong>
+              </div>
+              <span class="material-symbols-outlined modal-related__arrow" aria-hidden="true">arrow_forward</span>
+            </button>
+          `
+        )
+        .join('');
+
+      modalRelatedList.querySelectorAll('[data-related-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openArticleModal(btn.dataset.relatedId, false);
+          if (modalCard) modalCard.scrollTop = 0;
+        });
+      });
+
+      modalRelatedSection.hidden = false;
+    } else {
+      modalRelatedSection.hidden = true;
+    }
+  }
 
   articleModal.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -1223,10 +1363,12 @@ function initMobileSplash() {
   const splash = document.getElementById('mobileSplash');
   if (!splash || splash.hidden) return;
 
-  if (window.innerWidth > 720 || prefersReducedMotion) {
+  const isPreview = window.location.search.includes('preview-splash=1');
+  if (!isPreview && (window.innerWidth > 720 || prefersReducedMotion)) {
     splash.hidden = true;
     return;
   }
+  if (isPreview) splash.classList.add('is-preview');
 
   try {
     sessionStorage.setItem('bfc_mobile_splash', '1');

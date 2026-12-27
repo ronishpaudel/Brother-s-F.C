@@ -98,6 +98,10 @@ const cleanRoutesAndLocalApiPlugin = {
         req.url = req.url.replace('/honours', '/honours.html');
       } else if (req.url === '/about' || req.url?.startsWith('/about?')) {
         req.url = req.url.replace('/about', '/about.html');
+      } else if (req.url === '/install' || req.url?.startsWith('/install?')) {
+        req.url = req.url.replace('/install', '/install.html');
+      } else if (req.url === '/matchday' || req.url?.startsWith('/matchday?')) {
+        req.url = req.url.replace('/matchday', '/matchday.html');
       } else if (req.url === '/dashboard' || req.url?.startsWith('/dashboard?')) {
         req.url = req.url.replace('/dashboard', '/dashboard.html');
       }
@@ -121,6 +125,8 @@ export default defineConfig({
         news: resolve(__dirname, 'news.html'),
         honours: resolve(__dirname, 'honours.html'),
         about: resolve(__dirname, 'about.html'),
+        install: resolve(__dirname, 'install.html'),
+        matchday: resolve(__dirname, 'matchday.html'),
         dashboard: resolve(__dirname, 'dashboard.html'),
       },
     },

@@ -394,11 +394,12 @@ body {
 
 .field-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
 }
 
 .field {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -412,6 +413,8 @@ body {
 .field textarea,
 .upload-box input[type='text'] {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 10px 12px;
   border: 1px solid #d4d3ce;
   border-radius: 6px;
@@ -1533,6 +1536,7 @@ body {
    Matches & Cron Timeline Styles (Dashboard)
    ========================================================================== */
 .cron-preview-box {
+  min-width: 0;
   padding: 13px 14px;
   border-radius: 6px;
   background: #f8f7f3;
@@ -1542,7 +1546,8 @@ body {
 
 .cron-preview-box__title {
   margin: 0 0 10px;
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   font-size: 12px;
@@ -1562,6 +1567,7 @@ body {
 }
 
 .cron-step {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1569,6 +1575,10 @@ body {
   border-radius: 5px;
   background: #ffffff;
   border: 1px solid var(--border);
+}
+
+.cron-step > div {
+  min-width: 0;
 }
 
 .cron-step .material-symbols-outlined {
@@ -1581,13 +1591,15 @@ body {
   display: block;
   font-size: 12.5px;
   color: var(--ink);
-  line-height: 1.2;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .cron-step span {
   display: block;
   font-size: 11px;
   color: var(--ink-muted);
+  overflow-wrap: anywhere;
 }
 
 .match-row__badge {
@@ -1631,5 +1643,19 @@ body {
 @media (max-width: 640px) {
   .cron-timeline {
     grid-template-columns: 1fr;
+  }
+
+  .field-row--align-end {
+    align-items: stretch;
+  }
+
+  .checkbox-field--card {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .match-row__badge {
+    width: 48px;
+    height: 48px;
   }
 }

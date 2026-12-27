@@ -212,27 +212,36 @@
   <body>
     <!-- Mobile-Only Split-Curtain Club Badge Opening Splash -->
     <div class="mobile-splash" id="mobileSplash" aria-hidden="true">
-      <div class="mobile-splash__half mobile-splash__half--left"></div>
-      <div class="mobile-splash__half mobile-splash__half--right"></div>
-      <div class="mobile-splash__center">
-        <div class="mobile-splash__crest">
-          <img
-            src="/images/brothers-badge.png"
-            alt=""
-            width="108"
-            height="108"
-            decoding="sync"
-            fetchpriority="high"
-            data-site-logo
-          />
+      <div class="mobile-splash__half mobile-splash__half--left">
+        <div class="mobile-splash__inner">
+          <div class="mobile-splash__center">
+            <div class="mobile-splash__crest">
+              <img src="/images/brothers-badge.png" alt="" width="108" height="108" decoding="sync" fetchpriority="high" data-site-logo />
+            </div>
+            <span class="mobile-splash__wordmark">BROTHERS FC</span>
+            <span class="mobile-splash__sub">KHAJURA-4 · BANKE</span>
+          </div>
         </div>
-        <span class="mobile-splash__wordmark">BROTHERS FC</span>
-        <span class="mobile-splash__sub">KHAJURA-4 · BANKE</span>
+      </div>
+      <div class="mobile-splash__half mobile-splash__half--right">
+        <div class="mobile-splash__inner">
+          <div class="mobile-splash__center">
+            <div class="mobile-splash__crest">
+              <img src="/images/brothers-badge.png" alt="" width="108" height="108" decoding="sync" fetchpriority="high" data-site-logo />
+            </div>
+            <span class="mobile-splash__wordmark">BROTHERS FC</span>
+            <span class="mobile-splash__sub">KHAJURA-4 · BANKE</span>
+          </div>
+        </div>
       </div>
     </div>
     <script>
       try {
-        if (window.innerWidth > 720 || sessionStorage.getItem('bfc_mobile_splash') === '1') {
+        var previewSplash = window.location.search.indexOf('preview-splash=1') !== -1;
+        if (previewSplash) {
+          var s0 = document.getElementById('mobileSplash');
+          if (s0) s0.classList.add('is-preview');
+        } else if (window.innerWidth > 720 || sessionStorage.getItem('bfc_mobile_splash') === '1') {
           var s = document.getElementById('mobileSplash');
           if (s) s.hidden = true;
         }
@@ -266,7 +275,8 @@
           <a href="/honours" class="nav-link" data-i18n="navHonours">Honours</a>
           <a href="/news" class="nav-link" data-i18n="navNews">News</a>
           <a href="/about" class="nav-link" data-i18n="navAbout">About Us</a>
-          <a href="#matchday" class="nav-link" data-i18n="navMatchday">Matchday</a>
+          <a href="/matchday" class="nav-link" data-i18n="navMatchday">Matchday</a>
+          <a href="/install" class="nav-link" data-i18n="navInstall">Install</a>
         </nav>
 
         <div class="header-actions">
@@ -314,7 +324,8 @@
           <a href="/honours" class="mobile-nav__link" data-i18n="navHonours">Honours</a>
           <a href="/news" class="mobile-nav__link" data-i18n="mobileNews">News &amp; Notices</a>
           <a href="/about" class="mobile-nav__link" data-i18n="mobileAbout">About Us</a>
-          <a href="#matchday" class="mobile-nav__link" data-i18n="mobileMatchday">Recent Event</a>
+          <a href="/install" class="mobile-nav__link" data-i18n="pwaInstallApp">Install App</a>
+          <a href="/matchday" class="mobile-nav__link" data-i18n="navMatchday">Matchday</a>
         </div>
       </div>
 
@@ -361,10 +372,10 @@
               <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
               <span data-i18n="pwaEnableAlerts">Push Alerts</span>
             </button>
-            <button type="button" class="pwa-chip pwa-chip--install" id="pwaInstallBtn" hidden>
+            <a href="/install" class="pwa-chip pwa-chip--install" id="pwaInstallBtn">
               <span class="material-symbols-outlined" aria-hidden="true">install_mobile</span>
               <span data-i18n="pwaInstallApp">Install App</span>
-            </button>
+            </a>
           </div>
         </div>
       </aside>
@@ -863,6 +874,37 @@
               </div>
             </div>
           </div>
+
+          <!-- Cron-Listed Matches Table (Ended / Started / Upcoming) -->
+          <div class="match-table-card reveal" id="matchScheduleTableWrap" hidden data-reveal>
+            <div class="match-table-card__head">
+              <div>
+                <p class="match-table-card__kicker" id="matchTableKicker">MATCHDAY CRON SCHEDULE · NEPAL TIME</p>
+                <h3 class="match-table-card__title" id="matchTableTitle">MATCHES &amp; FIXTURE STATUS</h3>
+              </div>
+              <span class="match-table-card__count" id="matchTableCount"></span>
+            </div>
+            <div class="match-table-scroll">
+              <table class="match-table" aria-label="Club Matches Schedule">
+                <thead>
+                  <tr>
+                    <th id="thMatch">Match</th>
+                    <th id="thOpponent">Opponent</th>
+                    <th id="thVenue">Ground</th>
+                    <th id="thTime">Kickoff (NST)</th>
+                    <th id="thStatus">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="matchScheduleBody"></tbody>
+              </table>
+            </div>
+            <div class="match-table-card__foot">
+              <a href="/matchday" class="section-more-link section-more-link--light">
+                <span data-i18n="viewMatchdayPage">Open Full Matchday Page</span>
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+              </a>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -934,9 +976,15 @@
       <article class="modal-card" id="modalCard" tabindex="-1">
         <div class="modal-card__head">
           <span class="modal-category" id="modalCategory">CLUB NOTICE</span>
-          <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Close notice">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
+          <div class="modal-card__actions">
+            <button type="button" class="modal-share-btn" id="modalHeaderShareBtn" aria-label="Share article">
+              <span class="material-symbols-outlined" aria-hidden="true">share</span>
+              <span data-i18n="shareLabel">Share</span>
+            </button>
+            <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Close notice">
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+          </div>
         </div>
         <h2 class="modal-title" id="modalTitle"></h2>
         <div class="modal-meta" id="modalMeta"></div>
@@ -944,7 +992,10 @@
           <img id="modalImage" alt="" />
         </div>
         <div class="modal-body" id="modalBody"></div>
-        <div class="modal-share-slot" id="modalShareSlot"></div>
+        <section class="modal-related" id="modalRelatedSection" aria-labelledby="modalRelatedHeading" hidden>
+          <h3 class="modal-related__heading" id="modalRelatedHeading">Related Club News</h3>
+          <div class="modal-related__list" id="modalRelatedList"></div>
+        </section>
       </article>
     </div>
 

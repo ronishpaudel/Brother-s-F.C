@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Install App — Brothers FC Khajura, Nepalgunj, Nepal</title>
+    <meta
+      name="description"
+      content="Why and how to install the official Brothers FC Khajura, Nepalgunj, Nepal app (PWA) on Android, iPhone, and Desktop for instant offline access and Nepal-time matchday alerts."
+    />
+    <meta
+      name="keywords"
+      content="Install Brothers FC App, Brothers FC PWA, Brothers FC Khajura, Brothers FC Nepalgunj, Brothers FC Nepal"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#c8102e" />
+    <link rel="canonical" href="https://brothers-fc.ronishpaudel.com.np/install" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://brothers-fc.ronishpaudel.com.np/install" />
+    <meta property="og:title" content="Install Brothers FC App — Khajura-4, Banke" />
+    <meta property="og:image" content="https://brothers-fc.ronishpaudel.com.np/images/fb/club-banner.jpg" />
+
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/images/brothers-badge.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+
+    <link rel="preload" as="image" href="/images/brothers-badge.png" fetchpriority="high" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..600,0..1,-50..200&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body class="subpage-body">
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress__bar" id="scrollProgressBar"></div>
+    </div>
+
+    <header class="site-header" id="siteHeader">
+      <div class="container header-inner">
+        <a href="/" class="brand" aria-label="Brothers FC Home">
+          <span class="brand-crest">
+            <img src="/images/brothers-badge.png" alt="Brother's F.C. Official Crest" width="38" height="38" />
+          </span>
+          <span class="brand-text">
+            <span class="brand-name" data-i18n="brandName">BROTHERS FC</span>
+            <span class="brand-sub" data-i18n="brandSub">KHAJURA-4 · BANKE</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/honours" class="nav-link" data-i18n="navHonours">Honours</a>
+          <a href="/news" class="nav-link" data-i18n="navNews">News</a>
+          <a href="/about" class="nav-link" data-i18n="navAbout">About Us</a>
+          <a href="/matchday" class="nav-link" data-i18n="navMatchday">Matchday</a>
+          <a href="/install" class="nav-link is-active" data-i18n="navInstall">Install</a>
+        </nav>
+
+        <div class="header-actions">
+          <div class="lang-toggle" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-toggle__btn is-active" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-toggle__btn" data-lang="ne" aria-pressed="false">ने</button>
+          </div>
+
+          <button type="button" class="notif-trigger" id="pwaAlertsTopBtn" aria-label="Enable push notifications">
+            <span class="material-symbols-outlined notif-trigger__icon" aria-hidden="true">notifications_active</span>
+          </button>
+
+          <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Open menu">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <div class="mobile-drawer__panel">
+        <a href="/" class="mobile-drawer__link" data-i18n="backToHome">Home</a>
+        <a href="/honours" class="mobile-drawer__link" data-i18n="navHonours">Honours</a>
+        <a href="/news" class="mobile-drawer__link" data-i18n="navNews">News</a>
+        <a href="/about" class="mobile-drawer__link" data-i18n="navAbout">About Us</a>
+        <a href="/matchday" class="mobile-drawer__link" data-i18n="navMatchday">Matchday</a>
+        <a href="/install" class="mobile-drawer__link" data-i18n="pwaInstallApp">Install App</a>
+      </div>
+    </div>
+
+    <main>
+      <section class="subpage-hero subpage-hero--compact">
+        <div class="container">
+          <a href="/" class="back-link">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span data-i18n="backToHome">Back to Home</span>
+          </a>
+
+          <div class="install-hero-single">
+            <p class="section-kicker" data-i18n="installKicker">OFFICIAL CLUB WEB APP · PWA</p>
+            <h1 class="subpage-title" data-i18n="installTitle">INSTALL BROTHERS FC</h1>
+            <p class="subpage-lead" data-i18n="installLead">
+              Add the official Brothers FC Khajura app directly to your home screen for instant offline access, 4-stage Nepal-time matchday alerts, and a clean full-screen experience — zero Play Store or App Store download required.
+            </p>
+
+            <div class="install-hero-actions">
+              <button type="button" class="btn btn--primary" id="installTriggerBtn">
+                <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                <span id="installTriggerLabel" data-i18n="installBtnNow">Install App Now</span>
+              </button>
+              <button type="button" class="btn btn--ghost" id="installNotifyBtn">
+                <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+                <span id="installNotifyLabel" data-i18n="installEnableAlerts">Enable Match Alerts</span>
+              </button>
+            </div>
+            <p class="install-status-note" id="installStatusNote" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Why Install & How to Install -->
+      <section class="subpage-content subpage-content--tight" aria-labelledby="whyInstallHeading">
+        <div class="container">
+          <div class="install-section-head">
+            <p class="section-kicker" data-i18n="whyInstallKicker">BUILT FOR SUPPORTERS &amp; SQUAD</p>
+            <h2 class="section-title" id="whyInstallHeading" data-i18n="whyInstallTitle">WHY INSTALL THE APP?</h2>
+          </div>
+
+          <div class="install-benefits-grid">
+            <article class="install-card">
+              <span class="install-card__icon material-symbols-outlined" aria-hidden="true">bolt</span>
+              <h3 data-i18n="whyCard1Title">Instant Launch &amp; Offline Access</h3>
+              <p data-i18n="whyCard1Desc">
+                News, honours, squad profiles, and match schedules cache locally so the app opens in milliseconds — even on weak ground Wi-Fi or rural mobile data.
+              </p>
+            </article>
+
+            <article class="install-card">
+              <span class="install-card__icon material-symbols-outlined" aria-hidden="true">notifications_active</span>
+              <h3 data-i18n="whyCard2Title">4-Stage Matchday Alerts</h3>
+              <p data-i18n="whyCard2Desc">
+                Receive automatic Nepal-time reminders on matchday: Morning (7–8 AM), 1 hour before, 30 minutes before, and the exact kickoff whistle.
+              </p>
+            </article>
+
+            <article class="install-card">
+              <span class="install-card__icon material-symbols-outlined" aria-hidden="true">smartphone</span>
+              <h3 data-i18n="whyCard3Title">Full-Screen App Experience</h3>
+              <p data-i18n="whyCard3Desc">
+                Launches from your phone home screen with the official Brother's F.C. badge and crisp white split-fade opening splash — no browser address bar.
+              </p>
+            </article>
+
+            <article class="install-card">
+              <span class="install-card__icon material-symbols-outlined" aria-hidden="true">cloud_done</span>
+              <h3 data-i18n="whyCard4Title">Tiny Size &amp; Auto-Updated</h3>
+              <p data-i18n="whyCard4Desc">
+                Takes under 1 MB of storage and updates silently whenever the club publishes new fixtures, tournament photos, or honours.
+              </p>
+            </article>
+          </div>
+
+          <div class="install-section-head install-section-head--spaced" id="howToInstall">
+            <p class="section-kicker" data-i18n="howInstallKicker">STEP-BY-STEP GUIDE</p>
+            <h2 class="section-title" data-i18n="howInstallTitle">HOW TO INSTALL ON YOUR DEVICE</h2>
+          </div>
+
+          <div class="install-steps-grid">
+            <article class="install-guide-card" data-platform="android">
+              <div class="install-guide-card__head">
+                <span class="material-symbols-outlined" aria-hidden="true">android</span>
+                <h3>Android (Chrome / Edge)</h3>
+                <span class="install-device-badge" hidden>Your Device</span>
+              </div>
+              <ol class="install-step-list">
+                <li>Tap <strong>Install App Now</strong> above, or tap the <strong>⋮</strong> menu in the top-right of Chrome.</li>
+                <li>Select <strong>Install app</strong> (or <strong>Add to Home screen</strong>).</li>
+                <li>Tap <strong>Install</strong> — the Brother's F.C. crest appears on your home screen.</li>
+              </ol>
+            </article>
+
+            <article class="install-guide-card" data-platform="ios">
+              <div class="install-guide-card__head">
+                <span class="material-symbols-outlined" aria-hidden="true">phone_iphone</span>
+                <h3>iPhone &amp; iPad (Safari)</h3>
+                <span class="install-device-badge" hidden>Your Device</span>
+              </div>
+              <ol class="install-step-list">
+                <li>Open <strong>brothers-fc.ronishpaudel.com.np</strong> in <strong>Safari</strong>.</li>
+                <li>Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom bar.</li>
+                <li>Scroll down and tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
+              </ol>
+            </article>
+
+            <article class="install-guide-card" data-platform="desktop">
+              <div class="install-guide-card__head">
+                <span class="material-symbols-outlined" aria-hidden="true">desktop_windows</span>
+                <h3>Desktop (Chrome / Edge)</h3>
+                <span class="install-device-badge" hidden>Your Device</span>
+              </div>
+              <ol class="install-step-list">
+                <li>Click <strong>Install App Now</strong> above or the install icon in the right side of the address bar.</li>
+                <li>Click <strong>Install</strong> in the confirmation popup.</li>
+                <li>Launch Brothers FC anytime as a standalone window from your Start menu or Dock.</li>
+              </ol>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img
+            src="/images/brothers-badge.png"
+            alt="Brother's F.C. Crest"
+            class="footer-crest"
+            width="44"
+            height="44"
+          />
+          <div>
+            <div class="footer-name">BROTHERS FC · ब्रोदर्स एफ. सि.</div>
+            <div class="footer-note" data-i18n="footerNote">
+              Est. 2074/08/21 BS · Khajura–4, Banke, Lumbini Province, Nepal
+            </div>
+          </div>
+        </div>
+        <div class="footer-right">
+          <div class="footer-copy" data-i18n="footerCopy">
+            © 2026 Brothers FC Khajura. All rights reserved.
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <div class="toast-notice" id="installToast" role="status" aria-live="polite" hidden>
+      <div class="toast-notice__icon">
+        <span class="material-symbols-outlined" aria-hidden="true">install_mobile</span>
+      </div>
+      <div class="toast-notice__body">
+        <span class="toast-notice__kicker">BROTHERS FC APP</span>
+        <p class="toast-notice__text" id="installToastText"></p>
+      </div>
+      <button type="button" class="toast-notice__close" id="installToastClose" aria-label="Dismiss notice">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <script type="module" src="/src/installPage.js"></script>
+  </body>
+</html>

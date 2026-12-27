@@ -78,11 +78,21 @@ async function main() {
   const content = JSON.parse(raw);
   const matches = Array.isArray(content.matches) ? content.matches : [];
   const due = getDueMatchAlerts(matches, nowMs);
+  const twoHoursMs = 2 * 60 * 60 * 1000;
+
+  let completedCount = 0;
+  for (const m of matches) {
+    const kMs = Date.parse(m?.kickoffAt);
+    if (m && m.status !== 'completed' && Number.isFinite(kMs) && nowMs >= kMs + twoHoursMs) {
+      m.status = 'completed';
+      completedCount += 1;
+    }
+  }
 
   const np = getNepalParts(nowMs);
   const checkedAtNst = `${np.year}-${String(np.month).padStart(2, '0')}-${String(np.day).padStart(2, '0')} ${String(np.hours).padStart(2, '0')}:${String(np.minutes).padStart(2, '0')} NST`;
 
-  if (due.length === 0) {
+  if (due.length === 0 && completedCount === 0) {
     const upcoming = matches
       .flatMap((m) =>
         computeMatchAlertMilestones(m).map((ms) => ({

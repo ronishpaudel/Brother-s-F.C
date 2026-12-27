@@ -4,7 +4,7 @@ import { TRANSLATIONS } from './i18n.js';
 import { attachMediaSkeleton, preloadImages } from './mediaLoader.js';
 import { openImageViewer } from './mediaViewer.js';
 import { arePwaAlertsEnabled, enablePwaAlerts, initPwa } from './pwa.js';
-import { mountInlineShareBar, openShareModal } from './shareArticle.js';
+import { openShareModal } from './shareArticle.js';
 import { applySiteChrome } from './siteChrome.js';
 
 inject();
@@ -60,7 +60,10 @@ const modalMeta = document.getElementById('modalMeta');
 const modalImageWrap = document.getElementById('modalImageWrap');
 const modalImage = document.getElementById('modalImage');
 const modalBody = document.getElementById('modalBody');
-const modalShareSlot = document.getElementById('modalShareSlot');
+const modalHeaderShareBtn = document.getElementById('modalHeaderShareBtn');
+const modalRelatedSection = document.getElementById('modalRelatedSection');
+const modalRelatedHeading = document.getElementById('modalRelatedHeading');
+const modalRelatedList = document.getElementById('modalRelatedList');
 const modalCloseBtn = document.getElementById('modalCloseBtn');
 
 function updatePwaBtn() {
@@ -209,7 +212,49 @@ function openArticleModal(articleId, focusModal = true) {
     .map((p) => `<p>${p}</p>`)
     .join('');
 
-  mountInlineShareBar(modalShareSlot, article, state.lang, state.siteSettings?.logo);
+  if (modalHeaderShareBtn) {
+    modalHeaderShareBtn.onclick = () => {
+      openShareModal(article, state.lang, state.siteSettings?.logo);
+    };
+  }
+
+  if (modalRelatedSection && modalRelatedList) {
+    const others = state.newsItems
+      .filter((item) => item.id !== article.id)
+      .sort((a, b) => Number(b.category === article.category) - Number(a.category === article.category))
+      .slice(0, 3);
+
+    if (others.length > 0) {
+      if (modalRelatedHeading) {
+        modalRelatedHeading.textContent = state.lang === 'ne' ? 'थप सम्बन्धित समाचार' : 'Related Club News';
+      }
+      modalRelatedList.innerHTML = others
+        .map(
+          (rel) => `
+            <button type="button" class="modal-related__item" data-related-id="${rel.id}">
+              ${rel.image ? `<img class="modal-related__thumb" src="${rel.image}" alt="" loading="lazy" />` : ''}
+              <div class="modal-related__copy">
+                <span class="modal-related__meta">${pick(rel.categoryLabel)} · ${pick(rel.date)}</span>
+                <strong class="modal-related__title">${pick(rel.title)}</strong>
+              </div>
+              <span class="material-symbols-outlined modal-related__arrow" aria-hidden="true">arrow_forward</span>
+            </button>
+          `
+        )
+        .join('');
+
+      modalRelatedList.querySelectorAll('[data-related-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openArticleModal(btn.dataset.relatedId, false);
+          if (modalCard) modalCard.scrollTop = 0;
+        });
+      });
+
+      modalRelatedSection.hidden = false;
+    } else {
+      modalRelatedSection.hidden = true;
+    }
+  }
 
   articleModal.hidden = false;
   document.body.style.overflow = 'hidden';

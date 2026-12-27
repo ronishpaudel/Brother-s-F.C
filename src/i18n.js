@@ -8,6 +8,12 @@ export const TRANSLATIONS = {
     navAbout: 'About Us',
     navIdentity: 'About Us',
     navMatchday: 'Matchday',
+    navInstall: 'Install',
+    viewMatchdayPage: 'Open Full Matchday Page',
+    matchdayPageKicker: 'NEPAL TIME (NST) · AUTO-SYNCED',
+    matchdayPageTitle: 'MATCHDAY & FIXTURES',
+    matchdayPageSub:
+      'All scheduled and completed Brothers FC matches synced with our automated cron alert system. Statuses update automatically when kickoff starts and when matches end.',
     noticesLabel: 'Notices',
     mobileNews: 'News & Notices',
     mobileAbout: 'About Us',
@@ -119,6 +125,30 @@ export const TRANSLATIONS = {
     view3dKit: 'View 3D Home Kit',
     readOurStory: 'Read our full story',
     teamKicker: 'LEADERSHIP & SQUAD',
+    installKicker: 'OFFICIAL CLUB WEB APP · PWA',
+    installTitle: 'INSTALL BROTHERS FC',
+    installLead:
+      'Add the official Brothers FC Khajura app directly to your home screen for instant offline access, 4-stage Nepal-time matchday alerts, and a clean full-screen experience — zero Play Store or App Store download required.',
+    installBtnNow: 'Install App Now',
+    installEnableAlerts: 'Enable Match Alerts',
+    previewSplashBtn: 'Preview Splash Screen',
+    playSplashLabel: 'Replay White Split-Fade Splash',
+    whyInstallKicker: 'BUILT FOR SUPPORTERS & SQUAD',
+    whyInstallTitle: 'WHY INSTALL THE APP?',
+    whyCard1Title: 'Instant Launch & Offline Access',
+    whyCard1Desc:
+      'News, honours, squad profiles, and match schedules cache locally so the app opens in milliseconds — even on weak ground Wi-Fi or rural mobile data.',
+    whyCard2Title: '4-Stage Matchday Alerts',
+    whyCard2Desc:
+      'Receive automatic Nepal-time reminders on matchday: Morning (7–8 AM), 1 hour before, 30 minutes before, and the exact kickoff whistle.',
+    whyCard3Title: 'Full-Screen App Experience',
+    whyCard3Desc:
+      "Launches from your phone home screen with the official Brother's F.C. badge and crisp white split-fade opening splash — no browser address bar.",
+    whyCard4Title: 'Tiny Size & Auto-Updated',
+    whyCard4Desc:
+      'Takes under 1 MB of storage and updates silently whenever the club publishes new fixtures, tournament photos, or honours.',
+    howInstallKicker: 'STEP-BY-STEP GUIDE',
+    howInstallTitle: 'HOW TO INSTALL ON YOUR DEVICE',
     teamTitle: 'EXECUTIVE COMMITTEE & TEAM',
     teamIntro:
       'The president, executive committee officers, captain, and players guiding Brothers FC in Khajura–4, Banke.',
@@ -132,6 +162,12 @@ export const TRANSLATIONS = {
     navAbout: 'हाम्रो बारेमा',
     navIdentity: 'हाम्रो बारेमा',
     navMatchday: 'आगामी खेल',
+    navInstall: 'एप इन्स्टल',
+    viewMatchdayPage: 'पूरा म्याचडे तालिका हेर्नुहोस्',
+    matchdayPageKicker: 'नेपाल समय (NST) · स्वचालित अपडेट',
+    matchdayPageTitle: 'म्याचडे र खेल तालिका',
+    matchdayPageSub:
+      'स्वचालित क्रोन सूचना प्रणालीसँग जोडिएका ब्रोदर्स एफ. सि. का आगामी र सम्पन्न खेलहरू।',
     noticesLabel: 'सूचना',
     mobileNews: 'समाचार र सूचना',
     mobileAbout: 'हाम्रो बारेमा',
@@ -246,6 +282,30 @@ export const TRANSLATIONS = {
     teamTitle: 'कार्यसमिति तथा टोली सदस्यहरू',
     teamIntro:
       'खजुरा–४, बाँकेमा ब्रदर्स एफसीको सांगठनिक विकास र खेलकुद गतिविधिलाई अगाडि बढाउने पदाधिकारी, कप्तान तथा खेलाडीहरू।',
+    installKicker: 'आधिकारिक वेब एप · PWA',
+    installTitle: 'ब्रोदर्स एफ. सि. एप इन्स्टल',
+    installLead:
+      'अफलाइन समाचार, नेपाल समयअनुसार ४ चरणको खेल सूचना र पूर्ण स्क्रिन अनुभवका लागि ब्रोदर्स एफ. सि. एप सिधै मोबाइलको होम स्क्रिनमा थप्नुहोस्।',
+    installBtnNow: 'अहिले इन्स्टल गर्नुहोस्',
+    installEnableAlerts: 'खेल सूचना सक्रिय',
+    previewSplashBtn: 'स्प्ल्याश स्क्रिन हेर्नुहोस्',
+    playSplashLabel: 'सेतो स्प्लिट-फेड स्प्ल्याश हेर्नुहोस्',
+    whyInstallKicker: 'समर्थक र टोलीका लागि',
+    whyInstallTitle: 'एप किन इन्स्टल गर्ने?',
+    whyCard1Title: 'तुरुन्त खुल्ने र अफलाइन सुविधा',
+    whyCard1Desc:
+      'समाचार, उपाधि र खेल तालिका मोबाइलमै सुरक्षित रहने हुँदा कमजोर इन्टरनेटमा पनि तुरुन्त खुल्छ।',
+    whyCard2Title: '४ चरणको स्वचालित खेल सूचना',
+    whyCard2Desc:
+      'खेलको दिन बिहान (७–८ बजे), १ घण्टा अघि, ३० मिनेट अघि र खेल सुरु हुनासाथ सिधै सूचना पाउनुहोस्।',
+    whyCard3Title: 'पूर्ण स्क्रिन एप अनुभव',
+    whyCard3Desc:
+      'आधिकारिक क्लब ब्याच र सेतो स्प्लिट-फेड स्प्ल्याशसहित सिधै होम स्क्रिनबाट खुल्छ।',
+    whyCard4Title: 'थोरै साइज र स्वचालित अपडेट',
+    whyCard4Desc:
+      '१ एमबीभन्दा कम साइजमा बिना प्ले स्टोर/एप स्टोर स्वतः नयाँ नतिजा र सूचना अपडेट हुन्छ।',
+    howInstallKicker: 'सजिलो चरणहरू',
+    howInstallTitle: 'आफ्नो डिभाइसमा कसरी इन्स्टल गर्ने',
   },
 };
 
