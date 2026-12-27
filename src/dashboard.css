@@ -433,6 +433,54 @@ body {
   cursor: pointer;
 }
 
+.auto-ne-box {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: #f8f7f3;
+  border: 1px solid var(--border);
+}
+
+.auto-ne-box__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.auto-ne-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.auto-ne-badge .material-symbols-outlined {
+  font-size: 17px;
+  color: var(--crimson);
+}
+
+.ne-details {
+  margin-top: 8px;
+}
+
+.ne-details summary {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.ne-details__fields {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .form-error {
   margin: 0;
   padding: 10px 12px;

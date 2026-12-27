@@ -50,8 +50,11 @@ const newsDateEn = document.getElementById('newsDateEn');
 const newsTitleEn = document.getElementById('newsTitleEn');
 const newsTitleNe = document.getElementById('newsTitleNe');
 const newsExcerptEn = document.getElementById('newsExcerptEn');
+const newsExcerptNe = document.getElementById('newsExcerptNe');
 const newsBodyEn = document.getElementById('newsBodyEn');
 const newsBodyNe = document.getElementById('newsBodyNe');
+const newsNeDetails = document.getElementById('newsNeDetails');
+const translateNewsBtn = document.getElementById('translateNewsBtn');
 const newsPushNotice = document.getElementById('newsPushNotice');
 const newsItemsList = document.getElementById('newsItemsList');
 
@@ -64,6 +67,8 @@ const heroTagEn = document.getElementById('heroTagEn');
 const heroTagNe = document.getElementById('heroTagNe');
 const heroTitleEn = document.getElementById('heroTitleEn');
 const heroTitleNe = document.getElementById('heroTitleNe');
+const heroNeDetails = document.getElementById('heroNeDetails');
+const translateHeroBtn = document.getElementById('translateHeroBtn');
 const heroSlidesList = document.getElementById('heroSlidesList');
 
 const honourForm = document.getElementById('honourForm');
@@ -83,6 +88,9 @@ const honourCompEn = document.getElementById('honourCompEn');
 const honourOppEn = document.getElementById('honourOppEn');
 const honourVenueEn = document.getElementById('honourVenueEn');
 const honourDescEn = document.getElementById('honourDescEn');
+const honourDescNe = document.getElementById('honourDescNe');
+const honourNeDetails = document.getElementById('honourNeDetails');
+const translateHonourBtn = document.getElementById('translateHonourBtn');
 const honoursItemsList = document.getElementById('honoursItemsList');
 
 const statsForm = document.getElementById('statsForm');
@@ -111,6 +119,59 @@ function clearDirty() {
     <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
     <span>Publish Live</span>
   `;
+}
+
+function toNepaliDigits(val) {
+  const digits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+  return String(val || '').replace(/\d/g, (d) => digits[Number(d)]);
+}
+
+/**
+ * Translates an array of English strings to Nepali Devanagari automatically.
+ * Uses authenticated /api/translate on Vercel, with graceful MyMemory fallback on local Vite dev.
+ */
+async function translateBatchToNepali(texts) {
+  const clean = texts.map((x) => String(x || '').trim());
+  if (clean.every((x) => !x)) return clean;
+
+  if (!state.localPreview) {
+    try {
+      const res = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ texts: clean }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.translations) && data.translations.length === clean.length) {
+          return data.translations;
+        }
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+
+  // Local Vite preview or network fallback via free MyMemory CORS API
+  const results = await Promise.all(
+    clean.map(async (text) => {
+      if (!text) return '';
+      try {
+        const r = await fetch(
+          `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 490))}&langpair=en|ne`
+        );
+        if (r.ok) {
+          const j = await r.json();
+          const out = j?.responseData?.translatedText;
+          if (out && typeof out === 'string') return out.trim();
+        }
+      } catch {
+        // Ignore offline failure
+      }
+      return text;
+    })
+  );
+  return results;
 }
 
 function slugify(str) {
@@ -285,6 +346,7 @@ function loadNewsIntoForm(item) {
   newsTitleEn.value = typeof item.title === 'object' ? item.title.en : item.title || '';
   newsTitleNe.value = typeof item.title === 'object' ? item.title.ne || '' : '';
   newsExcerptEn.value = typeof item.excerpt === 'object' ? item.excerpt.en : item.excerpt || '';
+  newsExcerptNe.value = typeof item.excerpt === 'object' ? item.excerpt.ne || '' : '';
 
   const bodyEnArr = typeof item.body === 'object' ? item.body.en : item.body;
   const bodyNeArr = typeof item.body === 'object' ? item.body.ne : [];
@@ -300,11 +362,38 @@ function resetNewsForm() {
   newsSubmitLabel.textContent = 'Save to Draft & Ready to Publish';
   resetNewsFormBtn.hidden = true;
   newsImgPreview.hidden = true;
+  if (newsNeDetails) newsNeDetails.open = false;
   newsUploadText.textContent = 'Upload Cover Image (auto-compressed)';
 }
 resetNewsFormBtn.addEventListener('click', resetNewsForm);
 
-newsForm.addEventListener('submit', (e) => {
+translateNewsBtn?.addEventListener('click', async () => {
+  const title = newsTitleEn.value.trim();
+  const excerpt = newsExcerptEn.value.trim();
+  const bodyParas = newsBodyEn.value
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (!title && !excerpt && bodyParas.length === 0) {
+    showBanner('Enter English headline or text first to preview Nepali.', 'error');
+    return;
+  }
+
+  translateNewsBtn.disabled = true;
+  translateNewsBtn.textContent = 'Translating...';
+  try {
+    const [tNe, eNe, ...bNe] = await translateBatchToNepali([title, excerpt, ...bodyParas]);
+    newsTitleNe.value = tNe;
+    newsExcerptNe.value = eNe;
+    newsBodyNe.value = bNe.join('\n\n');
+    if (newsNeDetails) newsNeDetails.open = true;
+  } finally {
+    translateNewsBtn.disabled = false;
+    translateNewsBtn.textContent = 'Preview नेपाली now';
+  }
+});
+
+newsForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const catMap = {
     honours: { en: 'Honours', ne: 'उपलब्धि', icon: 'emoji_events' },
@@ -313,18 +402,41 @@ newsForm.addEventListener('submit', (e) => {
   };
   const cat = catMap[newsCategory.value] || catMap.matchday;
   const titleEn = newsTitleEn.value.trim();
-  const titleNe = newsTitleNe.value.trim() || titleEn;
   const excerptEn = newsExcerptEn.value.trim();
+  const dateEn = newsDateEn.value.trim() || 'Today';
   const bodyEn = newsBodyEn.value
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
-  const bodyNe = newsBodyNe.value.trim()
+
+  let titleNe = newsTitleNe.value.trim();
+  let excerptNe = newsExcerptNe.value.trim();
+  let bodyNe = newsBodyNe.value.trim()
     ? newsBodyNe.value
         .split(/\n\s*\n/)
         .map((p) => p.trim())
         .filter(Boolean)
-    : bodyEn;
+    : [];
+
+  // Auto-translate any missing Nepali fields so operator only types English once!
+  const needsAuto = !titleNe || !excerptNe || bodyNe.length === 0;
+  const origLabel = newsSubmitLabel.textContent;
+  if (needsAuto) {
+    newsSubmitLabel.textContent = 'Translating to नेपाली...';
+    const [autoTitle, autoExcerpt, autoDate, ...autoBody] = await translateBatchToNepali([
+      titleNe ? '' : titleEn,
+      excerptNe ? '' : excerptEn,
+      dateEn,
+      ...(bodyNe.length === 0 ? bodyEn : []),
+    ]);
+    if (!titleNe) titleNe = autoTitle || titleEn;
+    if (!excerptNe) excerptNe = autoExcerpt || excerptEn;
+    if (bodyNe.length === 0) bodyNe = autoBody.length ? autoBody : bodyEn;
+    var dateNe = toNepaliDigits(autoDate || dateEn);
+    newsSubmitLabel.textContent = origLabel;
+  } else {
+    var dateNe = toNepaliDigits(dateEn);
+  }
 
   const id = newsEditId.value || `${slugify(titleEn)}-${Date.now().toString(36)}`;
   const entry = {
@@ -332,13 +444,13 @@ newsForm.addEventListener('submit', (e) => {
     category: newsCategory.value,
     categoryLabel: { en: cat.en, ne: cat.ne },
     icon: cat.icon,
-    date: { en: newsDateEn.value.trim() || 'Today', ne: newsDateEn.value.trim() || 'आज' },
+    date: { en: dateEn, ne: dateNe },
     readTime: { en: '2 min read', ne: '२ मिनेट पढाइ' },
     featured: false,
     image: newsImageUrl.value.trim(),
     imageAlt: titleEn,
     title: { en: titleEn, ne: titleNe },
-    excerpt: { en: excerptEn, ne: excerptEn },
+    excerpt: { en: excerptEn, ne: excerptNe },
     body: { en: bodyEn, ne: bodyNe },
   };
 
@@ -358,7 +470,7 @@ newsForm.addEventListener('submit', (e) => {
       time: { en: 'New', ne: 'नयाँ' },
       unread: true,
       title: { en: titleEn, ne: titleNe },
-      summary: { en: excerptEn.slice(0, 110), ne: excerptEn.slice(0, 110) },
+      summary: { en: excerptEn.slice(0, 110), ne: excerptNe.slice(0, 110) },
     });
     state.content.notifications = state.content.notifications.slice(0, 8);
   }
@@ -366,7 +478,7 @@ newsForm.addEventListener('submit', (e) => {
   markDirty();
   resetNewsForm();
   renderAllLists();
-  showBanner('News item added to draft. Click "Publish Live" in the top bar to push it live.', 'info');
+  showBanner('News saved in both English & नेपाली! Click "Publish Live" in the top bar.', 'success');
 });
 
 /* Hero Slides */
@@ -431,25 +543,57 @@ function renderHeroList() {
   });
 }
 
-heroForm.addEventListener('submit', (e) => {
+translateHeroBtn?.addEventListener('click', async () => {
+  const tag = heroTagEn.value.trim();
+  const title = heroTitleEn.value.trim();
+  if (!tag && !title) {
+    showBanner('Enter English tag or slide caption first.', 'error');
+    return;
+  }
+  translateHeroBtn.disabled = true;
+  translateHeroBtn.textContent = 'Translating...';
+  try {
+    const [tagNe, titleNe] = await translateBatchToNepali([tag, title]);
+    heroTagNe.value = tagNe;
+    heroTitleNe.value = titleNe;
+    if (heroNeDetails) heroNeDetails.open = true;
+  } finally {
+    translateHeroBtn.disabled = false;
+    translateHeroBtn.textContent = 'Preview नेपाली now';
+  }
+});
+
+heroForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const tagEn = heroTagEn.value.trim().toUpperCase();
   const titleEn = heroTitleEn.value.trim();
+  let tagNe = heroTagNe.value.trim();
+  let titleNe = heroTitleNe.value.trim();
+
+  if (!tagNe || !titleNe) {
+    const [autoTag, autoTitle] = await translateBatchToNepali([
+      tagNe ? '' : tagEn,
+      titleNe ? '' : titleEn,
+    ]);
+    if (!tagNe) tagNe = autoTag || tagEn;
+    if (!titleNe) titleNe = autoTitle || titleEn;
+  }
 
   state.content.heroSlides.unshift({
     id: `slide-${Date.now()}`,
     src: heroImageUrl.value.trim(),
     alt: titleEn,
-    tag: { en: tagEn, ne: heroTagNe.value.trim() || tagEn },
-    title: { en: titleEn, ne: heroTitleNe.value.trim() || titleEn },
+    tag: { en: tagEn, ne: tagNe },
+    title: { en: titleEn, ne: titleNe },
   });
 
   heroForm.reset();
   heroImgPreview.hidden = true;
+  if (heroNeDetails) heroNeDetails.open = false;
   heroUploadText.textContent = 'Choose Hero Photo (16:9 recommended)';
   markDirty();
   renderAllLists();
-  showBanner('Hero slide added. Click "Publish Live" to update the homepage.', 'info');
+  showBanner('Hero slide added in English & नेपाली! Click "Publish Live" to update the homepage.', 'success');
 });
 
 /* Honours & Trophies */
@@ -496,6 +640,7 @@ function renderHonoursList() {
       honourOppEn.value = typeof item.opponent === 'object' ? item.opponent.en : item.opponent || '';
       honourVenueEn.value = typeof item.venue === 'object' ? item.venue.en : item.venue || '';
       honourDescEn.value = typeof item.desc === 'object' ? item.desc.en : item.desc || '';
+      honourDescNe.value = typeof item.desc === 'object' ? item.desc.ne || '' : '';
     });
 
     row.querySelector('[data-del]').addEventListener('click', () => {
@@ -515,25 +660,68 @@ function resetHonourForm() {
   honourSubmitLabel.textContent = 'Save Honour';
   resetHonourFormBtn.hidden = true;
   honourImgPreview.hidden = true;
+  if (honourNeDetails) honourNeDetails.open = false;
   honourUploadText.textContent = 'Upload Trophy / Celebration Photo';
 }
 resetHonourFormBtn.addEventListener('click', resetHonourForm);
 
-honourForm.addEventListener('submit', (e) => {
+translateHonourBtn?.addEventListener('click', async () => {
+  const title = honourTitleEn.value.trim();
+  const desc = honourDescEn.value.trim();
+  if (!title && !desc) {
+    showBanner('Enter English honour title or summary first.', 'error');
+    return;
+  }
+  translateHonourBtn.disabled = true;
+  translateHonourBtn.textContent = 'Translating...';
+  try {
+    const [tNe, dNe] = await translateBatchToNepali([title, desc]);
+    honourTitleNe.value = tNe;
+    honourDescNe.value = dNe;
+    if (honourNeDetails) honourNeDetails.open = true;
+  } finally {
+    translateHonourBtn.disabled = false;
+    translateHonourBtn.textContent = 'Preview नेपाली now';
+  }
+});
+
+honourForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const yearEn = honourYearEn.value.trim();
+  const scoreEn = honourScoreEn.value.trim().toUpperCase();
   const titleEn = honourTitleEn.value.trim();
+  const compEn = honourCompEn.value.trim();
+  const oppEn = honourOppEn.value.trim();
+  const venueEn = honourVenueEn.value.trim();
+  const descEn = honourDescEn.value.trim();
+
+  const origLabel = honourSubmitLabel.textContent;
+  honourSubmitLabel.textContent = 'Translating to नेपाली...';
+
+  const [autoTitle, autoScore, autoComp, autoOpp, autoVenue, autoDesc] =
+    await translateBatchToNepali([
+      honourTitleNe.value.trim() ? '' : titleEn,
+      scoreEn,
+      compEn,
+      oppEn,
+      venueEn,
+      honourDescNe.value.trim() ? '' : descEn,
+    ]);
+
+  honourSubmitLabel.textContent = origLabel;
+
   const id = honourEditId.value || `${slugify(titleEn)}-${Date.now().toString(36)}`;
   const entry = {
     id,
-    year: { en: honourYearEn.value.trim(), ne: honourYearEn.value.trim() },
-    score: { en: honourScoreEn.value.trim().toUpperCase(), ne: honourScoreEn.value.trim() },
-    title: { en: titleEn, ne: honourTitleNe.value.trim() || titleEn },
-    competition: { en: honourCompEn.value.trim(), ne: honourCompEn.value.trim() },
-    opponent: { en: honourOppEn.value.trim(), ne: honourOppEn.value.trim() },
-    venue: { en: honourVenueEn.value.trim(), ne: honourVenueEn.value.trim() },
+    year: { en: yearEn, ne: toNepaliDigits(yearEn).replace(/BS/i, 'वि.सं.') },
+    score: { en: scoreEn, ne: autoScore || scoreEn },
+    title: { en: titleEn, ne: honourTitleNe.value.trim() || autoTitle || titleEn },
+    competition: { en: compEn, ne: autoComp || compEn },
+    opponent: { en: oppEn, ne: autoOpp || oppEn },
+    venue: { en: venueEn, ne: autoVenue || venueEn },
     image: honourImageUrl.value.trim(),
     imageAlt: titleEn,
-    desc: { en: honourDescEn.value.trim(), ne: honourDescEn.value.trim() },
+    desc: { en: descEn, ne: honourDescNe.value.trim() || autoDesc || descEn },
   };
 
   const existingIdx = state.content.honours.findIndex((h) => h.id === id);
@@ -543,7 +731,7 @@ honourForm.addEventListener('submit', (e) => {
   markDirty();
   resetHonourForm();
   renderAllLists();
-  showBanner('Honour saved to draft. Click "Publish Live" to update the website.', 'info');
+  showBanner('Honour saved in English & नेपाली! Click "Publish Live" to update the website.', 'success');
 });
 
 /* Club Stats */

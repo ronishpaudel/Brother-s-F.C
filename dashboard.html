@@ -164,11 +164,6 @@
                 </label>
 
                 <label class="field">
-                  <span>Headline (Nepali — optional)</span>
-                  <input type="text" id="newsTitleNe" placeholder="नेपाली शीर्षक (खाली छोडेमा अंग्रेजी प्रयोग हुनेछ)" />
-                </label>
-
-                <label class="field">
                   <span>Short Excerpt (English) *</span>
                   <textarea id="newsExcerptEn" rows="2" required placeholder="One or two sentences summarizing the update"></textarea>
                 </label>
@@ -178,10 +173,34 @@
                   <textarea id="newsBodyEn" rows="4" required placeholder="Write the full match report or club notice..."></textarea>
                 </label>
 
-                <label class="field">
-                  <span>Full Article Body (Nepali — optional)</span>
-                  <textarea id="newsBodyNe" rows="3" placeholder="नेपाली विवरण (वैकल्पिक)"></textarea>
-                </label>
+                <div class="auto-ne-box">
+                  <div class="auto-ne-box__top">
+                    <span class="auto-ne-badge">
+                      <span class="material-symbols-outlined" aria-hidden="true">translate</span>
+                      <span>Auto-translates to नेपाली on Save</span>
+                    </span>
+                    <button type="button" class="dash-link-btn" id="translateNewsBtn">
+                      Preview नेपाली now
+                    </button>
+                  </div>
+                  <details class="ne-details" id="newsNeDetails">
+                    <summary>Edit Nepali translation (optional)</summary>
+                    <div class="ne-details__fields">
+                      <label class="field">
+                        <span>Headline (Nepali)</span>
+                        <input type="text" id="newsTitleNe" placeholder="Auto-filled from English if blank" />
+                      </label>
+                      <label class="field">
+                        <span>Short Excerpt (Nepali)</span>
+                        <textarea id="newsExcerptNe" rows="2" placeholder="Auto-filled from English if blank"></textarea>
+                      </label>
+                      <label class="field">
+                        <span>Full Article Body (Nepali)</span>
+                        <textarea id="newsBodyNe" rows="3" placeholder="Auto-filled from English if blank"></textarea>
+                      </label>
+                    </div>
+                  </details>
+                </div>
 
                 <label class="checkbox-field">
                   <input type="checkbox" id="newsPushNotice" checked />
@@ -223,26 +242,40 @@
                   <input type="text" id="heroImageUrl" placeholder="Or image path (/images/fb/...)" required />
                 </div>
 
-                <div class="field-row">
-                  <label class="field">
-                    <span>Tag (English) *</span>
-                    <input type="text" id="heroTagEn" required placeholder="e.g. MATCHDAY" />
-                  </label>
-                  <label class="field">
-                    <span>Tag (Nepali — optional)</span>
-                    <input type="text" id="heroTagNe" placeholder="e.g. खेलकुद" />
-                  </label>
-                </div>
+                <label class="field">
+                  <span>Tag (English) *</span>
+                  <input type="text" id="heroTagEn" required placeholder="e.g. MATCHDAY" />
+                </label>
 
                 <label class="field">
                   <span>Slide Caption (English) *</span>
                   <input type="text" id="heroTitleEn" required placeholder="e.g. Floodlight Derby in Khajura-4" />
                 </label>
 
-                <label class="field">
-                  <span>Slide Caption (Nepali — optional)</span>
-                  <input type="text" id="heroTitleNe" placeholder="नेपाली क्याप्सन (वैकल्पिक)" />
-                </label>
+                <div class="auto-ne-box">
+                  <div class="auto-ne-box__top">
+                    <span class="auto-ne-badge">
+                      <span class="material-symbols-outlined" aria-hidden="true">translate</span>
+                      <span>Auto-translates to नेपाली on Add</span>
+                    </span>
+                    <button type="button" class="dash-link-btn" id="translateHeroBtn">
+                      Preview नेपाली now
+                    </button>
+                  </div>
+                  <details class="ne-details" id="heroNeDetails">
+                    <summary>Edit Nepali translation (optional)</summary>
+                    <div class="ne-details__fields">
+                      <label class="field">
+                        <span>Tag (Nepali)</span>
+                        <input type="text" id="heroTagNe" placeholder="Auto-filled from English if blank" />
+                      </label>
+                      <label class="field">
+                        <span>Slide Caption (Nepali)</span>
+                        <input type="text" id="heroTitleNe" placeholder="Auto-filled from English if blank" />
+                      </label>
+                    </div>
+                  </details>
+                </div>
 
                 <button type="submit" class="dash-btn dash-btn--primary dash-btn--full">
                   <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
@@ -298,11 +331,6 @@
                   <input type="text" id="honourTitleEn" required placeholder="e.g. Khajura Gold Cup Winners" />
                 </label>
 
-                <label class="field">
-                  <span>Tournament Title (Nepali — optional)</span>
-                  <input type="text" id="honourTitleNe" placeholder="नेपाली शीर्षक (वैकल्पिक)" />
-                </label>
-
                 <div class="field-row">
                   <label class="field">
                     <span>Competition Type *</span>
@@ -323,6 +351,31 @@
                   <span>Story / Summary (English) *</span>
                   <textarea id="honourDescEn" rows="3" required placeholder="Brief highlight of how the squad achieved this honour"></textarea>
                 </label>
+
+                <div class="auto-ne-box">
+                  <div class="auto-ne-box__top">
+                    <span class="auto-ne-badge">
+                      <span class="material-symbols-outlined" aria-hidden="true">translate</span>
+                      <span>Auto-translates all fields to नेपाली on Save</span>
+                    </span>
+                    <button type="button" class="dash-link-btn" id="translateHonourBtn">
+                      Preview नेपाली now
+                    </button>
+                  </div>
+                  <details class="ne-details" id="honourNeDetails">
+                    <summary>Edit Nepali translation (optional)</summary>
+                    <div class="ne-details__fields">
+                      <label class="field">
+                        <span>Tournament Title (Nepali)</span>
+                        <input type="text" id="honourTitleNe" placeholder="Auto-filled from English if blank" />
+                      </label>
+                      <label class="field">
+                        <span>Story / Summary (Nepali)</span>
+                        <textarea id="honourDescNe" rows="2" placeholder="Auto-filled from English if blank"></textarea>
+                      </label>
+                    </div>
+                  </details>
+                </div>
 
                 <button type="submit" class="dash-btn dash-btn--primary dash-btn--full">
                   <span class="material-symbols-outlined" aria-hidden="true">emoji_events</span>
