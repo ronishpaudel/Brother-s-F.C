@@ -4,12 +4,15 @@ import { TRANSLATIONS } from './i18n.js';
 import { attachMediaSkeleton, preloadImages } from './mediaLoader.js';
 import { openImageViewer } from './mediaViewer.js';
 import { arePwaAlertsEnabled, enablePwaAlerts, initPwa } from './pwa.js';
+import { mountInlineShareBar, openShareModal } from './shareArticle.js';
 import { applySiteChrome } from './siteChrome.js';
 
 inject();
 initPwa();
 
+const urlLangParam = new URLSearchParams(window.location.search).get('lang');
 const savedLang = (() => {
+  if (urlLangParam === 'ne' || urlLangParam === 'en') return urlLangParam;
   try {
     return localStorage.getItem('brothersfc_lang') === 'ne' ? 'ne' : 'en';
   } catch {
@@ -57,6 +60,7 @@ const modalMeta = document.getElementById('modalMeta');
 const modalImageWrap = document.getElementById('modalImageWrap');
 const modalImage = document.getElementById('modalImage');
 const modalBody = document.getElementById('modalBody');
+const modalShareSlot = document.getElementById('modalShareSlot');
 const modalCloseBtn = document.getElementById('modalCloseBtn');
 
 function updatePwaBtn() {
@@ -139,10 +143,16 @@ function renderArchive() {
         </div>
         <h2 class="news-card__title">${pick(article.title)}</h2>
         <p class="news-card__excerpt">${pick(article.excerpt)}</p>
-        <button type="button" class="news-card__action" data-article-id="${article.id}">
-          <span>${t('readNotice')}</span>
-          <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
-        </button>
+        <div class="news-card__actions">
+          <button type="button" class="news-card__action" data-article-id="${article.id}">
+            <span>${t('readNotice')}</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+          </button>
+          <button type="button" class="news-card__share-btn" data-share-id="${article.id}" aria-label="${t('shareLabel')} ${pick(article.title)}">
+            <span class="material-symbols-outlined" aria-hidden="true">share</span>
+            <span>${t('shareLabel')}</span>
+          </button>
+        </div>
       </div>
     `;
 
@@ -152,6 +162,11 @@ function renderArchive() {
     card.querySelector('[data-article-id]').addEventListener('click', (e) => {
       e.stopPropagation();
       openArticleModal(article.id);
+    });
+
+    card.querySelector('[data-share-id]').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openShareModal(article, state.lang, state.siteSettings?.logo);
     });
 
     card.addEventListener('click', () => {
@@ -193,6 +208,8 @@ function openArticleModal(articleId, focusModal = true) {
   modalBody.innerHTML = (Array.isArray(paragraphs) ? paragraphs : [paragraphs])
     .map((p) => `<p>${p}</p>`)
     .join('');
+
+  mountInlineShareBar(modalShareSlot, article, state.lang, state.siteSettings?.logo);
 
   articleModal.hidden = false;
   document.body.style.overflow = 'hidden';

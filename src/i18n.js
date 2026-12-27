@@ -50,6 +50,7 @@ export const TRANSLATIONS = {
     filterMatchday: 'Matchday',
     filterNotice: 'Notices',
     readNotice: 'Read notice',
+    shareLabel: 'Share',
     clubKicker: 'OUR COLOURS · OUR STANDARD',
     clubTitle: 'THE 25/26 HOME KIT',
     clubLead:
@@ -172,6 +173,7 @@ export const TRANSLATIONS = {
     filterMatchday: 'खेलकुद',
     filterNotice: 'सूचना',
     readNotice: 'पूरा पढ्नुहोस्',
+    shareLabel: 'सेयर',
     clubKicker: 'हाम्रो रङ · हाम्रो पहिचान',
     clubTitle: '२५/२६ होम जर्सी र पहिचान',
     clubLead:

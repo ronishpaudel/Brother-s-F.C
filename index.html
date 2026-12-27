@@ -54,7 +54,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/images/brothers-badge.png" />
-    <link rel="apple-touch-icon" href="/images/pwa-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
 
     <!-- Structured Data (SEO + AEO + GEO JSON-LD Graph) -->
     <script type="application/ld+json">
@@ -194,6 +194,35 @@
     <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
+    <!-- Mobile-Only Split-Curtain Club Badge Opening Splash -->
+    <div class="mobile-splash" id="mobileSplash" aria-hidden="true">
+      <div class="mobile-splash__half mobile-splash__half--left"></div>
+      <div class="mobile-splash__half mobile-splash__half--right"></div>
+      <div class="mobile-splash__center">
+        <div class="mobile-splash__crest">
+          <img
+            src="/images/brothers-badge.png"
+            alt=""
+            width="108"
+            height="108"
+            decoding="sync"
+            fetchpriority="high"
+            data-site-logo
+          />
+        </div>
+        <span class="mobile-splash__wordmark">BROTHERS FC</span>
+        <span class="mobile-splash__sub">KHAJURA-4 · BANKE</span>
+      </div>
+    </div>
+    <script>
+      try {
+        if (window.innerWidth > 720 || sessionStorage.getItem('bfc_mobile_splash') === '1') {
+          var s = document.getElementById('mobileSplash');
+          if (s) s.hidden = true;
+        }
+      } catch (e) {}
+    </script>
+
     <!-- Live Scroll Progress Stripe -->
     <div class="scroll-progress" aria-hidden="true">
       <div class="scroll-progress__bar" id="scrollProgressBar"></div>
@@ -781,26 +810,26 @@
           <div class="matchday-card reveal" data-reveal>
             <div class="matchday-card__top">
               <span class="matchday-badge">
-                <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
-                <span data-i18n="matchBadge">COMPLETED EVENT · KHAJURA-4</span>
+                <span class="material-symbols-outlined" id="matchBadgeIcon" aria-hidden="true">task_alt</span>
+                <span id="matchBadgeText" data-i18n="matchBadge">COMPLETED EVENT · KHAJURA-4</span>
               </span>
               <span class="matchday-venue">
                 <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
-                <span data-i18n="matchVenue">Khajura-4, Banke · Nepalgunj</span>
+                <span id="matchVenueText" data-i18n="matchVenue">Khajura-4, Banke · Nepalgunj</span>
               </span>
             </div>
 
             <div class="matchday-card__body">
               <div class="fixture-teams" id="matchdayHeading">
                 <span class="team-name team-name--home" data-i18n="matchTitleHome">BROTHERS FC</span>
-                <span class="fixture-vs" aria-label="presents">·</span>
-                <span class="team-name" data-i18n="matchTitleEvent">OPEN 5-A-SIDE NIGHT GAME</span>
+                <span class="fixture-vs" id="matchVsText" aria-label="presents">·</span>
+                <span class="team-name" id="matchOpponentText" data-i18n="matchTitleEvent">OPEN 5-A-SIDE NIGHT GAME</span>
               </div>
 
               <div class="fixture-details">
                 <div class="fixture-time">
-                  <span class="fixture-time__date" data-i18n="matchDate">COMPLETED</span>
-                  <span class="fixture-time__kickoff" data-i18n="matchContact">WHATSAPP +977 981-5652979</span>
+                  <span class="fixture-time__date" id="matchDateText" data-i18n="matchDate">COMPLETED</span>
+                  <span class="fixture-time__kickoff" id="matchKickoffText" data-i18n="matchContact">WHATSAPP +977 981-5652979</span>
                 </div>
                 <button type="button" class="btn btn--primary" id="matchReminderBtn">
                   <span class="material-symbols-outlined" aria-hidden="true">
@@ -892,6 +921,7 @@
           <img id="modalImage" alt="" />
         </div>
         <div class="modal-body" id="modalBody"></div>
+        <div class="modal-share-slot" id="modalShareSlot"></div>
       </article>
     </div>
 

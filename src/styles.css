@@ -4108,6 +4108,265 @@ html[lang='ne'] .mdx-prose h4 {
 }
 
 /* ==========================================================================
+   News Share Button, Share Modal & Bilingual OG Preview Card
+   ========================================================================== */
+.news-card__actions {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.news-card__share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 200ms var(--ease-editorial);
+}
+
+.news-card__share-btn .material-symbols-outlined {
+  font-size: 15px;
+}
+
+.news-card__share-btn:hover {
+  border-color: var(--crimson);
+  background: var(--crimson-tint);
+  color: var(--crimson);
+  transform: translateY(-1px);
+}
+
+.modal-share-slot {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.share-bar__top,
+.share-modal__format-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.share-bar__label,
+.share-modal__format-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.share-bar__label .material-symbols-outlined {
+  font-size: 17px;
+  color: var(--crimson);
+}
+
+.share-format-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.share-format-pill {
+  border: none;
+  background: transparent;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.share-format-pill.is-active {
+  background: var(--obsidian);
+  color: #ffffff;
+}
+
+.share-bar__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 180ms ease;
+}
+
+.share-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.share-btn .material-symbols-outlined {
+  font-size: 16px;
+}
+
+.share-btn:hover {
+  transform: translateY(-1px);
+}
+
+.share-btn--fb:hover {
+  background: #1877f2;
+  border-color: #1877f2;
+  color: #ffffff;
+}
+
+.share-btn--ig:hover {
+  background: #d62976;
+  border-color: #d62976;
+  color: #ffffff;
+}
+
+.share-btn--wa:hover {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+.share-btn--x:hover,
+.share-btn--native:hover {
+  background: var(--obsidian);
+  border-color: var(--obsidian);
+  color: #ffffff;
+}
+
+.share-btn--copy:hover {
+  border-color: var(--crimson);
+  background: var(--crimson-tint);
+  color: var(--crimson);
+}
+
+.share-bar__status {
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: #f0fdf4;
+  border-left: 3px solid #16803c;
+  color: #14532d;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.share-bar__hint {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  word-break: break-all;
+}
+
+.share-bar__hint code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+}
+
+/* Live OG Link Preview Card inside Share Modal */
+.share-modal-card {
+  width: min(560px, 100%);
+}
+
+.og-preview-card {
+  margin-bottom: 18px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+}
+
+.og-preview-card__img {
+  aspect-ratio: 16 / 9;
+  background: var(--obsidian);
+  overflow: hidden;
+}
+
+.og-preview-card__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.og-preview-card__body {
+  padding: 14px 16px;
+}
+
+.og-preview-card__domain {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--crimson);
+}
+
+.og-preview-card__title {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink-primary);
+}
+
+.og-preview-card__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 640px) {
+  .share-bar__btns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .share-btn {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
    Facebook-Style Image Lightbox (Rectangular & Circular) + Member Profile
    ========================================================================== */
 .is-zoomable {
@@ -4388,5 +4647,141 @@ html[lang='ne'] .fb-profile__name {
 
   .fb-profile__avatar--initials {
     font-size: 46px;
+  }
+}
+
+/* ==========================================================================
+   Mobile-Only Split-Half Club Badge Opening Splash (<= 720px)
+   ========================================================================== */
+.mobile-splash {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .mobile-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: auto;
+  }
+
+  .mobile-splash[hidden] {
+    display: none;
+  }
+
+  .mobile-splash__half {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.5%;
+    background: #0e0f12;
+    transition:
+      transform 660ms var(--ease-editorial),
+      opacity 540ms ease;
+    will-change: transform, opacity;
+  }
+
+  .mobile-splash__half--left {
+    left: 0;
+    border-right: 1px solid rgba(200, 16, 46, 0.35);
+    background: linear-gradient(135deg, #0e0f12 0%, #171216 100%);
+  }
+
+  .mobile-splash__half--right {
+    right: 0;
+    border-left: 1px solid rgba(200, 16, 46, 0.35);
+    background: linear-gradient(225deg, #0e0f12 0%, #171216 100%);
+  }
+
+  .mobile-splash__center {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    animation: mobileSplashPop 460ms var(--ease-editorial) both;
+    transition:
+      transform 520ms var(--ease-editorial),
+      opacity 420ms ease;
+    will-change: transform, opacity;
+  }
+
+  .mobile-splash__crest {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    padding: 5px;
+    background: rgba(200, 16, 46, 0.16);
+    border: 2px solid var(--crimson);
+    box-shadow:
+      0 0 0 8px rgba(200, 16, 46, 0.08),
+      0 20px 44px -10px rgba(0, 0, 0, 0.72);
+    display: grid;
+    place-items: center;
+  }
+
+  .mobile-splash__crest img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+  }
+
+  .mobile-splash__wordmark {
+    margin-top: 4px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    line-height: 1;
+  }
+
+  .mobile-splash__sub {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  @keyframes mobileSplashPop {
+    from {
+      opacity: 0;
+      transform: scale(0.84);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Split & fade apart in half */
+  .mobile-splash.is-opening {
+    pointer-events: none;
+  }
+
+  .mobile-splash.is-opening .mobile-splash__half--left {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+
+  .mobile-splash.is-opening .mobile-splash__half--right {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+
+  .mobile-splash.is-opening .mobile-splash__center {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-splash {
+    display: none !important;
   }
 }

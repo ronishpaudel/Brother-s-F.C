@@ -3,6 +3,7 @@ import { getInstantContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS, toNepaliDigits } from './i18n.js';
 import { attachMediaSkeleton, navigateWithModifiers, preloadImages } from './mediaLoader.js';
 import { openImageViewer } from './mediaViewer.js';
+import { mountInlineShareBar, openShareModal } from './shareArticle.js';
 import { applySiteChrome } from './siteChrome.js';
 import {
   arePwaAlertsEnabled,
@@ -108,6 +109,7 @@ const modalMeta = document.getElementById('modalMeta');
 const modalImageWrap = document.getElementById('modalImageWrap');
 const modalImage = document.getElementById('modalImage');
 const modalBody = document.getElementById('modalBody');
+const modalShareSlot = document.getElementById('modalShareSlot');
 const modalCloseBtn = document.getElementById('modalCloseBtn');
 
 const matchReminderBtn = document.getElementById('matchReminderBtn');
@@ -381,6 +383,10 @@ function renderNews() {
             <span>${t('readNotice')}</span>
             <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
           </a>
+          <button type="button" class="news-card__share-btn" data-share-id="${article.id}" aria-label="${t('shareLabel')} ${pick(article.title)}">
+            <span class="material-symbols-outlined" aria-hidden="true">share</span>
+            <span>${t('shareLabel')}</span>
+          </button>
         </div>
       </div>
     `;
@@ -388,6 +394,11 @@ function renderNews() {
     const mediaEl = card.querySelector('.news-card__media');
     const imgEl = mediaEl?.querySelector('img');
     attachMediaSkeleton(imgEl, mediaEl);
+
+    card.querySelector('[data-share-id]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openShareModal(article, state.lang, state.siteSettings?.logo);
+    });
 
     card.addEventListener('click', (event) => {
       if (event.target.closest('a, button')) return;
@@ -630,6 +641,8 @@ function openArticleModal(articleId, focusModal = true) {
   modalBody.innerHTML = (Array.isArray(paragraphs) ? paragraphs : [paragraphs])
     .map((paragraph) => `<p>${paragraph}</p>`)
     .join('');
+
+  mountInlineShareBar(modalShareSlot, article, state.lang, state.siteSettings?.logo);
 
   articleModal.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -1115,8 +1128,55 @@ async function hydrateLiveContent() {
 }
 
 /* ==========================================================================
+   Mobile-Only Split-Fade Club Badge Opening Intro
+   ========================================================================== */
+function initMobileSplash() {
+  const splash = document.getElementById('mobileSplash');
+  if (!splash || splash.hidden) return;
+
+  if (window.innerWidth > 720 || prefersReducedMotion) {
+    splash.hidden = true;
+    return;
+  }
+
+  try {
+    sessionStorage.setItem('bfc_mobile_splash', '1');
+  } catch {
+    // ignore
+  }
+
+  let opened = false;
+  const openSplash = () => {
+    if (opened) return;
+    opened = true;
+    splash.classList.add('is-opening');
+    window.setTimeout(() => {
+      splash.hidden = true;
+    }, 700);
+  };
+
+  splash.addEventListener('click', openSplash);
+
+  // Wait briefly for the hero photo + crest entrance, then split-fade open smoothly
+  const firstHeroImg = document.querySelector('#carouselViewport img');
+  const minHold = new Promise((r) => window.setTimeout(r, 520));
+  const imgReady =
+    firstHeroImg && !(firstHeroImg.complete && firstHeroImg.naturalWidth > 0)
+      ? new Promise((r) => {
+          const done = () => r();
+          firstHeroImg.addEventListener('load', done, { once: true });
+          firstHeroImg.addEventListener('error', done, { once: true });
+          window.setTimeout(done, 950);
+        })
+      : Promise.resolve();
+
+  Promise.all([minHold, imgReady]).then(openSplash);
+}
+
+/* ==========================================================================
    Bootstrap
    ========================================================================== */
+initMobileSplash();
 carouselApi = initHeroCarousel();
 applyLanguage(state.lang);
 initScrollReveals();

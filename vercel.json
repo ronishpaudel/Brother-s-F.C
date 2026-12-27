@@ -1,5 +1,12 @@
 {
+  "crons": [
+    {
+      "path": "/api/cron-match-alerts",
+      "schedule": "15 1 * * *"
+    }
+  ],
   "rewrites": [
+    { "source": "/share/:id", "destination": "/api/share?id=:id" },
     { "source": "/dashboard", "destination": "/dashboard.html" },
     { "source": "/news", "destination": "/news.html" },
     { "source": "/honours", "destination": "/honours.html" },

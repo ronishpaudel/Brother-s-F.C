@@ -49,10 +49,31 @@ const cleanRoutesAndLocalApiPlugin = {
       '/api/content': () => import('./api/content.js'),
       '/api/publish': () => import('./api/publish.js'),
       '/api/translate': () => import('./api/translate.js'),
+      '/api/share': () => import('./api/share.js'),
+      '/api/cron-match-alerts': () => import('./api/cron-match-alerts.js'),
     };
 
     server.middlewares.use(async (req, res, next) => {
       const pathname = (req.url || '').split('?')[0];
+
+      if (pathname.startsWith('/share/')) {
+        try {
+          const id = decodeURIComponent(pathname.slice('/share/'.length));
+          const parsed = new URL(req.url || '/', 'http://localhost');
+          req.query = {
+            id,
+            lang: parsed.searchParams.get('lang') || 'en',
+          };
+          attachApiHelpers(res);
+          const mod = await import('./api/share.js');
+          await mod.default(req, res);
+          return;
+        } catch (err) {
+          res.statusCode = 500;
+          res.end(err?.message || 'Share preview error');
+          return;
+        }
+      }
 
       if (apiRoutes[pathname]) {
         try {
