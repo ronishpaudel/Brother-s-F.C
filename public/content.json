@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T06:55:48.961Z",
+  "updatedAt": "2026-12-27T07:45:07.880Z",
   "updatedBy": "admin",
   "stats": {
     "finals": 5,
@@ -606,20 +606,6 @@
       "link": ""
     },
     {
-      "id": "member-rakesh-paudel",
-      "name": "Rakesh Paudel",
-      "position": {
-        "en": "Treasurer",
-        "ne": "कोषाध्यक्ष"
-      },
-      "desc": {
-        "en": "Ensuring transparent financial stewardship, sustainable resource management, and dedicated backing for squad operations.",
-        "ne": "पारदर्शी आर्थिक व्यवस्थापन, दिगो श्रोत परिचालन र टोलीका गतिविधिहरूमा समर्पित नेतृत्व।"
-      },
-      "image": "",
-      "link": ""
-    },
-    {
       "id": "member-bharat-gharti-magar",
       "name": "Bharat Gharti Magar",
       "position": {
@@ -629,6 +615,20 @@
       "desc": {
         "en": "Leading Brothers FC on the pitch across district and regional finals while serving on the club’s executive committee.",
         "ne": "जिल्लास्तरीय तथा क्षेत्रीय प्रतियोगिताहरूमा मैदानभित्र टोलीको कप्तानी गर्दै कार्यसमिति सदस्यका रूपमा सक्रिय।"
+      },
+      "image": "",
+      "link": ""
+    },
+    {
+      "id": "member-rakesh-paudel",
+      "name": "Rakesh Paudel",
+      "position": {
+        "en": "Treasurer",
+        "ne": "कोषाध्यक्ष"
+      },
+      "desc": {
+        "en": "Ensuring transparent financial stewardship, sustainable resource management, and dedicated backing for squad operations.",
+        "ne": "पारदर्शी आर्थिक व्यवस्थापन, दिगो श्रोत परिचालन र टोलीका गतिविधिहरूमा समर्पित नेतृत्व।"
       },
       "image": "",
       "link": ""
@@ -646,6 +646,20 @@
       },
       "image": "",
       "link": ""
+    },
+    {
+      "id": "member-ronish-paudel",
+      "name": "Ronish Paudel",
+      "position": {
+        "en": "Technical Manager",
+        "ne": "प्राविधिक प्रबन्धक"
+      },
+      "desc": {
+        "en": "Managing Brothers FC’s official digital platform, club archiving, web engineering, and technical operations bringing Khajura–4 football online with modern tools.",
+        "ne": "ब्रदर्स एफसीको आधिकारिक डिजिटल प्लेटफर्म, डिजिटल अभिलेखीकरण, वेब इन्जिनियरिङ तथा प्राविधिक सञ्चालनको नेतृत्व गर्दै खजुरा–४ को फुटबललाई आधुनिक प्रविधिसँग जोड्दै।"
+      },
+      "image": "https://iayuqyozy6zseesf.public.blob.vercel-storage.com/uploads/1798357502292-6d1b6230-88d3-4155-8835-64e52884c16b.jpg",
+      "link": "https://ronishpaudel.com.np"
     },
     {
       "id": "member-abishek-khadka",
@@ -674,20 +688,6 @@
       },
       "image": "",
       "link": ""
-    },
-    {
-      "id": "member-ronish-paudel",
-      "name": "Ronish Paudel",
-      "position": {
-        "en": "Technical Manager",
-        "ne": "प्राविधिक प्रबन्धक"
-      },
-      "desc": {
-        "en": "Managing Brothers FC’s official digital platform, club archiving, web engineering, and technical operations bringing Khajura–4 football online with modern tools.",
-        "ne": "ब्रदर्स एफसीको आधिकारिक डिजिटल प्लेटफर्म, डिजिटल अभिलेखीकरण, वेब इन्जिनियरिङ तथा प्राविधिक सञ्चालनको नेतृत्व गर्दै खजुरा–४ को फुटबललाई आधुनिक प्रविधिसँग जोड्दै।"
-      },
-      "image": "https://iayuqyozy6zseesf.public.blob.vercel-storage.com/uploads/1798350142170-profile.jpg",
-      "link": "https://ronishpaudel.com.np"
     }
   ],
   "matches": [
