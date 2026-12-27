@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-27T07:46:24.558Z",
-  "updatedBy": "match-cron",
+  "updatedAt": "2026-12-27T11:58:13.233Z",
+  "updatedBy": "github-actions-cron",
   "stats": {
     "finals": 5,
     "podiums": 2,
@@ -730,7 +730,7 @@
         "ne": "खजुरा मैदान गौ"
       },
       "kickoffAt": "2026-12-27T14:00:00+05:45",
-      "status": "upcoming",
+      "status": "completed",
       "alertsEnabled": true,
       "sentAlerts": {
         "30m": "2026-12-27T07:46:23.607Z"
