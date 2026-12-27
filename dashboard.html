@@ -173,7 +173,7 @@
           </button>
           <button type="button" class="dash-tab" data-tab="matches" role="tab" aria-selected="false">
             <span class="material-symbols-outlined" aria-hidden="true">sports_soccer</span>
-            <span>Matches &amp; Cron</span>
+            <span>Matches</span>
             <span class="tab-count" id="countMatches">0</span>
           </button>
           <button type="button" class="dash-tab" data-tab="site" role="tab" aria-selected="false">
@@ -676,82 +676,80 @@
           </div>
         </section>
 
-        <!-- TAB 6: SCHEDULED MATCHES & AUTO CRON ALERTS -->
+        <!-- TAB 6: MATCHES & AUTO REMINDERS -->
         <section class="dash-panel" id="panel-matches" hidden>
           <div class="dash-grid">
             <div class="dash-card dash-card--form">
               <div class="dash-card__head">
-                <h2 id="matchFormHeading">Schedule Match &amp; Alerts</h2>
+                <h2 id="matchFormHeading">Add Next Match</h2>
                 <button type="button" class="dash-link-btn" id="resetMatchFormBtn" hidden>Cancel Edit</button>
               </div>
               <form id="matchForm" class="dash-form" novalidate>
                 <input type="hidden" id="matchEditId" />
 
                 <label class="field">
-                  <span>Opponent Club / Team (English) *</span>
+                  <span>Opponent Team *</span>
                   <input type="text" id="matchOpponentEn" required placeholder="e.g. FC Sangari Nepalgunj" />
                 </label>
 
                 <div class="field-row">
                   <label class="field">
-                    <span>Tournament / Match Type *</span>
+                    <span>Match / Cup Name *</span>
                     <input type="text" id="matchCompEn" required placeholder="e.g. Khajura Gold Cup Final" />
                   </label>
                   <label class="field">
-                    <span>Venue / Ground *</span>
+                    <span>Ground / Place *</span>
                     <input type="text" id="matchVenueEn" required placeholder="e.g. Khajura-4 Ground, Banke" />
                   </label>
                 </div>
 
                 <div class="field-row">
                   <label class="field">
-                    <span>Match Date (Nepal Time) *</span>
+                    <span>Match Date *</span>
                     <input type="date" id="matchDateInput" required />
                   </label>
                   <label class="field">
-                    <span>Kickoff Time (NST) *</span>
+                    <span>Start Time (Nepal Time) *</span>
                     <input type="time" id="matchTimeInput" value="13:00" required />
                   </label>
                 </div>
 
-                <div class="field-row">
+                <div class="field-row field-row--align-end">
                   <label class="field">
-                    <span>Match Status</span>
+                    <span>Status</span>
                     <select id="matchStatusInput">
-                      <option value="upcoming">Upcoming (Alerts Active)</option>
-                      <option value="live">Live Now</option>
-                      <option value="completed">Completed</option>
+                      <option value="upcoming">Upcoming</option>
+                      <option value="live">Playing Now</option>
+                      <option value="completed">Finished</option>
                     </select>
                   </label>
-                  <div class="field" style="justify-content: flex-end;">
-                    <label class="checkbox-field" style="padding: 10px 0;">
-                      <input type="checkbox" id="matchAlertsEnabled" checked />
-                      <span>Enable 4-stage Cron Alerts</span>
-                    </label>
-                  </div>
+                  <label class="checkbox-field checkbox-field--card">
+                    <input type="checkbox" id="matchAlertsEnabled" checked />
+                    <span>Send auto reminders</span>
+                  </label>
                 </div>
 
-                <!-- Live Auto-Schedule Preview (Morning 7-8 AM, 1h, 30m, Exact Kickoff) -->
+                <!-- Live Reminder Preview (Morning 7-8 AM, 1 hr, 30 min, Start Time) -->
                 <div class="cron-preview-box" id="matchCronPreview">
                   <p class="cron-preview-box__title">
                     <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
-                    <span>Automatic Notification Timeline (NST · UTC+05:45)</span>
+                    <span>Auto Reminder Times (Nepal Time)</span>
                   </p>
                   <div class="cron-timeline" id="matchCronTimeline"></div>
                 </div>
 
                 <button type="submit" class="dash-btn dash-btn--primary dash-btn--full">
                   <span class="material-symbols-outlined" aria-hidden="true">event_available</span>
-                  <span id="matchSubmitLabel">Save Match Schedule</span>
+                  <span id="matchSubmitLabel">Save Match</span>
                 </button>
               </form>
             </div>
 
             <div class="dash-card dash-card--list">
               <div class="dash-card__head">
-                <h2>Scheduled Matches &amp; Cron</h2>
+                <h2>Upcoming Matches</h2>
                 <button type="button" class="dash-link-btn" id="runCronNowBtn">
-                  Run Cron Check Now
+                  Check &amp; Send Alerts Now
                 </button>
               </div>
               <div class="item-list" id="matchesItemsList"></div>

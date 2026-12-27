@@ -400,7 +400,7 @@ body {
   color: var(--ink);
 }
 
-.field input,
+.field input:not([type='checkbox']):not([type='radio']),
 .field select,
 .field textarea,
 .upload-box input[type='text'] {
@@ -415,7 +415,7 @@ body {
   background: #fafaf8;
 }
 
-.field input:focus,
+.field input:not([type='checkbox']):not([type='radio']):focus,
 .field select:focus,
 .field textarea:focus,
 .upload-box input[type='text']:focus {
@@ -424,13 +424,42 @@ body {
   background: #ffffff;
 }
 
+.field-row--align-end {
+  align-items: end;
+}
+
 .checkbox-field {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--ink);
   cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-field input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--crimson);
+  cursor: pointer;
+}
+
+.checkbox-field--card {
+  min-height: 41px;
+  padding: 0 12px;
+  border: 1px solid #d4d3ce;
+  border-radius: 6px;
+  background: #fafaf8;
+  font-weight: 600;
+}
+
+.checkbox-field--card:hover {
+  border-color: var(--crimson);
+  background: #ffffff;
 }
 
 .auto-ne-box {

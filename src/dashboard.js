@@ -1667,7 +1667,7 @@ function renderMatchCronPreview() {
   const iso = buildNepalIso(matchDateInput?.value, matchTimeInput?.value);
   if (!iso || matchStatusInput?.value === 'completed' || !matchAlertsEnabled?.checked) {
     matchCronTimeline.innerHTML =
-      '<p class="dash-muted" style="margin:0;">Pick a match date &amp; kickoff time (e.g. 1:00 PM) to preview the 4 automatic notification times.</p>';
+      '<p class="dash-muted" style="margin:0;">Pick a match date &amp; start time (e.g. 1:00 PM) to see when auto reminders will go out (Morning, 1 hr before, 30 min before, and Start time).</p>';
     return;
   }
 
@@ -1710,7 +1710,7 @@ function renderMatchesList() {
 
   if (list.length === 0) {
     matchesItemsList.innerHTML =
-      '<p class="dash-muted">No scheduled matches yet. Add a fixture on the left (e.g. 1:00 PM) to activate Morning (7–8 AM), 1h, 30m, and exact Kickoff cron notifications.</p>';
+      '<p class="dash-muted">No matches added yet. Add a match on the left to send automatic reminders in the morning (7–8 AM), 1 hr before, 30 min before, and at start time.</p>';
     return;
   }
 
@@ -1755,8 +1755,8 @@ function renderMatchesList() {
     row.querySelector('[data-edit]')?.addEventListener('click', () => {
       clearFormErrors(matchForm);
       matchEditId.value = m.id;
-      matchFormHeading.textContent = 'Edit Scheduled Match';
-      matchSubmitLabel.textContent = 'Update Match Schedule';
+      matchFormHeading.textContent = 'Edit Match';
+      matchSubmitLabel.textContent = 'Update Match';
       resetMatchFormBtn.hidden = false;
       matchOpponentEn.value = opp || '';
       matchCompEn.value = comp || '';
@@ -1788,8 +1788,8 @@ function resetMatchForm() {
   clearFormErrors(matchForm);
   matchForm?.reset();
   if (matchEditId) matchEditId.value = '';
-  if (matchFormHeading) matchFormHeading.textContent = 'Schedule Match & Alerts';
-  if (matchSubmitLabel) matchSubmitLabel.textContent = 'Save Match Schedule';
+  if (matchFormHeading) matchFormHeading.textContent = 'Add Next Match';
+  if (matchSubmitLabel) matchSubmitLabel.textContent = 'Save Match';
   if (resetMatchFormBtn) resetMatchFormBtn.hidden = true;
   if (matchTimeInput) matchTimeInput.value = '13:00';
   if (matchAlertsEnabled) matchAlertsEnabled.checked = true;
@@ -1800,11 +1800,11 @@ resetMatchFormBtn?.addEventListener('click', resetMatchForm);
 matchForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const ok = validateForm(matchForm, [
-    { el: matchOpponentEn, label: 'Opponent Club', required: true, minLen: 2 },
-    { el: matchCompEn, label: 'Tournament / Match Type', required: true, minLen: 2 },
-    { el: matchVenueEn, label: 'Venue / Ground', required: true, minLen: 2 },
+    { el: matchOpponentEn, label: 'Opponent Team', required: true, minLen: 2 },
+    { el: matchCompEn, label: 'Match / Cup Name', required: true, minLen: 2 },
+    { el: matchVenueEn, label: 'Ground / Place', required: true, minLen: 2 },
     { el: matchDateInput, label: 'Match Date', required: true },
-    { el: matchTimeInput, label: 'Kickoff Time', required: true },
+    { el: matchTimeInput, label: 'Start Time', required: true },
   ]);
   if (!ok) return;
 
@@ -1839,13 +1839,13 @@ matchForm?.addEventListener('submit', async (e) => {
   markDirty();
   resetMatchForm();
   renderAllLists();
-  showBanner('Match scheduled with 4 automatic alerts (Morning 7–8 AM, 1h, 30m, Kickoff)! Click "Publish Live".', 'success');
+  showBanner('Match saved with auto reminders (Morning, 1 hr, 30 min, Start time)! Click "Publish Live" at the top.', 'success');
 });
 
 runCronNowBtn?.addEventListener('click', async () => {
   runCronNowBtn.disabled = true;
   const orig = runCronNowBtn.textContent;
-  runCronNowBtn.textContent = 'Checking cron...';
+  runCronNowBtn.textContent = 'Checking alerts...';
   try {
     const res = await fetch('/api/cron-match-alerts', { method: 'POST' });
     const data = await res.json();
@@ -1853,21 +1853,21 @@ runCronNowBtn?.addEventListener('click', async () => {
       handleSessionExpired();
       return;
     }
-    if (!res.ok) throw new Error(data.error || 'Cron check failed.');
+    if (!res.ok) throw new Error(data.error || 'Could not check match alerts.');
     if (data.dueCount > 0) {
       showToast(
-        `Dispatched ${data.dueCount} match alert(s) at ${data.checkedAtNst}!`,
+        `Sent ${data.dueCount} match reminder(s) at ${data.checkedAtNst}!`,
         'success',
-        'CRON DISPATCHED'
+        'ALERTS SENT'
       );
       const reloaded = await loadClubContent();
       state.content = reloaded.content;
       renderAllLists();
     } else {
-      showToast(`Cron healthy (${data.checkedAtNst}) — no match alerts due right now.`, 'info', 'CRON OK');
+      showToast(`Checked at ${data.checkedAtNst} — no match reminders due right now.`, 'info', 'ALL GOOD');
     }
   } catch (err) {
-    showToast(err.message || 'Cron check failed.', 'error', 'CRON ERROR');
+    showToast(err.message || 'Could not check match alerts.', 'error', 'ALERT ERROR');
   } finally {
     runCronNowBtn.disabled = false;
     runCronNowBtn.textContent = orig;
