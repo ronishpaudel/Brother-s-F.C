@@ -707,6 +707,9 @@ async function checkInitialAuth() {
         await enterDashboard(data.user, data.storage?.mode || 'unconfigured', false);
         return;
       }
+      if (isLocal && localDevBox) {
+        localDevBox.hidden = false;
+      }
       return;
     }
   } catch {
