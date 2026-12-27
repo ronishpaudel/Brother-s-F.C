@@ -9,14 +9,14 @@ import {
 } from './data.js';
 
 export const DEFAULT_STATS = {
-  finals: 4,
+  finals: 5,
   podiums: 2,
   squad: 28,
   followers: 517,
 };
 
-export const LOCAL_PREVIEW_KEY = 'brothersfc_local_cms_v1';
-export const CONTENT_CACHE_KEY = 'brothersfc_content_cache_v2';
+export const LOCAL_PREVIEW_KEY = 'brothersfc_local_cms_v2';
+export const CONTENT_CACHE_KEY = 'brothersfc_content_cache_v3';
 
 export function getBundledContent() {
   return {

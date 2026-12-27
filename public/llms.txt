@@ -1,32 +1,44 @@
-# Brothers FC (Brother's F.C. / ब्रोदर्स एफ. सि.)
+# Brothers FC (Brothers Football Club / ब्रदर्स एफसी)
 
-> Official web profile of Brothers FC — a community football club based in Khajura-4, Banke (Nepalgunj, Lumbini Province, Nepal).
-> Tagline: "United by football. Bound by brotherhood. Rooted in our community. Competing with pride. Inspiring the next generation."
-> Nepali Motto: "फुटबलले एकजुट। भाइचाराले बाँधिएका। हाम्रो समुदायमा जरा गाडेका। गर्वका साथ प्रतिस्पर्धा गर्दै। आगामी पुस्तालाई प्रेरित गर्दै।"
+> Official web profile of **Brothers Football Club (Brothers FC)** — a community-driven football institution based in Khajura Rural Municipality–4, Banke District, Lumbini Province, Nepal, established on **2074/08/21 BS (7 December 2017)**.
+> Tagline: "United by Football. Bound by Brotherhood. Rooted in Our Community. Competing with Pride. Inspiring the Next Generation."
+> Nepali Motto: "फुटबलले एकताबद्ध, भाइचाराले आबद्ध। ब्रदर्स एफसी : फुटबल, भाइचारा र सामाजिक उत्तरदायित्वको साझा अभियान।"
 
 ## Quick Facts (Entity Reference)
-- **Club Name:** Brothers FC (Brother's F.C. / ब्रोदर्स एफ. सि.)
-- **Sport:** Football (11-a-side & 5-a-side floodlight tournaments)
-- **Location:** Khajura-4, Digaun / East-West Highway, Nepalgunj 21913, Banke, Nepal
+- **Club Name:** Brothers Football Club (Brothers FC / ब्रदर्स एफसी)
+- **Established:** 2074/08/21 BS (7 December 2017)
+- **Sport:** Association Football & Futsal (11-a-side, 9-a-side, 5-a-side floodlight & futsal)
+- **Location:** Khajura Rural Municipality–4, Banke District, Lumbini Province, Nepal
 - **Official Kit Colours:** Kit White (`#FAFAFA`), Jersey Crimson Red (`#C8102E`), Sleeve Obsidian Black (`#111214`)
-- **Active Squad Size:** 28 senior and youth players
-- **Community Reach:** 517 followers on official Facebook page
 - **Official Facebook:** https://www.facebook.com/profile.php?id=100083195811998
 - **WhatsApp / Club Desk:** +977 981-5652979
 - **Email:** shek72530@gmail.com
 
-## Verified Achievements & Tournament Honours
-1. **37+ Night 5-a-Side Football Tournament — Runners-Up (2nd Place):** Reached the floodlight final in crimson kits against winners FC Sangari Nepalgunj.
-2. **Taksera Tournament (East Rukum) — 2nd Position:** Completed a 10-day away hill tournament tour in Taksera, East Rukum, returning to Banke with 2nd place honours.
-3. **Ashok Smriti Cup 2083 — Finalists:** Advanced to the final at Nepal Rastriya Adarsha Basic School ground (Khajura-4, Digaun, Banke).
-4. **Banke Regional Cup — Finalists:** Reached the district knockout final with squad contributors including Prem Sagar Poudel, Rakesh Paudel, Bibek Paudel, Grg Jeewan, Tekendra Rawal, Mohit Thapa, Bharat Gharti Magar, Roshan Pariyar, and Abishek Khadka.
+## Executive Committee & Leadership
+- **President:** Bibek Sagar Paudel (विवेक सागर पौडेल)
+- **Vice Presidents:** Jeevan Gurung (जीवन गुरुङ), Krishna Kumari Pokharel (कृष्णा कुमारी पोखरेल)
+- **Secretary:** Ashish Gurung (आशिष गुरुङ)
+- **Joint Secretary:** Kamala Thapa (कमला थापा)
+- **Treasurer:** Rakesh Paudel (राकेश पौडेल)
+- **Team Captain & Executive Member:** Bharat Gharti Magar (भरत घर्ती मगर)
+- **Executive Members:** Mohit Bahadur Thapa (मोहित बहादुर थापा), Abishek Khadka (अविषेक खड्का), Roshan Pariyar (रोशन परियार)
 
-## Community & Completed Events
-- **Open 5-a-Side Night Game (Khajura-4, Banke — Completed):** Completed evening floodlight 5-a-side football competition bringing together local teams across Khajura and Nepalgunj.
-- **Community World Cup Projector Screenings:** Free live big-screen football match screenings hosted by Brothers FC for players and local supporters.
+## Verified Sporting Achievements (2083 BS)
+1. **1st Ashok Smriti U-20 Football Tournament 2083** — **Champions**
+2. **Open Teej Cup 5-a-Side Football Tournament 2083** — **Champions**
+3. **Gen-Z Shahid Smriti U-20 9-a-Side Football Tournament 2083** — **Runners-Up**
+4. **HSCYC Cup Futsal Tournament 2083 (East Rukum)** — **Runners-Up**
+5. **37+ Night Football Tournament 2083** — **Host & Runners-Up**
+6. **Banke District-Level Football Tournament 2083** — **Semi-Finalists**
+
+## Social Service, Infrastructure & Cultural Heritage
+- **Sports Infrastructure & Public Pitch Protection:** Collaborating with local government to preserve the historic **Muskatwa Baba (Babakuti)** area, upgrade local playing grounds, promote carpet football, and protect equal public pitch access.
+- **Sporting Partnerships:** Contributed financial support, voluntary labour (shramdan), ground management, and welcome gate construction for the **1st Khajura Gold Cup** (New Danfe Sports Club), and served as special supporting institution for the **1st Ashok Smriti Cup** (Mahendra Dal Gan Ex-Servicemen Association).
+- **Social Responsibility:** Member-funded streetlight installation across Khajura, the youth-led **Indrawati Tole Cleanup Campaign**, and community solidarity appeals during natural disasters.
+- **Cultural Heritage:** Organized the historic **Muskatwa Baba (Babakuti) Mela** on Saraswati Puja (Magh 2082 BS), strengthening Hindu–Muslim coexistence and social harmony.
 
 ## Site Sections
-- `https://brothers-fc.ronishpaudel.com.np/`: Full-screen matchday gallery, 3D home jersey & club identity
-- `https://brothers-fc.ronishpaudel.com.np/honours`: Complete verified club honours & tournament finals archive
+- `https://brothers-fc.ronishpaudel.com.np/`: Full-screen matchday gallery, honours cabinet, 3D home jersey & club identity
+- `https://brothers-fc.ronishpaudel.com.np/honours`: Complete verified club honours & tournament archive
 - `https://brothers-fc.ronishpaudel.com.np/news`: Complete club news bulletin, tournament reports, and matchday notices
-- `https://brothers-fc.ronishpaudel.com.np/about`: Club story, mission, community work, and contact desk (MDX-managed)
+- `https://brothers-fc.ronishpaudel.com.np/about`: Complete institutional profile, philosophy, leadership roster, social impact, and vision (bilingual EN/NE)

@@ -48,114 +48,171 @@ export const HERO_SLIDES = [
 
 export const HONOURS = [
   {
-    id: 'night-5a-side-runner-up',
-    year: { en: '2026', ne: '२०२६' },
-    title: {
-      en: '37+ Night 5-a-Side Runners-Up',
-      ne: '३७+ नाइट ५-ए-साइड उपविजेता',
-    },
-    competition: {
-      en: 'Floodlight Knockout Final',
-      ne: 'फ्लडलाइट नकआउट फाइनल',
-    },
-    score: { en: '2ND PLACE', ne: 'उपविजेता' },
-    opponent: {
-      en: 'vs. FC Sangari Nepalgunj',
-      ne: 'विरुद्ध एफ.सी. संगारी नेपालगञ्ज',
-    },
-    venue: {
-      en: 'Nepalgunj Floodlight Ground',
-      ne: 'नेपालगञ्ज फ्लडलाइट मैदान',
-    },
-    image: '/images/fb/night-action.jpg',
-    imageAlt:
-      'Brothers FC Khajura players in red kits competing under floodlights during the 37+ Night 5-a-Side Final',
-    desc: {
-      en: 'Battled through intense late-evening knockout rounds in our crimson red kits to secure the Runners-Up finish against FC Sangari Nepalgunj.',
-      ne: 'रातो जर्सीमा फ्लडलाइट मुनिका कठिन नकआउट चरणहरू पार गर्दै एफ.सी. संगारी नेपालगञ्ज विरुद्ध फाइनलमा प्रतिस्पर्धा गरी उपविजेता स्थान हासिल।',
-    },
-  },
-  {
-    id: 'taksera-east-rukum',
-    year: { en: '2025', ne: '२०२५' },
-    title: {
-      en: 'Taksera Cup — 2nd Position',
-      ne: 'तकसेरा कप — दोस्रो स्थान',
-    },
-    competition: {
-      en: 'East Rukum Away Tour',
-      ne: 'पूर्वी रुकुम बाहिरी टुर',
-    },
-    score: { en: '2ND POSITION', ne: 'दोस्रो स्थान' },
-    opponent: {
-      en: '10-Day Hill Tour Campaign',
-      ne: '१० दिने पहाडी टुर अभियान',
-    },
-    venue: {
-      en: 'Taksera, East Rukum',
-      ne: 'तकसेरा, पूर्वी रुकुम',
-    },
-    image: '/images/fb/award-stage.jpg',
-    imageAlt:
-      'Tournament prize and certificate presentation ceremony celebrating Brothers FC podium finish',
-    desc: {
-      en: 'Returned home after an unforgettable ten-day tournament campaign in Taksera, East Rukum, bringing back 2nd place honours for Khajura.',
-      ne: 'पूर्वी रुकुमको तकसेरामा सम्पन्न १० दिने अविस्मरणीय फुटबल टुरपछि खजुराका लागि गर्विलो दोस्रो स्थानको उपाधि सहित टोली स्वदेश फर्कियो।',
-    },
-  },
-  {
-    id: 'ashok-smriti-cup-2083',
+    id: 'ashok-smriti-u20-2083',
     year: { en: '2083 BS', ne: '२०८३ वि.सं.' },
     title: {
-      en: 'Ashok Smriti Cup Finalists',
-      ne: 'अशोक स्मृति कप फाइनलिस्ट',
+      en: '1st Ashok Smriti U-20 Football Tournament',
+      ne: 'प्रथम अशोक स्मृति यू–२० फुटबल प्रतियोगिता–२०८३',
     },
     competition: {
-      en: 'Khajura-4 Senior Tournament',
-      ne: 'खजुरा-४ सिनियर प्रतियोगिता',
+      en: 'U-20 Championship Cup',
+      ne: 'यू–२० फुटबल प्रतियोगिता',
     },
-    score: { en: 'FINALISTS', ne: 'फाइनलिस्ट' },
+    score: { en: 'CHAMPIONS', ne: 'विजेता' },
     opponent: {
-      en: 'Digaun Knockout Bracket',
-      ne: 'डिगाउँ नकआउट चरण',
+      en: 'Mahendra Dal Gan Ex-Servicemen Cup',
+      ne: 'महेन्द्र दल गण भूतपूर्व सैनिक संघ आयोजित',
     },
     venue: {
-      en: 'Adarsha Ground, Khajura-4',
-      ne: 'आदर्श मैदान, खजुरा-४',
+      en: 'Khajura-4, Banke',
+      ne: 'खजुरा–४, बाँके',
     },
     image: '/images/fb/squad-2024.jpg',
     imageAlt:
-      'Brothers FC Starting XI lined up on the grass pitch in Banke ahead of knockout football',
+      'Brothers FC squad competing to lift the 1st Ashok Smriti U-20 Football Tournament 2083 championship',
     desc: {
-      en: 'Booked our place in the Ashok Smriti Cup 2083 final at Nepal Rastriya Adarsha Basic School ground in Digaun while standing firm for fair play and public pitch access.',
-      ne: 'नेपाल राष्ट्रिय आदर्श आधारभूत विद्यालय मैदान (खजुरा-४, डिगाउँ) मा सम्पन्न अशोक स्मृति कप २०८३ को फाइनलमा स्थान बनाउँदै स्वच्छ खेल र सार्वजनिक मैदानको समान पहुँचका पक्षमा उभियौं।',
+      en: 'Crowned Champions of the 1st Ashok Smriti U-20 Football Tournament 2083 while also serving as a dedicated supporting institution alongside Mahendra Dal Gan Ex-Servicemen Association.',
+      ne: 'महेन्द्र दल गण भूतपूर्व सैनिक संघद्वारा आयोजित प्रथम अशोक स्मृति यू–२० फुटबल प्रतियोगिता–२०८३ मा विजेता बन्दै विशेष सहयोगी संस्थाको भूमिकासमेत निर्वाह।',
     },
   },
   {
-    id: 'way-to-final-invitational',
-    year: { en: '2024', ne: '२०२४' },
+    id: 'open-teej-cup-5a-side-2083',
+    year: { en: '2083 BS', ne: '२०८३ वि.सं.' },
     title: {
-      en: 'Banke Regional Cup Finalists',
-      ne: 'बाँके क्षेत्रीय कप फाइनलिस्ट',
+      en: 'Open Teej Cup 5-a-Side Football Tournament',
+      ne: 'खुला तीज कप फाइभ ए साइड फुटबल प्रतियोगिता–२०८३',
     },
     competition: {
-      en: 'District Knockout Series',
-      ne: 'जिल्ला नकआउट शृङ्खला',
+      en: '5-a-Side Knockout Cup',
+      ne: 'फाइभ ए साइड नकआउट प्रतियोगिता',
     },
-    score: { en: 'FINALISTS', ne: 'फाइनलिस्ट' },
+    score: { en: 'CHAMPIONS', ne: 'विजेता' },
     opponent: {
-      en: 'Squad Road to Final',
-      ne: 'फाइनलसम्मको यात्रा',
+      en: 'Open 5-a-Side Title Run',
+      ne: 'खुला फाइभ ए साइड उपाधि यात्रा',
     },
     venue: {
       en: 'Khajura, Banke',
       ne: 'खजुरा, बाँके',
     },
-    image: '/images/fb/squad-2023.jpg',
-    imageAlt: 'Brothers FC matchday squad standing in formation before kickoff in Khajura',
+    image: '/images/fb/award-stage.jpg',
+    imageAlt:
+      'Brothers FC celebrating championship honours at the Open Teej Cup 5-a-Side Football Tournament 2083',
     desc: {
-      en: 'A gritty knockout run led by Prem Sagar Poudel, Rakesh Paudel, Bibek Paudel, Grg Jeewan, Tekendra Rawal, Mohit Thapa, Bharat Gharti Magar, Roshan Pariyar, and Abishek Khadka.',
-      ne: 'प्रेम सागर पौडेल, राकेश पौडेल, विवेक पौडेल, जीआरजी जीवन, टेकेन्द्र रावल, मोहित थापा, भरत घर्ती मगर, रोशन परियार र अभिषेक खड्काको सशक्त प्रदर्शनमा फाइनलसम्मको यात्रा।',
+      en: 'Captured the Open Teej Cup 5-a-Side Football Tournament 2083 title with disciplined teamwork, sharp quick-touch combinations, and clinical finishing.',
+      ne: 'अनुशासित खेल, छरितो तालमेल र सटीक प्रदर्शनका साथ खुला तीज कप फाइभ ए साइड फुटबल प्रतियोगिता–२०८३ को विजेता उपाधि हासिल।',
+    },
+  },
+  {
+    id: 'night-37-plus-2083',
+    year: { en: '2083 BS', ne: '२०८३ वि.सं.' },
+    title: {
+      en: '37+ Night Football Tournament (Host & Runners-Up)',
+      ne: '३७ वर्षमाथिका खेलाडीहरूको रात्रीकालीन फुटबल प्रतियोगिता–२०८३',
+    },
+    competition: {
+      en: 'Floodlight Night Tournament',
+      ne: 'रात्रीकालीन फुटबल प्रतियोगिता',
+    },
+    score: { en: 'HOST & 2ND', ne: 'आयोजक तथा उपविजेता' },
+    opponent: {
+      en: 'vs. FC Sangari Nepalgunj',
+      ne: 'विरुद्ध एफ.सी. संगारी नेपालगन्ज',
+    },
+    venue: {
+      en: 'Khajura-4 · Nepalgunj Floodlights',
+      ne: 'खजुरा–४ · नेपालगन्ज फ्लडलाइट',
+    },
+    image: '/images/fb/night-action.jpg',
+    imageAlt:
+      'Brothers FC players in crimson kits competing under floodlights during the 37+ Night Football Tournament 2083',
+    desc: {
+      en: 'Organized the 37+ Night Football Tournament 2083 to promote veteran and community football under floodlights, battling all the way to the final to finish Runners-Up.',
+      ne: 'अनुभवी खेलाडी र स्थानीय फुटबल संस्कृति प्रवर्द्धन गर्न ३७ वर्षमाथिका खेलाडीहरूको रात्रीकालीन फुटबल प्रतियोगिता–२०८३ आयोजना गर्दै फाइनल खेलेर उपविजेता स्थान हासिल।',
+    },
+  },
+  {
+    id: 'hscyc-east-rukum-futsal-2083',
+    year: { en: '2083 BS', ne: '२०८३ वि.सं.' },
+    title: {
+      en: 'HSCYC Cup Futsal Tournament (East Rukum)',
+      ne: 'एचएससीवाईसी कप फुटसल प्रतियोगिता–२०८३ (रुकुम पूर्व)',
+    },
+    competition: {
+      en: 'East Rukum Away Futsal Cup',
+      ne: 'रुकुम पूर्व बाहिरी फुटसल प्रतियोगिता',
+    },
+    score: { en: 'RUNNERS-UP', ne: 'उपविजेता' },
+    opponent: {
+      en: 'Away Hill-Country Campaign',
+      ne: 'पहाडी जिल्ला बाहिरी टुर अभियान',
+    },
+    venue: {
+      en: 'East Rukum, Lumbini Province',
+      ne: 'रुकुम पूर्व, लुम्बिनी प्रदेश',
+    },
+    image: '/images/fb/club-banner.jpg',
+    imageAlt:
+      'Brothers FC squad representing Khajura-4 Banke in the HSCYC Cup Futsal Tournament 2083 in East Rukum',
+    desc: {
+      en: 'Represented Khajura-4 outside Banke district at the HSCYC Cup Futsal Tournament 2083 in East Rukum, returning home with proud Runners-Up honours and stronger inter-district ties.',
+      ne: 'रुकुम पूर्वमा आयोजित एचएससीवाईसी कप फुटसल प्रतियोगिता–२०८३ मा खजुरा–४ को प्रतिनिधित्व गर्दै उपविजेता उपाधि र अन्तर-जिल्ला खेलकुद सम्बन्ध विस्तार।',
+    },
+  },
+  {
+    id: 'genz-shahid-smriti-u20-2083',
+    year: { en: '2083 BS', ne: '२०८३ वि.सं.' },
+    title: {
+      en: 'Gen-Z Shahid Smriti U-20 9-a-Side Tournament',
+      ne: 'जेनजी सहिद स्मृति यू–२० नाइन ए साइड फुटबल प्रतियोगिता–२०८३',
+    },
+    competition: {
+      en: 'U-20 9-a-Side Knockout Cup',
+      ne: 'यू–२० नाइन ए साइड प्रतियोगिता',
+    },
+    score: { en: 'RUNNERS-UP', ne: 'उपविजेता' },
+    opponent: {
+      en: 'U-20 Knockout Final',
+      ne: 'यू–२० नकआउट फाइनल',
+    },
+    venue: {
+      en: 'Banke, Lumbini Province',
+      ne: 'बाँके, लुम्बिनी प्रदेश',
+    },
+    image: '/images/fb/squad-2023.jpg',
+    imageAlt:
+      'Brothers FC youth squad lined up before kickoff during the Gen-Z Shahid Smriti U-20 9-a-Side Tournament 2083',
+    desc: {
+      en: 'Showcased the depth of our youth pipeline by powering into the final of the Gen-Z Shahid Smriti U-20 9-a-Side Football Tournament 2083 to secure Runners-Up.',
+      ne: 'नयाँ पुस्ताका प्रतिभावान युवा खेलाडीहरूको सशक्त प्रदर्शनका साथ जेनजी सहिद स्मृति यू–२० नाइन ए साइड फुटबल प्रतियोगिता–२०८३ मा उपविजेता स्थान हासिल।',
+    },
+  },
+  {
+    id: 'banke-district-2083',
+    year: { en: '2083 BS', ne: '२०८३ वि.सं.' },
+    title: {
+      en: 'Banke District-Level Football Tournament',
+      ne: 'बाँके जिल्लास्तरीय फुटबल प्रतियोगिता–२०८३',
+    },
+    competition: {
+      en: 'District Senior Championship',
+      ne: 'जिल्लास्तरीय फुटबल प्रतियोगिता',
+    },
+    score: { en: 'SEMI-FINALISTS', ne: 'सेमिफाइनल' },
+    opponent: {
+      en: 'District Senior Knockout',
+      ne: 'जिल्लास्तरीय सिनियर प्रतिस्पर्धा',
+    },
+    venue: {
+      en: 'Banke District, Nepal',
+      ne: 'बाँके जिल्ला, नेपाल',
+    },
+    image: '/images/fb/squad-2022.jpg',
+    imageAlt:
+      'Brothers FC senior squad representing Khajura-4 in the Banke District-Level Football Tournament 2083',
+    desc: {
+      en: 'Advanced to the Semi-Finals of the Banke District-Level Football Tournament 2083, demonstrating consistency and competitive discipline against top sides across the district.',
+      ne: 'बाँके जिल्लाका उत्कृष्ट टोलीहरूसँग प्रतिस्पर्धा गर्दै बाँके जिल्लास्तरीय फुटबल प्रतियोगिता–२०८३ मा सेमिफाइनलसम्मको गर्विलो यात्रा।',
     },
   },
 ];
@@ -356,60 +413,240 @@ export const INITIAL_NOTIFICATIONS = [
 
 export const DEFAULT_ABOUT = {
   kicker: {
-    en: 'OUR STORY · KHAJURA-4, BANKE',
-    ne: 'हाम्रो कथा · खजुरा-४, बाँके',
+    en: 'EST. 2074/08/21 BS · KHAJURA-4, BANKE, LUMBINI PROVINCE, NEPAL',
+    ne: 'स्थापना २०७४/०८/२१ · खजुरा–४, बाँके, लुम्बिनी प्रदेश, नेपाल',
   },
   title: {
-    en: 'ABOUT BROTHERS FC',
-    ne: 'ब्रोदर्स एफ. सि. बारे',
+    en: 'BROTHERS FC: FOOTBALL, BROTHERHOOD & SOCIAL RESPONSIBILITY',
+    ne: 'ब्रदर्स एफसी : फुटबल, भाइचारा र सामाजिक उत्तरदायित्वको साझा अभियान',
   },
   subtitle: {
-    en: 'United by football. Bound by brotherhood. Rooted in our community, competing with pride, and inspiring the next generation.',
-    ne: 'फुटबलले एकजुट। भाइचाराले बाँधिएका। हाम्रो समुदायमा जरा गाडेका, गर्वका साथ प्रतिस्पर्धा गर्दै र आगामी पुस्तालाई प्रेरित गर्दै।',
+    en: 'United by Football. Bound by Brotherhood. Rooted in our community, competing with pride, and inspiring the next generation since 2074/08/21 BS.',
+    ne: 'फुटबलले एकताबद्ध, भाइचाराले आबद्ध। वि.सं. २०७४/०८/२१ देखि समुदायमा आधारित फुटबल, भाइचारा र सामाजिक उत्तरदायित्वको साझा अभियान।',
   },
   coverImage: '/images/fb/club-banner.jpg',
   coverCaption: {
-    en: 'Brothers FC senior & youth squad — Khajura-4, Banke, Nepalgunj',
-    ne: 'ब्रोदर्स एफ. सि. सिनियर तथा युवा टोली — खजुरा-४, बाँके, नेपालगञ्ज',
+    en: 'Brothers FC senior & youth squad — Khajura-4, Banke, Lumbini Province, Nepal (Est. 2074/08/21 BS)',
+    ne: 'ब्रदर्स एफसी सिनियर तथा युवा टोली — खजुरा–४, बाँके, लुम्बिनी प्रदेश, नेपाल (स्थापना २०७४/०८/२१)',
   },
   mdx: {
-    en: `## Who We Are
+    en: `## Institutional Profile
 
-**Brothers FC (ब्रोदर्स एफ. सि.)** is a grassroots football brotherhood built in **Khajura-4, Banke**, near Nepalgunj, Lumbini Province, Nepal. Born out of evening matches on local grounds and lifelong friendships, the club brings together senior and youth players under one crest and one standard.
+**Brothers Football Club (Brothers FC)** is a community-driven football institution based in **Khajura Rural Municipality–4, Banke District, Lumbini Province, Nepal**, formally established on **2074/08/21 BS (7 December 2017)**.
 
-<Callout title="Our Club Ethos" tone="crimson">
-**United by football. Bound by brotherhood.** Whether playing under evening floodlights in Nepalgunj or travelling ten days into the hills of East Rukum, we represent Khajura-4 with discipline, respect, and heart.
+Founded through the collective effort, mutual trust, brotherhood, and social responsibility of football-devoted youth, the club advances sport as a powerful vehicle for youth empowerment, personal growth, and positive social transformation.
+
+Brothers FC’s identity goes far beyond results on the pitch. Nurturing sporting talent, building discipline and leadership, serving society, safeguarding cultural heritage, and driving community development stand at the core of our work. Building on strong local roots while aspiring to reach national and international competitive football, we give equal weight to sporting excellence and civic duty.
+
+<Callout title="Our Motto & Founding Spirit" tone="crimson">
+**United by Football. Bound by Brotherhood.** Established on **2074/08/21 BS** in Khajura–4, Banke — carrying forward our town’s rich sporting legacy with discipline, integrity, and community pride.
 </Callout>
 
-## On the Pitch & Beyond
+## Founding & Historical Journey
 
-- **Floodlight 5-a-Side & Senior Cups** — Regular finalists across Banke and Nepalgunj, including Runners-Up at the 37+ Night 5-a-Side Tournament and finalists in the Ashok Smriti Cup 2083.
-- **Away Mountain Tours** — Competing outside our district, highlighted by our 10-day tour to Taksera, East Rukum where the squad returned home with 2nd Position honours.
-- **Community & Next Generation** — Organizing live World Cup big-screen projector screenings for local fans and advocating for equal public pitch access for every young footballer in Khajura.
+Brothers FC began its institutional journey on **2074/08/21 BS** with a clear purpose: to honour Khajura’s vibrant sporting heritage while providing structured opportunities for a new generation of talented players.
 
-<ImageCard src="/images/fb/squad-2024.jpg" caption="Brothers FC Starting XI lined up on grass before kickoff in Banke." />
+Grown through local youth activism, collective leadership, and voluntary contributions, the club has woven regular training, tournament competition, social initiatives, and community partnerships into its foundation. Beyond Khajura, Nepalgunj, and Banke District, Brothers FC has competed in football and futsal tournaments across neighbouring districts — steadily broadening its competitive experience and institutional network despite limited resources.
 
-<Quote author="Brothers FC Khajura" role="Khajura-4, Banke">
-Rooted in our community. Competing with pride. Inspiring the next generation. Jay Brother’s FC.
+## Philosophy & Core Values
+
+For Brothers FC, football is never merely competition or recreation — it is a foundation for discipline, unity, leadership, confidence, and social change. Our institutional philosophy rests on six pillars:
+
+- **Sporting Excellence & Professionalism** — Raising the standard of preparation, coaching, and matchday performance.
+- **Discipline, Integrity & Sportsmanship** — Respecting opponents, officials, and the spirit of the game.
+- **Brotherhood, Mutual Trust & Respect** — Standing together as one family on and off the field.
+- **Equal Opportunity & Inclusive Participation** — Opening doors for children, youth, women, and senior players alike.
+- **Social Responsibility & Commitment to the Nation** — Giving back actively to Khajura and Nepal.
+- **Institutional Transparency, Accountability & Self-Reliance** — Governing the club with openness and sustainable stewardship.
+
+Rising above political, ethnic, religious, and social divisions to unite youth and shape responsible citizens for family, community, and country is our core belief.
+
+## Leadership & Organizational Structure
+
+Brothers FC believes in collective leadership, institutional accountability, and active member participation. The club’s organizational growth and football operations are guided by our Executive Committee — **President Bibek Sagar Paudel**, **Vice Presidents Jeevan Gurung and Krishna Kumari Pokharel**, **Secretary Ashish Gurung**, **Joint Secretary Kamala Thapa**, **Treasurer Rakesh Paudel**, **Team Captain & Executive Member Bharat Gharti Magar**, and **Executive Members Mohit Bahadur Thapa, Abishek Khadka, and Roshan Pariyar** — alongside our founders, players, well-wishers, and the local community.
+
+## Sporting Journey & Major Achievements
+
+Through consistent participation in local and regional competitions, Brothers FC has built a strong competitive pedigree. Our verified sporting milestones include:
+
+- **1st Ashok Smriti U-20 Football Tournament 2083** — **Champions**
+- **Open Teej Cup 5-a-Side Football Tournament 2083** — **Champions**
+- **Gen-Z Shahid Smriti U-20 9-a-Side Football Tournament 2083** — **Runners-Up**
+- **HSCYC Cup Futsal Tournament 2083 (East Rukum)** — **Runners-Up**
+- **37+ Night Football Tournament 2083** — **Host & Runners-Up**
+- **Banke District-Level Football Tournament 2083** — **Semi-Finalists**
+
+Rather than limiting itself solely to competing, Brothers FC actively organizes tournaments, supports event management, and collaborates with fellow clubs to strengthen Nepal’s grassroots football culture.
+
+<ImageCard src="/images/fb/squad-2024.jpg" caption="Brothers FC squad representing Khajura-4, Banke across regional and district competitions." />
+
+## Sports Infrastructure & Public Asset Protection
+
+Brothers FC holds firmly that nurturing local talent requires safe, well-managed, and accessible sports infrastructure. The club actively advocates for preserving, managing, and upgrading local playing grounds and protecting public assets for community use.
+
+We have worked in institutional collaboration with local government toward conserving the historic **Muskatwa Baba (Babakuti)** area in Khajura, systematically developing local playing grounds, and creating a welcoming environment for both sporting and cultural life — alongside promoting modern formats such as carpet football and community tournaments. Public grounds belong to every player and citizen; transparent management and equal access must always be safeguarded.
+
+## Partnerships with Sporting Institutions
+
+Brothers FC views other sports clubs not merely as rivals, but as fellow partners in lifting Nepali football:
+
+- **1st Khajura Gold Cup (New Danfe Sports Club)** — Officers and members contributed financial support, voluntary labour (shramdan), pitch preparation, and welcome gate construction.
+- **1st Ashok Smriti Cup Football Tournament (Mahendra Dal Gan Ex-Servicemen Association)** — Brothers FC served proudly in the role of a special supporting institution.
+
+## Social Service & Community Responsibility
+
+Social service is a cornerstone of Brothers FC’s identity. Through members’ voluntary contributions, the club has installed and managed streetlights across key areas of Khajura, organized neighbourhood sanitation drives — including the youth-led **Indrawati Tole Cleanup Campaign** — and mobilized public solidarity and appeals to civil society, the private sector, and citizens during natural disasters. Engaging players in volunteerism nurtures empathy, civic responsibility, and compassion.
+
+## Religious & Cultural Heritage Preservation
+
+Preserving local religious, historical, and cultural heritage is vital to community harmony. In **Magh 2082 BS**, on the occasion of **Saraswati Puja**, Brothers FC organized the historic **Muskatwa Baba (Babakuti) Mela** in Khajura — a living symbol of religious tolerance, coexistence, mutual trust, and harmony between Hindu and Muslim communities. Passing this heritage to future generations strengthens unity and nurtures cultural tourism.
+
+## Youth Talent & Leadership Development
+
+Identifying grassroots talent, delivering structured training, developing technical skills, and expanding competitive exposure form our long-term focus. Sport keeps young people away from addiction and social ills while building physical fitness, mental resilience, leadership, teamwork, and career pathways across children, youth, women, and veteran players.
+
+## Our Mission & Long-Term Vision
+
+Our mission is to build capable footballers and responsible citizens through organized training, fair opportunity, and institutional care. Our long-term vision is to establish Brothers FC as a professional, self-reliant, socially accountable club capable of taking talent from Khajura onto national and international stages through ten strategic priorities:
+
+- Developing a modern football training centre and structured youth academy.
+- Running age-group talent identification and player development pathways.
+- Promoting women’s football and grassroots children’s football.
+- Investing in players’ education, health, safety, and professional futures.
+- Protecting playing grounds and building modern sports infrastructure.
+- Hosting and competing in local, national, and international tournaments.
+- Forging partnerships and friendly exchanges with domestic and international clubs.
+- Ensuring sustainable financial management, good governance, and transparency.
+- Advancing social service, environmental stewardship, and cultural heritage.
+- Strengthening professional management and digital archiving.
+
+## Our Commitment
+
+Success for Brothers FC is never measured solely by the number of trophies and medals won — it is measured equally by how many talents we empower, how many young futures we help shape, and how much positive change we bring to society.
+
+- **Local community is our foundation.**
+- **Youth talent is our strength.**
+- **Football is our shared language.**
+- **Brotherhood is our identity.**
+- **Social responsibility is our core value.**
+
+<Quote author="Brothers FC · Est. 2074/08/21 BS" role="Khajura–4, Banke, Lumbini Province, Nepal">
+United by Football. Bound by Brotherhood. Rooted in Our Community. Competing with Pride. Inspiring the Next Generation.
 </Quote>`,
-    ne: `## हामी को हौं
+    ne: `## संस्थागत परिचय
 
-**ब्रोदर्स एफ. सि. (Brothers FC)** खजुरा-४, बाँके (नेपालगञ्ज, लुम्बिनी प्रदेश) मा स्थापित समुदायमा आधारित फुटबल क्लब हो। स्थानीय मैदानका साँझपखका खेल र आत्मीय मित्रताबाट सुरु भएको यो क्लबले सिनियर तथा युवा खेलाडीहरूलाई एउटै अनुशासन र भाइचारामा एकताबद्ध बनाएको छ।
+**ब्रदर्स फुटबल क्लब (ब्रदर्स एफसी)** नेपालको लुम्बिनी प्रदेशअन्तर्गत बाँके जिल्लाको **खजुरा गाउँपालिका–४** मा आधारित समुदायमुखी फुटबल संस्था हो। क्लबको स्थापना **वि.सं. २०७४/०८/२१** मा भएको हो।
 
-<Callout title="हाम्रो क्लब पहिचान" tone="crimson">
-**फुटबलले एकजुट। भाइचाराले बाँधिएका।** नेपालगञ्जको फ्लडलाइट मुनि खेल्दा होस् वा पूर्वी रुकुमको पहाडी यात्रामा, हामी सधैं खजुरा-४ को नाम अनुशासन, सम्मान र गर्वका साथ उँचो राख्छौं।
+फुटबलप्रति समर्पित युवा पुस्ताको सामूहिक प्रयास, आपसी विश्वास, भाइचारा र सामाजिक उत्तरदायित्वको भावनाबाट स्थापित यस क्लबले खेलकुदलाई युवा सशक्तीकरण, व्यक्तित्व विकास र सामाजिक रुपान्तरणको महत्वपूर्ण माध्यमका रूपमा अघि बढाउँदै आएको छ।
+
+ब्रदर्स एफसीको पहिचान फुटबल मैदानमा हासिल गरेका उपलब्धिहरूमा मात्र सीमित छैन। खेल प्रतिभाको विकास, अनुशासन, नेतृत्व निर्माण, सामाजिक सेवा, सांस्कृतिक सम्पदा संरक्षण र सामुदायिक विकास यसका गतिविधिका महत्वपूर्ण आयाम हुन्।
+
+स्थानीय समुदायमा आफ्नो आधार निर्माण गर्दै राष्ट्रिय तथा अन्तर्राष्ट्रियस्तरको प्रतिस्पर्धात्मक फुटबलमा पुग्ने आकांक्षा बोकेको क्लबले खेलकुदमा उत्कृष्टता र समाजप्रतिको जिम्मेवारीलाई समान महत्व दिँदै आएको छ।
+
+<Callout title="हाम्रो मूल नारा · स्थापना २०७४/०८/२१" tone="crimson">
+**फुटबलले एकताबद्ध, भाइचाराले आबद्ध।** United by Football. Bound by Brotherhood. — खजुरा–४, बाँके, लुम्बिनी प्रदेश, नेपाल।
 </Callout>
 
-## मैदानभित्र र समुदायमा
+## स्थापना र ऐतिहासिक विकासक्रम
 
-- **फ्लडलाइट ५-ए-साइड र सिनियर प्रतियोगिता** — ३७+ नाइट ५-ए-साइड प्रतियोगितामा उपविजेता तथा अशोक स्मृति कप २०८३ को फाइनल यात्रा सहित बाँके र नेपालगञ्जका प्रमुख प्रतियोगितामा सशक्त उपस्थिति।
-- **बाहिरी टुर र अनुभव** — पूर्वी रुकुमको तकसेरामा सम्पन्न १० दिने फुटबल टुरमा दोस्रो स्थान हासिल गर्दै जिल्ला बाहिर पनि खजुराको पहिचान स्थापित।
-- **समुदाय र आगामी पुस्ता** — स्थानीय दर्शकहरूका लागि विश्वकप लाइभ प्रोजेक्टर स्क्रिनिङ आयोजना गर्दै सबै युवा खेलाडीका लागि सार्वजनिक मैदानको समान पहुँचका पक्षमा निरन्तर आवाज।
+खजुरा क्षेत्रको समृद्ध खेलकुद परम्परालाई निरन्तरता दिँदै नयाँ पुस्ताका प्रतिभावान खेलाडीहरूलाई व्यवस्थित अवसर प्रदान गर्ने उद्देश्यबाट **२०७४/०८/२१** मा ब्रदर्स एफसीको संस्थागत यात्रा प्रारम्भ भएको हो।
 
-<ImageCard src="/images/fb/squad-2024.jpg" caption="किकअफ अघि बाँकेको मैदानमा ब्रोदर्स एफ. सि. को सुरुवाती ११ टोली।" />
+स्थानीय युवाको सक्रियता, सामूहिक नेतृत्व र स्वेच्छिक योगदानबाट विकसित क्लबले फुटबल प्रशिक्षण, प्रतियोगितामा सहभागिता, सामाजिक अभियान तथा सामुदायिक सहकार्यलाई आफ्नो विकासक्रमका अभिन्न पक्ष बनाउँदै आएको छ।
 
-<Quote author="ब्रोदर्स एफ. सि. खजुरा" role="खजुरा-४, बाँके">
-हाम्रो समुदायमा जरा गाडेका। गर्वका साथ प्रतिस्पर्धा गर्दै। आगामी पुस्तालाई प्रेरित गर्दै। जय ब्रोदर्स एफ. सि.।
+क्लबले खजुरा, नेपालगन्ज र बाँके जिल्लाभित्र मात्र नभई अन्य जिल्लामा आयोजित फुटबल तथा फुटसल प्रतियोगितामा समेत सहभागिता जनाउँदै आफ्नो खेलकुद अनुभव र संस्थागत सम्बन्ध विस्तार गरेको छ। स्थापनापछिको यात्रामा क्लबले विभिन्न चुनौती र सीमित श्रोतसाधनका बीच पनि खेलाडीहरूको प्रतिभा विकास, खेलकुद प्रवर्द्धन र सामाजिक सेवामा निरन्तर सक्रियता देखाउँदै आएको छ।
+
+## हाम्रो दर्शन र मूल्यमान्यता
+
+ब्रदर्स एफसीका लागि फुटबल केवल प्रतिस्पर्धा वा मनोरञ्जनको माध्यम होइन। यो अनुशासन, एकता, नेतृत्व, आत्मविश्वास र सामाजिक रुपान्तरणको आधार हो। क्लबको संस्थागत दर्शन निम्न मूल्यमान्यतामा आधारित छ :
+
+- खेलकुदमा उत्कृष्टता र व्यावसायिकता।
+- अनुशासन, ईमानदारी र खेलभावना।
+- भाइचारा, आपसी विश्वास र पारस्परिक सम्मान।
+- समान अवसर र समावेशी सहभागिता।
+- सामाजिक उत्तरदायित्व र राष्ट्रप्रतिको प्रतिबद्धता।
+- संस्थागत पारदर्शिता, जवाफदेहिता र आत्मनिर्भरता।
+
+राजनीतिक, जातीय, धार्मिक तथा सामाजिक विभाजनभन्दा माथि उठेर युवालाई एकताबद्ध गर्नु तथा उनीहरूलाई परिवार, समाज र राष्ट्रप्रति जिम्मेवार नागरिकका रूपमा विकास गर्नु क्लबको आधारभूत मान्यता हो।
+
+## नेतृत्व र सांगठनिक संरचना
+
+ब्रदर्स एफसी सामूहिक नेतृत्व, संस्थागत जिम्मेवारी र सदस्यहरूको सक्रिय सहभागितामा विश्वास गर्दछ।
+
+क्लबका अध्यक्ष **विवेक सागर पौडेल**, उपाध्यक्ष **जीवन गुरुङ**, उपाध्यक्ष **कृष्णा कुमारी पोखरेल**, सचिव **आशिष गुरुङ**, सह-सचिव **कमला थापा**, कोषाध्यक्ष **राकेश पौडेल**, सदस्यहरू **मोहित बहादुर थापा**, **भरत घर्ती मगर**, **अविषेक खड्का**, **रोशन परियार** तथा फुटबल टोलीका कप्तान **भरत घर्ती मगर**लगायतका पदाधिकारी, सदस्य र खेलाडीहरूले संस्थाको सांगठनिक विकास तथा खेलकुद गतिविधिलाई अगाडि बढाउँदै आएका छन्। क्लबको संस्थागत विकासमा संस्थापक, पदाधिकारी, सदस्य, खेलाडी, खेलप्रेमी, शुभेच्छुक र स्थानीय समुदायको महत्वपूर्ण योगदान रहेको छ।
+
+## खेलकुद यात्रा र प्रमुख उपलब्धिहरू
+
+ब्रदर्स एफसीले स्थानीय तथा क्षेत्रीय फुटबल प्रतियोगितामा निरन्तर सहभागिता जनाउँदै आफ्नो प्रतिस्पर्धात्मक क्षमता विकास गरेको छ। क्लबको खेलकुद यात्राका महत्वपूर्ण उपलब्धिहरूमा निम्न प्रतियोगिताहरू रहेका छन् :
+
+- **प्रथम अशोक स्मृति यू–२० फुटबल प्रतियोगिता–२०८३** : विजेता।
+- **जेनजी सहिद स्मृति यू–२० नाइन ए साइड फुटबल प्रतियोगिता–२०८३** : उपविजेता।
+- **रुकुम पूर्वमा आयोजित एचएससीवाईसी कप फुटसल प्रतियोगिता–२०८३** : उपविजेता।
+- **खुला तीज कप फाइभ ए साइड फुटबल प्रतियोगिता–२०८३** : विजेता।
+- **बाँके जिल्लास्तरीय फुटबल प्रतियोगिता–२०८३** : सेमिफाइनलसम्मको यात्रा।
+- **३७ वर्षमाथिका खेलाडीहरूको रात्रीकालीन फुटबल प्रतियोगिता–२०८३** : आयोजक तथा उपविजेता।
+
+यी उपलब्धिहरू क्लबका खेलाडीहरूको प्रतिभा, अनुशासन, सामूहिक प्रयास र प्रतिस्पर्धात्मक क्षमताका महत्वपूर्ण परिचायक हुन्। ब्रदर्स एफसीले आफूलाई प्रतियोगितामा सहभागी हुने टोलीका रूपमा मात्र सीमित नराखी खेलकुद कार्यक्रम आयोजना, व्यवस्थापन र अन्य खेलकुद संस्थासँग सहकार्य गर्दै फुटबल संस्कृतिको विकासमा समेत योगदान पुर्‍याउँदै आएको छ।
+
+<ImageCard src="/images/fb/squad-2024.jpg" caption="खजुरा–४, बाँकेबाट क्षेत्रीय तथा जिल्लास्तरीय प्रतियोगितामा प्रतिस्पर्धा गर्दै ब्रदर्स एफसी टोली।" />
+
+## खेलकुद पूर्वाधार विकास तथा सार्वजनिक सम्पत्ति संरक्षण
+
+स्थानीय प्रतिभाको विकासका लागि सुरक्षित, व्यवस्थित र पर्याप्त खेलकुद पूर्वाधार आवश्यक हुन्छ भन्ने मान्यता ब्रदर्स एफसीले राख्दै आएको छ। यस उद्देश्यले क्लबले स्थानीय खेलमैदानको संरक्षण, व्यवस्थापन, स्तरोन्नति र सार्वजनिक सम्पत्तिको सदुपयोगका विषयमा सक्रिय चासो तथा पहल गर्दै आएको छ।
+
+खजुरास्थित ऐतिहासिक **मुसकटवा बाबा अर्थात बाबाकुटी** क्षेत्रको संरक्षण, खेलमैदानको व्यवस्थित विकास तथा खेलकुद र सांस्कृतिक गतिविधिका लागि उपयुक्त वातावरण निर्माण गर्न स्थानीय सरकारसँग संस्थागत सहकार्य गर्ने प्रयास गरिएको छ। कार्पेट फुटबललगायत नवीन खेलकुद गतिविधिको प्रवर्द्धन, प्रतियोगिता आयोजना तथा स्थानीय खेल पूर्वाधार विकास सम्बन्धी पहललाई पनि क्लबले महत्व दिएको छ। सार्वजनिक खेलमैदान र खेलकुद पूर्वाधार सबै खेलाडी तथा समुदायको साझा सम्पत्ति हुन्; तिनको संरक्षण, पारदर्शी व्यवस्थापन र समान उपयोगको वातावरण सुनिश्चित हुनुपर्छ भन्ने क्लबको मान्यता रहेको छ।
+
+## खेलकुद संस्थाहरूसँग साझेदारी
+
+ब्रदर्स एफसीले अन्य खेलकुद संस्थालाई प्रतिस्पर्धीका रूपमा मात्र नभई नेपाली फुटबलको विकासका साझेदारका रूपमा हेर्दछ :
+
+- **प्रथम खजुरा गोल्डकप (न्यू डाँफे स्पोर्ट्स क्लब)** — सफल बनाउन ब्रदर्स एफसीका पदाधिकारी तथा सदस्यहरूले आर्थिक सहयोग, श्रमदान, खेलमैदान व्यवस्थापन र स्वागतद्वार निर्माणलगायतका कार्यमा योगदान पुर्‍याएका थिए।
+- **प्रथम अशोक स्मृति कप फुटबल प्रतियोगिता (महेन्द्र दल गण भूतपूर्व सैनिक संघ)** — क्लबले विशेष सहयोगी संस्थाको भूमिका समेत निर्वाह गरेको थियो।
+
+खेलकुद संस्थाहरूबीचको सहकार्य, अनुभव आदानप्रदान, आपसी सम्मान र स्वस्थ प्रतिस्पर्धाले मात्र नेपाली फुटबललाई थप उचाइमा पुर्‍याउन सकिन्छ भन्ने विश्वास क्लबले राखेको छ।
+
+## सामाजिक सेवा र सामुदायिक उत्तरदायित्व
+
+ब्रदर्स एफसीको संस्थागत पहिचानको महत्वपूर्ण आधार सामाजिक सेवा हो। क्लबले आफ्ना सदस्यहरूको स्वेच्छिक योगदानबाट खजुराका विभिन्न स्थानमा सडकबत्ती जडान तथा व्यवस्थापन, टोल सरसफाइ र सामुदायिक हितका गतिविधि सञ्चालन गरेको छ।
+
+**इन्द्रावती टोल**मा सञ्चालित सरसफाइ अभियानले स्वच्छ वातावरण र सामुदायिक उत्तरदायित्वप्रति युवाको सक्रिय सहभागितालाई उजागर गरेको छ। प्राकृतिक विपदका समयमा प्रभावित परिवारप्रति ऐक्यबद्धता व्यक्त गर्दै सहयोगका लागि नागरिक समाज, निजी क्षेत्र र सर्वसाधारण समक्ष सार्वजनिक आह्वान समेत गरेको छ।
+
+## धार्मिक तथा सांस्कृतिक सम्पदा संरक्षण
+
+ब्रदर्स एफसीले स्थानीय धार्मिक, ऐतिहासिक तथा सांस्कृतिक सम्पदाको संरक्षणलाई सामुदायिक विकासको महत्वपूर्ण पक्षका रूपमा लिएको छ। क्लबले **२०८२ माघ**मा सरस्वती पूजाको अवसर पारेर खजुराको ऐतिहासिक **मुसकटवा बाबा अर्थात बाबाकुटी मेला** आयोजना गरेको थियो।
+
+हिन्दु तथा मुस्लिम समुदायबीचको धार्मिक सहिष्णुता, सहअस्तित्व, आपसी विश्वास र सामाजिक सद्भावको परिचायकका रूपमा रहेको यस ऐतिहासिक मेलाको संरक्षण तथा निरन्तरतामा क्लबले योगदान पुर्‍याएको छ।
+
+## युवा प्रतिभा र नेतृत्व विकास
+
+ब्रदर्स एफसीले स्थानीयस्तरमा रहेका प्रतिभाहरूको पहिचान, प्रशिक्षण, खेलकुद सम्बन्धी शीप विकास र प्रतिस्पर्धात्मक अवसर विस्तारलाई आफ्नो दीर्घकालीन प्राथमिकताका रूपमा लिएको छ। युवालाई दुर्व्यसन र सामाजिक विकृतिबाट टाढा राख्दै सिर्जनात्मक, अनुशासित तथा जिम्मेवार नागरिकका रूपमा विकास गर्न तथा बालबालिका, युवा, महिला तथा अनुभवी खेलाडीहरूको सहभागिता विस्तार गर्ने दृष्टिकोण क्लबले अघि सारेको छ।
+
+## हाम्रो लक्ष्य र दीर्घकालीन दृष्टिकोण
+
+ब्रदर्स एफसीको प्रमुख लक्ष्य स्थानीय प्रतिभालाई व्यवस्थित प्रशिक्षण, उचित अवसर र संस्थागत संरक्षण प्रदान गर्दै सक्षम खेलाडी तथा जिम्मेवार नागरिक निर्माण गर्नु हो। खजुराबाट उदाएका फुटबल प्रतिभालाई राष्ट्रिय तथा अन्तर्राष्ट्रियस्तरसम्म पुर्‍याउन क्लबका भावी प्राथमिकताहरू निम्न रहेका छन् :
+
+- आधुनिक तथा व्यवस्थित फुटबल प्रशिक्षण केन्द्र र युवा एकेडेमी विकास।
+- उमेर समूह अनुसार प्रतिभा पहिचान तथा खेलाडी विकास कार्यक्रम।
+- महिला फुटबल र बाल फुटबलको प्रवर्द्धन।
+- खेलाडीको शिक्षा, स्वास्थ्य, सुरक्षा र व्यावसायिक भविष्यमा लगानी।
+- खेलमैदान संरक्षण तथा आधुनिक खेलकुद पूर्वाधार निर्माण।
+- स्थानीय, राष्ट्रिय तथा अन्तर्राष्ट्रिय प्रतियोगितामा सहभागिता र आयोजना।
+- स्वदेशी तथा विदेशी फुटबल क्लब र खेलकुद संस्थाहरूसँग साझेदारी तथा मैत्रीपूर्ण सम्बन्धको विकास र विस्तार।
+- दिगो आर्थिक श्रोत व्यवस्थापन, संस्थागत सुशासन र पारदर्शिता।
+- सामाजिक सेवा, वातावरण संरक्षण र सांस्कृतिक सम्पदा प्रवर्द्धन।
+- व्यावसायिक व्यवस्थापन र डिजिटल अभिलेखीकरण।
+
+## हाम्रो प्रतिबद्धता
+
+ब्रदर्स एफसीको सफलता केवल जितेका उपाधि, ट्रफी र पदकको सङ्ख्याले निर्धारण हुँदैन। क्लबले कति प्रतिभालाई अवसर दिन सक्यो, कति युवाको भविष्य निर्माणमा योगदान पुर्‍यायो र समाजमा कति सकारात्मक परिवर्तन ल्यायो भन्ने विषय पनि यसको सफलताको महत्वपूर्ण मापदण्ड हो।
+
+- **स्थानीय समुदाय हाम्रो आधार हो।**
+- **युवा प्रतिभा हाम्रो शक्ति हो।**
+- **फुटबल हाम्रो साझा भाषा हो।**
+- **भाइचारा हाम्रो पहिचान हो।**
+- **सामाजिक उत्तरदायित्व हाम्रो मूल्य हो।**
+
+<Quote author="ब्रदर्स एफसी · स्थापना २०७४/०८/२१" role="खजुरा–४, बाँके, लुम्बिनी प्रदेश, नेपाल">
+United by Football. Bound by Brotherhood. Rooted in Our Community. Competing with Pride. Inspiring the Next Generation.
 </Quote>`,
   },
 };
@@ -418,8 +655,8 @@ Rooted in our community. Competing with pride. Inspiring the next generation. Ja
 export const DEFAULT_SITE_SETTINGS = {
   logo: '/images/brothers-badge.png',
   footerNote: {
-    en: 'ब्रोदर्स एफ. सि. · Khajura-4, Banke · Nepalgunj, Nepal · Jay Brother’s FC',
-    ne: 'ब्रोदर्स एफ. सि. · खजुरा-४, बाँके · नेपालगञ्ज, नेपाल · जय ब्रोदर्स एफ. सि.',
+    en: 'ब्रदर्स एफसी · Est. 2074/08/21 BS · Khajura–4, Banke, Lumbini Province, Nepal',
+    ne: 'ब्रदर्स एफसी · स्थापना २०७४/०८/२१ · खजुरा–४, बाँके, लुम्बिनी प्रदेश, नेपाल',
   },
   socials: {
     facebook: 'https://www.facebook.com/profile.php?id=100083195811998',
@@ -431,12 +668,56 @@ export const DEFAULT_SITE_SETTINGS = {
 
 export const DEFAULT_TEAM_MEMBERS = [
   {
-    id: 'member-prem-sagar',
-    name: 'Prem Sagar Poudel',
-    position: { en: 'Senior Squad · Midfield', ne: 'सिनियर टोली · मिडफिल्ड' },
+    id: 'member-bibek-sagar-paudel',
+    name: 'Bibek Sagar Paudel',
+    position: { en: 'President', ne: 'अध्यक्ष' },
     desc: {
-      en: 'Key playmaker from Khajura-4 leading tempo and composure across regional knockout finals.',
-      ne: 'क्षेत्रीय नकआउट फाइनलहरूमा खेलको गति र सन्तुलन सम्हाल्ने खजुरा-४ का प्रमुख मिडफिल्डर।',
+      en: 'Leading Brothers FC’s institutional vision, community partnerships, and grassroots football development in Khajura–4, Banke.',
+      ne: 'खजुरा–४, बाँकेमा ब्रदर्स एफसीको संस्थागत नेतृत्व, सामुदायिक सहकार्य र फुटबल विकास अभियानको अगुवाइ गर्दै।',
+    },
+    image: '',
+    link: '',
+  },
+  {
+    id: 'member-jeevan-gurung',
+    name: 'Jeevan Gurung',
+    position: { en: 'Vice President', ne: 'उपाध्यक्ष' },
+    desc: {
+      en: 'Guiding club operations, tournament coordination, and unity across senior and youth football squads.',
+      ne: 'क्लबको सांगठनिक व्यवस्थापन, प्रतियोगिता समन्वय र सिनियर तथा युवा टोलीबीच एकता सुदृढ गर्दै।',
+    },
+    image: '',
+    link: '',
+  },
+  {
+    id: 'member-krishna-kumari-pokharel',
+    name: 'Krishna Kumari Pokharel',
+    position: { en: 'Vice President', ne: 'उपाध्यक्ष' },
+    desc: {
+      en: 'Championing inclusive participation, women’s & youth engagement, and social responsibility initiatives across Khajura.',
+      ne: 'समावेशी सहभागिता, महिला तथा युवा सशक्तीकरण र सामुदायिक सामाजिक उत्तरदायित्व अभियानमा सक्रिय नेतृत्व।',
+    },
+    image: '',
+    link: '',
+  },
+  {
+    id: 'member-ashish-gurung',
+    name: 'Ashish Gurung',
+    position: { en: 'Secretary', ne: 'सचिव' },
+    desc: {
+      en: 'Overseeing official governance, institutional records, inter-club partnerships, and tournament administration.',
+      ne: 'संस्थागत प्रशासन, आधिकारिक अभिलेख, अन्तर-क्लब साझेदारी र प्रतियोगिता व्यवस्थापनमा जिम्मेवार भूमिका।',
+    },
+    image: '',
+    link: '',
+  },
+  {
+    id: 'member-kamala-thapa',
+    name: 'Kamala Thapa',
+    position: { en: 'Joint Secretary', ne: 'सह-सचिव' },
+    desc: {
+      en: 'Coordinating club communications, community service campaigns, and cultural heritage programs in Khajura–4.',
+      ne: 'क्लब समन्वय, सामुदायिक सेवा अभियान तथा सांस्कृतिक सम्पदा संरक्षण कार्यक्रमहरूमा सक्रिय योगदान।',
     },
     image: '',
     link: '',
@@ -444,76 +725,32 @@ export const DEFAULT_TEAM_MEMBERS = [
   {
     id: 'member-rakesh-paudel',
     name: 'Rakesh Paudel',
-    position: { en: 'Senior Squad · Forward', ne: 'सिनियर टोली · फरवार्ड' },
+    position: { en: 'Treasurer', ne: 'कोषाध्यक्ष' },
     desc: {
-      en: 'Direct attacking threat known for relentless pressing under floodlights and big-match energy.',
-      ne: 'फ्लडलाइट खेल र ठूला प्रतियोगितामा निरन्तर आक्रामक दबाब सिर्जना गर्ने फरवार्ड।',
+      en: 'Ensuring transparent financial stewardship, sustainable resource management, and dedicated backing for squad operations.',
+      ne: 'पारदर्शी आर्थिक व्यवस्थापन, दिगो श्रोत परिचालन र टोलीका गतिविधिहरूमा समर्पित नेतृत्व।',
     },
     image: '',
     link: '',
   },
   {
-    id: 'member-bibek-paudel',
-    name: 'Bibek Paudel',
-    position: { en: 'Senior Squad · Defender', ne: 'सिनियर टोली · डिफेन्डर' },
-    desc: {
-      en: 'Disciplined backline organizer anchoring Brothers FC across Banke and away hill tours.',
-      ne: 'बाँके र बाहिरी पहाडी टुरहरूमा ब्रोदर्स एफ. सि. को रक्षापंक्ति सम्हाल्ने अनुशासित डिफेन्डर।',
-    },
-    image: '',
-    link: '',
-  },
-  {
-    id: 'member-grg-jeewan',
-    name: 'Grg Jeewan',
-    position: { en: 'Senior Squad · Winger', ne: 'सिनियर टोली · विङ्गर' },
-    desc: {
-      en: 'Quick wide transitions and sharp flank deliveries during 5-a-side and 11-a-side knockout runs.',
-      ne: '५-ए-साइड र ११-ए-साइड नकआउट खेलहरूमा छरितो विङ आक्रमण र सटीक क्रसका लागि परिचित।',
-    },
-    image: '',
-    link: '',
-  },
-  {
-    id: 'member-tekendra-rawal',
-    name: 'Tekendra Rawal',
-    position: { en: 'Senior Squad · Midfield', ne: 'सिनियर टोली · मिडफिल्ड' },
-    desc: {
-      en: 'Box-to-box workhorse connecting defence and attack across every Khajura tournament campaign.',
-      ne: 'रक्षा र आक्रमण जोड्ने खजुराका मेहनती बक्स-टु-बक्स मिडफिल्डर।',
-    },
-    image: '',
-    link: '',
-  },
-  {
-    id: 'member-mohit-thapa',
-    name: 'Mohit Thapa',
-    position: { en: 'Senior Squad · Defender', ne: 'सिनियर टोली · डिफेन्डर' },
-    desc: {
-      en: 'Strong aerial presence and fearless last-ditch challenges in clutch tournament moments.',
-      ne: 'निर्णायक क्षणहरूमा निडर र मजबुत रक्षात्मक प्रदर्शन गर्ने प्रमुख डिफेन्डर।',
-    },
-    image: '',
-    link: '',
-  },
-  {
-    id: 'member-bharat-gharti',
+    id: 'member-bharat-gharti-magar',
     name: 'Bharat Gharti Magar',
-    position: { en: 'Senior Squad · Forward', ne: 'सिनियर टोली · फरवार्ड' },
+    position: { en: 'Team Captain & Executive Member', ne: 'फुटबल टोली कप्तान तथा सदस्य' },
     desc: {
-      en: 'Clinical finisher contributing vital goals on the road to the Taksera and regional finals.',
-      ne: 'तकसेरा र क्षेत्रीय फाइनल यात्रामा महत्वपूर्ण गोल योगदान दिने सटीक फिनिसर।',
+      en: 'Leading Brothers FC on the pitch across district and regional finals while serving on the club’s executive committee.',
+      ne: 'जिल्लास्तरीय तथा क्षेत्रीय प्रतियोगिताहरूमा मैदानभित्र टोलीको कप्तानी गर्दै कार्यसमिति सदस्यका रूपमा सक्रिय।',
     },
     image: '',
     link: '',
   },
   {
-    id: 'member-roshan-pariyar',
-    name: 'Roshan Pariyar',
-    position: { en: 'Senior Squad · Utility', ne: 'सिनियर टोली · अलराउन्डर' },
+    id: 'member-mohit-bahadur-thapa',
+    name: 'Mohit Bahadur Thapa',
+    position: { en: 'Executive Member & Player', ne: 'सदस्य तथा खेलाडी' },
     desc: {
-      en: 'Versatile squad regular adapting wherever the team needs balance on matchday.',
-      ne: 'टोलीको आवश्यकता अनुसार जुनसुकै पोजिसनमा सन्तुलन दिन सक्ने बहुमुखी खेलाडी।',
+      en: 'Committed defender and executive member supporting pitch preservation, youth training, and matchday discipline.',
+      ne: 'खेलमैदान संरक्षण, युवा प्रशिक्षण र मैदानभित्र अनुशासित रक्षात्मक प्रदर्शनमा समर्पित सदस्य।',
     },
     image: '',
     link: '',
@@ -521,10 +758,21 @@ export const DEFAULT_TEAM_MEMBERS = [
   {
     id: 'member-abishek-khadka',
     name: 'Abishek Khadka',
-    position: { en: 'Senior Squad · Goalkeeper / Support', ne: 'सिनियर टोली · गोलकिपर / सहयोग' },
+    position: { en: 'Executive Member & Player', ne: 'सदस्य तथा खेलाडी' },
     desc: {
-      en: 'Reliable last line of commitment and team spirit both on the touchline and on the pitch.',
-      ne: 'मैदानभित्र र बाहिर टोलीको हौसला र सुरक्षाको भरपर्दो आधार।',
+      en: 'Driving club logistics, community initiatives, and dependable squad spirit across home and away tournaments.',
+      ne: 'क्लब व्यवस्थापन, सामुदायिक अभियान र घरेलु तथा बाहिरी प्रतियोगितामा टोलीको बलियो आधार।',
+    },
+    image: '',
+    link: '',
+  },
+  {
+    id: 'member-roshan-pariyar',
+    name: 'Roshan Pariyar',
+    position: { en: 'Executive Member & Player', ne: 'सदस्य तथा खेलाडी' },
+    desc: {
+      en: 'Versatile squad contributor and executive member dedicated to Brotherhood and Khajura grassroots football.',
+      ne: 'भाइचारा र खजुराको स्थानीय फुटबल प्रवर्द्धनमा समर्पित बहुमुखी खेलाडी तथा कार्यसमिति सदस्य।',
     },
     image: '',
     link: '',
