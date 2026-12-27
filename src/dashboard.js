@@ -13,21 +13,35 @@ applySiteChrome(getInstantContent().siteSettings, 'en');
 
 const state = {
   user: null,
+  role: null,
   localPreview: false,
   storageMode: 'unconfigured',
   dirty: false,
   content: null,
+  activeTab: 'news',
 };
 
+const ACTIVE_TAB_KEY = 'brothersfc_dash_tab';
+const REMEMBER_USER_KEY = 'brothersfc_remember_user';
+const DRAFT_BACKUP_KEY = 'brothersfc_unsaved_draft_v1';
+
+const authCheckingState = document.getElementById('authCheckingState');
 const loginScreen = document.getElementById('loginScreen');
 const dashApp = document.getElementById('dashApp');
 const loginForm = document.getElementById('loginForm');
 const loginUsername = document.getElementById('loginUsername');
 const loginPassword = document.getElementById('loginPassword');
+const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+const rememberUsername = document.getElementById('rememberUsername');
+const authStatusPill = document.getElementById('authStatusPill');
+const authStatusText = document.getElementById('authStatusText');
 const loginError = document.getElementById('loginError');
 const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+const loginSubmitText = document.getElementById('loginSubmitText');
 const localDevBox = document.getElementById('localDevBox');
+const localDevCopy = document.getElementById('localDevCopy');
 const enterLocalDemoBtn = document.getElementById('enterLocalDemoBtn');
+const dashToastStack = document.getElementById('dashToastStack');
 
 const operatorMeta = document.getElementById('operatorMeta');
 const storagePill = document.getElementById('storagePill');
@@ -179,10 +193,296 @@ const aboutPreviewBody = document.getElementById('aboutPreviewBody');
 let activeAboutMdxLang = 'en';
 let activeAboutPreviewLang = 'en';
 
+function showToast(msg, type = 'info', title = '') {
+  if (!dashToastStack || !msg) return;
+
+  const iconMap = {
+    success: 'check_circle',
+    error: 'error',
+    warning: 'warning',
+    info: 'info',
+  };
+  const labelMap = {
+    success: 'SUCCESS',
+    error: 'ACTION NEEDED',
+    warning: 'NOTICE',
+    info: 'DASHBOARD UPDATE',
+  };
+
+  const toast = document.createElement('div');
+  toast.className = `dash-toast dash-toast--${type}`;
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+  const safeTitle = title || labelMap[type] || labelMap.info;
+  toast.innerHTML = `
+    <div class="dash-toast__accent" aria-hidden="true"></div>
+    <span class="material-symbols-outlined dash-toast__icon" aria-hidden="true">${iconMap[type] || 'info'}</span>
+    <div class="dash-toast__body">
+      <p class="dash-toast__kicker"></p>
+      <p class="dash-toast__msg"></p>
+    </div>
+    <button type="button" class="dash-toast__close" aria-label="Dismiss message">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  `;
+  toast.querySelector('.dash-toast__kicker').textContent = safeTitle;
+  toast.querySelector('.dash-toast__msg').textContent = msg;
+
+  let timer = null;
+  const dismiss = () => {
+    if (timer) window.clearTimeout(timer);
+    toast.classList.add('is-leaving');
+    window.setTimeout(() => toast.remove(), 220);
+  };
+
+  toast.querySelector('.dash-toast__close').addEventListener('click', dismiss);
+  toast.addEventListener('mouseenter', () => {
+    if (timer) window.clearTimeout(timer);
+  });
+  toast.addEventListener('mouseleave', () => {
+    timer = window.setTimeout(dismiss, 2800);
+  });
+
+  // Cap stack to 3 visible toasts
+  while (dashToastStack.children.length >= 3) {
+    dashToastStack.firstElementChild?.remove();
+  }
+  dashToastStack.appendChild(toast);
+  timer = window.setTimeout(dismiss, type === 'error' ? 6000 : 4200);
+}
+
 function showBanner(msg, type = 'info') {
-  dashBanner.textContent = msg;
-  dashBanner.className = `dash-banner${type === 'success' ? ' is-success' : type === 'error' ? ' is-error' : ''}`;
-  dashBanner.hidden = false;
+  if (dashBanner) {
+    dashBanner.textContent = msg;
+    dashBanner.className = `dash-banner${type === 'success' ? ' is-success' : type === 'error' ? ' is-error' : ''}`;
+    dashBanner.hidden = false;
+  }
+  showToast(msg, type);
+  requestAnimationFrame(syncActiveSplitHeight);
+}
+
+/* ==========================================================================
+   Inline Field Validation + Auto-Scroll & Focus Where User Left Off
+   ========================================================================== */
+function getErrorHost(input) {
+  if (!input) return null;
+  return (
+    input.closest('.field') ||
+    input.closest('.upload-box') ||
+    input.closest('.mdx-editor-block') ||
+    input.parentElement
+  );
+}
+
+function clearFieldError(input) {
+  if (!input) return;
+  input.classList.remove('is-invalid');
+  input.removeAttribute('aria-invalid');
+  const host = getErrorHost(input);
+  host?.classList.remove('has-error');
+  host?.querySelector(':scope > .field-error')?.remove();
+}
+
+function clearFormErrors(form) {
+  if (!form) return;
+  form.querySelectorAll('.is-invalid').forEach((el) => {
+    el.classList.remove('is-invalid');
+    el.removeAttribute('aria-invalid');
+  });
+  form.querySelectorAll('.has-error').forEach((el) => el.classList.remove('has-error'));
+  form.querySelectorAll('.field-error').forEach((el) => el.remove());
+}
+
+function setFieldError(input, message) {
+  if (!input) return;
+  clearFieldError(input);
+  input.classList.add('is-invalid');
+  input.setAttribute('aria-invalid', 'true');
+
+  const host = getErrorHost(input);
+  if (!host) return;
+  host.classList.add('has-error');
+
+  const errEl = document.createElement('p');
+  errEl.className = 'field-error';
+  errEl.setAttribute('role', 'alert');
+  errEl.innerHTML = `<span class="material-symbols-outlined" aria-hidden="true">error</span><span></span>`;
+  errEl.querySelector('span:last-child').textContent = message;
+  host.appendChild(errEl);
+}
+
+function isValidMediaPathOrUrl(val) {
+  const s = String(val || '').trim();
+  if (!s) return false;
+  return (
+    s.startsWith('/') ||
+    s.startsWith('data:image/') ||
+    /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(s)
+  );
+}
+
+function isValidOptionalUrl(val) {
+  const s = String(val || '').trim();
+  if (!s) return true;
+  return /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(s);
+}
+
+function isValidWhatsappOrUrl(val) {
+  const s = String(val || '').trim();
+  if (!s) return true;
+  return /^https?:\/\/[^\s]+$/i.test(s) || /^\+?[\d\s()-]{7,20}$/.test(s);
+}
+
+function focusInvalidField(input) {
+  if (!input) return;
+  const closedDetails = input.closest('details:not([open])');
+  if (closedDetails) closedDetails.open = true;
+
+  if (input === aboutMdxEn && aboutMdxEn.hidden) {
+    aboutMdxLangBtns.find((b) => b.dataset.aboutMdxLang === 'en')?.click();
+  }
+
+  input.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+  window.setTimeout(() => {
+    input.focus({ preventScroll: true });
+    const host = getErrorHost(input);
+    host?.classList.remove('is-shake');
+    void host?.offsetWidth;
+    host?.classList.add('is-shake');
+  }, 140);
+}
+
+function validateForm(form, rules) {
+  clearFormErrors(form);
+  let firstInvalid = null;
+  let errorCount = 0;
+
+  for (const rule of rules) {
+    const el = rule.el;
+    if (!el) continue;
+    const val = String(el.value ?? '').trim();
+    let msg = '';
+
+    if (rule.required && !val) {
+      msg = rule.requiredMsg || `Please enter ${rule.label}.`;
+    } else if (rule.minLen && val.length < rule.minLen) {
+      msg = `${rule.label} must be at least ${rule.minLen} characters.`;
+    } else if (rule.mediaUrl && val && !isValidMediaPathOrUrl(val)) {
+      msg = `Enter a valid image URL (https://...) or upload a photo.`;
+    } else if (rule.url && val && !isValidOptionalUrl(val)) {
+      msg = `Enter a valid URL starting with https:// or http://.`;
+    } else if (rule.whatsapp && val && !isValidWhatsappOrUrl(val)) {
+      msg = `Enter a valid https://wa.me/... link or phone number.`;
+    } else if (rule.nonNegativeInt && (val === '' || Number.isNaN(Number(val)) || Number(val) < 0)) {
+      msg = `${rule.label} must be 0 or greater.`;
+    }
+
+    if (msg) {
+      setFieldError(el, msg);
+      if (!firstInvalid) firstInvalid = el;
+      errorCount += 1;
+    }
+  }
+
+  if (firstInvalid) {
+    focusInvalidField(firstInvalid);
+    showToast(
+      errorCount === 1
+        ? 'Please fix the highlighted field below.'
+        : `Please fix ${errorCount} highlighted fields below.`,
+      'error',
+      'VALIDATION ERROR'
+    );
+    return false;
+  }
+
+  return true;
+}
+
+// Clear field errors automatically as soon as the operator edits the field
+document.addEventListener('input', (e) => {
+  const target = e.target;
+  if (target?.classList?.contains('is-invalid')) {
+    clearFieldError(target);
+  }
+});
+
+/* ==========================================================================
+   Matched Split-Column Height Sync (Desktop > 900px)
+   Left form stays at full natural height (no inner scroll);
+   Right showcasing card matches left form height and scrolls inside if taller.
+   ========================================================================== */
+let splitObserver = null;
+
+function syncActiveSplitHeight() {
+  const isDesktop = window.innerWidth > 900;
+  const activePanel = panels[state.activeTab];
+  if (!activePanel) return;
+
+  const formCard = activePanel.querySelector('.dash-card--form');
+  const listCard = activePanel.querySelector('.dash-card--list');
+  if (!formCard || !listCard) return;
+
+  formCard.style.height = '';
+  formCard.style.maxHeight = '';
+
+  if (!isDesktop) {
+    listCard.style.height = '';
+    listCard.style.maxHeight = '';
+    return;
+  }
+
+  const formHeight = Math.round(formCard.getBoundingClientRect().height);
+  if (formHeight > 120) {
+    listCard.style.height = `${formHeight}px`;
+    listCard.style.maxHeight = `${formHeight}px`;
+  }
+}
+
+function observeActivePanelHeight() {
+  if (splitObserver) {
+    splitObserver.disconnect();
+    splitObserver = null;
+  }
+  const activePanel = panels[state.activeTab];
+  const formCard = activePanel?.querySelector('.dash-card--form');
+  if (!formCard || typeof ResizeObserver === 'undefined') {
+    syncActiveSplitHeight();
+    return;
+  }
+
+  splitObserver = new ResizeObserver(() => {
+    syncActiveSplitHeight();
+  });
+  splitObserver.observe(formCard);
+  syncActiveSplitHeight();
+}
+
+window.addEventListener('resize', syncActiveSplitHeight, { passive: true });
+
+function scrollCardFormToTop(formEl, focusEl) {
+  const formCard = formEl?.closest('.dash-card--form');
+  if (formCard) {
+    formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  if (focusEl) {
+    window.setTimeout(() => focusEl.focus({ preventScroll: true }), 180);
+  }
+}
+
+function handleSessionExpired() {
+  if (state.content && state.dirty) {
+    try {
+      sessionStorage.setItem(DRAFT_BACKUP_KEY, JSON.stringify(state.content));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+  dashApp.hidden = true;
+  loginScreen.hidden = false;
+  loginPassword.value = '';
+  showToast('Your session expired. Sign in again — your draft is saved.', 'warning', 'SESSION EXPIRED');
+  loginPassword.focus();
 }
 
 function markDirty() {
@@ -326,9 +626,14 @@ async function handleImageUpload(fileInput, urlInput, previewImg, labelEl) {
     });
 
     const data = await res.json();
+    if (res.status === 401) {
+      handleSessionExpired();
+      return;
+    }
     if (!res.ok) throw new Error(data.error || 'Upload failed.');
 
     urlInput.value = data.url;
+    clearFieldError(urlInput);
     labelEl.textContent = `Uploaded (${data.savedTo?.join(' + ') || 'ready'})`;
     showBanner(`Image uploaded cleanly to ${data.savedTo?.join(' + ')}.`, 'success');
   } catch (err) {
@@ -409,20 +714,37 @@ siteLogoFile?.addEventListener('change', async () => {
 });
 
 /* ==========================================================================
-   Tabs & Rendering Lists
+   Tabs & Rendering Lists (Persists Last Active Tab)
    ========================================================================== */
-tabButtons.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const target = btn.dataset.tab;
-    tabButtons.forEach((b) => {
-      const active = b.dataset.tab === target;
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-selected', String(active));
-    });
-    Object.entries(panels).forEach(([key, el]) => {
-      el.hidden = key !== target;
-    });
+function switchTab(target, persist = true) {
+  if (!panels[target]) target = 'news';
+  state.activeTab = target;
+
+  tabButtons.forEach((b) => {
+    const active = b.dataset.tab === target;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-selected', String(active));
   });
+  Object.entries(panels).forEach(([key, el]) => {
+    el.hidden = key !== target;
+  });
+
+  if (persist) {
+    try {
+      localStorage.setItem(ACTIVE_TAB_KEY, target);
+    } catch {
+      // ignore
+    }
+    if (window.location.hash !== `#${target}`) {
+      window.history.replaceState(null, '', `#${target}`);
+    }
+  }
+
+  requestAnimationFrame(() => observeActivePanelHeight());
+}
+
+tabButtons.forEach((btn) => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab, true));
 });
 
 function renderAllLists() {
@@ -491,6 +813,7 @@ function renderNewsList() {
 }
 
 function loadNewsIntoForm(item) {
+  clearFormErrors(newsForm);
   newsEditId.value = item.id;
   newsFormHeading.textContent = 'Edit News Article';
   newsSubmitLabel.textContent = 'Update News Item';
@@ -513,9 +836,11 @@ function loadNewsIntoForm(item) {
   newsBodyEn.value = Array.isArray(bodyEnArr) ? bodyEnArr.join('\n\n') : bodyEnArr || '';
   newsBodyNe.value = Array.isArray(bodyNeArr) ? bodyNeArr.join('\n\n') : '';
   newsPushNotice.checked = false;
+  scrollCardFormToTop(newsForm, newsTitleEn);
 }
 
 function resetNewsForm() {
+  clearFormErrors(newsForm);
   newsForm.reset();
   newsEditId.value = '';
   newsFormHeading.textContent = 'Add News Article';
@@ -555,6 +880,15 @@ translateNewsBtn?.addEventListener('click', async () => {
 
 newsForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const ok = validateForm(newsForm, [
+    { el: newsImageUrl, label: 'Cover Image', required: true, mediaUrl: true, requiredMsg: 'Upload a cover image or paste a valid image URL.' },
+    { el: newsDateEn, label: 'Date Label', required: true },
+    { el: newsTitleEn, label: 'Headline', required: true, minLen: 4 },
+    { el: newsExcerptEn, label: 'Short Description', required: true, minLen: 8 },
+    { el: newsBodyEn, label: 'Full Article Body', required: true, minLen: 10 },
+  ]);
+  if (!ok) return;
+
   const catMap = {
     honours: { en: 'Honours', ne: 'उपलब्धि', icon: 'emoji_events' },
     matchday: { en: 'Matchday', ne: 'खेलकुद', icon: 'sports_soccer' },
@@ -725,6 +1059,13 @@ translateHeroBtn?.addEventListener('click', async () => {
 
 heroForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const ok = validateForm(heroForm, [
+    { el: heroImageUrl, label: 'Hero Photo', required: true, mediaUrl: true, requiredMsg: 'Choose a hero photo or paste a valid image URL.' },
+    { el: heroTagEn, label: 'Tag', required: true, minLen: 2 },
+    { el: heroTitleEn, label: 'Slide Caption', required: true, minLen: 4 },
+  ]);
+  if (!ok) return;
+
   const tagEn = heroTagEn.value.trim().toUpperCase();
   const titleEn = heroTitleEn.value.trim();
   let tagNe = heroTagNe.value.trim();
@@ -783,6 +1124,7 @@ function renderHonoursList() {
     `;
 
     row.querySelector('[data-edit]').addEventListener('click', () => {
+      clearFormErrors(honourForm);
       honourEditId.value = item.id;
       honourFormHeading.textContent = 'Edit Honour';
       honourSubmitLabel.textContent = 'Update Honour';
@@ -801,6 +1143,7 @@ function renderHonoursList() {
       honourVenueEn.value = typeof item.venue === 'object' ? item.venue.en : item.venue || '';
       honourDescEn.value = typeof item.desc === 'object' ? item.desc.en : item.desc || '';
       honourDescNe.value = typeof item.desc === 'object' ? item.desc.ne || '' : '';
+      scrollCardFormToTop(honourForm, honourTitleEn);
     });
 
     row.querySelector('[data-del]').addEventListener('click', () => {
@@ -814,6 +1157,7 @@ function renderHonoursList() {
 }
 
 function resetHonourForm() {
+  clearFormErrors(honourForm);
   honourForm.reset();
   honourEditId.value = '';
   honourFormHeading.textContent = 'Add Trophy / Honour';
@@ -847,6 +1191,18 @@ translateHonourBtn?.addEventListener('click', async () => {
 
 honourForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const ok = validateForm(honourForm, [
+    { el: honourImageUrl, label: 'Trophy Photo', required: true, mediaUrl: true, requiredMsg: 'Upload a trophy photo or paste a valid image URL.' },
+    { el: honourYearEn, label: 'Year', required: true },
+    { el: honourScoreEn, label: 'Finish / Score', required: true },
+    { el: honourTitleEn, label: 'Tournament Title', required: true, minLen: 3 },
+    { el: honourCompEn, label: 'Competition Type', required: true },
+    { el: honourOppEn, label: 'Opponent / Campaign', required: true },
+    { el: honourVenueEn, label: 'Venue / Ground', required: true },
+    { el: honourDescEn, label: 'Story / Summary', required: true, minLen: 10 },
+  ]);
+  if (!ok) return;
+
   const yearEn = honourYearEn.value.trim();
   const scoreEn = honourScoreEn.value.trim().toUpperCase();
   const titleEn = honourTitleEn.value.trim();
@@ -1064,6 +1420,15 @@ aboutMdxFileImport?.addEventListener('change', async () => {
 
 aboutForm?.addEventListener('submit', (e) => {
   e.preventDefault();
+  const ok = validateForm(aboutForm, [
+    { el: aboutImageUrl, label: 'Cover Image', mediaUrl: true },
+    { el: aboutKickerEn, label: 'Hero Kicker', required: true, minLen: 3 },
+    { el: aboutTitleEn, label: 'Page Title', required: true, minLen: 3 },
+    { el: aboutSubtitleEn, label: 'Hero Subtitle', required: true, minLen: 8 },
+    { el: aboutMdxEn, label: 'About Us MDX Content', required: true, minLen: 15 },
+  ]);
+  if (!ok) return;
+
   const kickerEn = aboutKickerEn.value.trim();
   const titleEn = aboutTitleEn.value.trim();
   const subtitleEn = aboutSubtitleEn.value.trim();
@@ -1147,6 +1512,7 @@ function renderTeamMembersList() {
     });
 
     row.querySelector('[data-edit]')?.addEventListener('click', () => {
+      clearFormErrors(memberForm);
       memberEditId.value = member.id;
       memberFormHeading.textContent = 'Edit Team Member';
       memberSubmitLabel.textContent = 'Update Team Member';
@@ -1164,6 +1530,7 @@ function renderTeamMembersList() {
       memberDescEn.value = typeof member.desc === 'object' ? member.desc.en : member.desc || '';
       memberDescNe.value = typeof member.desc === 'object' ? member.desc.ne || '' : '';
       memberLink.value = member.link || '';
+      scrollCardFormToTop(memberForm, memberName);
     });
 
     row.querySelector('[data-del]')?.addEventListener('click', () => {
@@ -1177,6 +1544,7 @@ function renderTeamMembersList() {
 }
 
 function resetMemberForm() {
+  clearFormErrors(memberForm);
   memberForm?.reset();
   if (memberEditId) memberEditId.value = '';
   if (memberFormHeading) memberFormHeading.textContent = 'Add Team Member';
@@ -1210,6 +1578,14 @@ translateMemberBtn?.addEventListener('click', async () => {
 
 memberForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const ok = validateForm(memberForm, [
+    { el: memberImageUrl, label: 'Member Photo', mediaUrl: true },
+    { el: memberName, label: 'Full Name', required: true, minLen: 2 },
+    { el: memberPositionEn, label: 'Position / Role', required: true, minLen: 2 },
+    { el: memberLink, label: 'Profile Link', url: true },
+  ]);
+  if (!ok) return;
+
   const name = memberName.value.trim();
   const posEn = memberPositionEn.value.trim();
   const descEn = memberDescEn.value.trim();
@@ -1283,6 +1659,16 @@ translateFooterBtn?.addEventListener('click', async () => {
 
 siteSettingsForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const ok = validateForm(siteSettingsForm, [
+    { el: siteLogoUrl, label: 'Main Club Logo', required: true, mediaUrl: true },
+    { el: footerNoteEn, label: 'Footer Subtext', required: true, minLen: 4 },
+    { el: socialFacebook, label: 'Facebook Link', url: true },
+    { el: socialInstagram, label: 'Instagram Link', url: true },
+    { el: socialTiktok, label: 'TikTok Link', url: true },
+    { el: socialWhatsapp, label: 'WhatsApp', whatsapp: true },
+  ]);
+  if (!ok) return;
+
   const noteEn = footerNoteEn.value.trim();
   let noteNe = footerNoteNe.value.trim();
 
@@ -1313,6 +1699,14 @@ siteSettingsForm?.addEventListener('submit', async (e) => {
 /* Club Stats */
 statsForm.addEventListener('submit', (e) => {
   e.preventDefault();
+  const ok = validateForm(statsForm, [
+    { el: statFinals, label: 'Tournament Finals', nonNegativeInt: true },
+    { el: statPodiums, label: 'Runner-Up / Trophy Finishes', nonNegativeInt: true },
+    { el: statSquad, label: 'Active Squad Players', nonNegativeInt: true },
+    { el: statFollowers, label: 'Facebook Supporters', nonNegativeInt: true },
+  ]);
+  if (!ok) return;
+
   state.content.stats = {
     finals: Number(statFinals.value) || 0,
     podiums: Number(statPodiums.value) || 0,
@@ -1320,7 +1714,7 @@ statsForm.addEventListener('submit', (e) => {
     followers: Number(statFollowers.value) || 0,
   };
   markDirty();
-  showBanner('Stats updated in draft. Click "Publish Live" to apply.', 'info');
+  showBanner('Stats updated in draft. Click "Publish Live" to apply.', 'success');
 });
 
 /* ==========================================================================
@@ -1349,6 +1743,10 @@ publishAllBtn.addEventListener('click', async () => {
     });
 
     const data = await res.json();
+    if (res.status === 401) {
+      handleSessionExpired();
+      return;
+    }
     if (!res.ok) throw new Error(data.error || 'Publish failed.');
 
     saveContentCache(state.content);
@@ -1365,16 +1763,46 @@ publishAllBtn.addEventListener('click', async () => {
 });
 
 /* ==========================================================================
-   Authentication Flow
+   Proper Authentication Flow (Session Guard, Password Toggle, Remember User)
    ========================================================================== */
-async function enterDashboard(user, storageMode, localPreview = false) {
+togglePasswordBtn?.addEventListener('click', () => {
+  const showing = loginPassword.type === 'text';
+  loginPassword.type = showing ? 'password' : 'text';
+  togglePasswordBtn.setAttribute('aria-pressed', String(!showing));
+  togglePasswordBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+  const icon = togglePasswordBtn.querySelector('.material-symbols-outlined');
+  if (icon) icon.textContent = showing ? 'visibility' : 'visibility_off';
+});
+
+try {
+  const remembered = localStorage.getItem(REMEMBER_USER_KEY);
+  if (remembered && loginUsername) loginUsername.value = remembered;
+} catch {
+  // ignore
+}
+
+function getInitialTab() {
+  const hashTab = window.location.hash.replace(/^#/, '');
+  if (panels[hashTab]) return hashTab;
+  try {
+    const saved = localStorage.getItem(ACTIVE_TAB_KEY);
+    if (saved && panels[saved]) return saved;
+  } catch {
+    // ignore
+  }
+  return 'news';
+}
+
+async function enterDashboard(user, storageMode, localPreview = false, role = null, showWelcome = false) {
   state.user = user;
+  state.role = role;
   state.storageMode = storageMode;
   state.localPreview = localPreview;
 
+  const roleSuffix = role ? ` · ${role.charAt(0).toUpperCase()}${role.slice(1)}` : '';
   operatorMeta.textContent = localPreview
     ? 'Local Preview Mode'
-    : `Signed in as ${user}`;
+    : `Signed in as ${user}${roleSuffix}`;
 
   const modeLabels = {
     'blob+github': 'Blob (Instant) + GitHub',
@@ -1388,23 +1816,57 @@ async function enterDashboard(user, storageMode, localPreview = false) {
   const loaded = await loadClubContent();
   state.content = loaded.content;
 
+  // Restore any unsaved draft backed up on session expiry
+  try {
+    const backup = sessionStorage.getItem(DRAFT_BACKUP_KEY);
+    if (backup) {
+      state.content = JSON.parse(backup);
+      sessionStorage.removeItem(DRAFT_BACKUP_KEY);
+      markDirty();
+      showToast('Restored your unsaved draft from before session expiry.', 'info', 'DRAFT RESTORED');
+    }
+  } catch {
+    // ignore
+  }
+
+  if (authCheckingState) authCheckingState.hidden = true;
   loginScreen.hidden = true;
   dashApp.hidden = false;
   renderAllLists();
+  switchTab(getInitialTab(), false);
+
+  if (showWelcome) {
+    showToast(
+      localPreview
+        ? 'Entered Local Preview Mode. Changes save in browser preview.'
+        : `Welcome back, ${user}!`,
+      'success',
+      'SIGNED IN'
+    );
+  }
 }
 
 loginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   loginError.hidden = true;
+
+  const ok = validateForm(loginForm, [
+    { el: loginUsername, label: 'Username', required: true, minLen: 2 },
+    { el: loginPassword, label: 'Password', required: true, minLen: 4 },
+  ]);
+  if (!ok) return;
+
   loginSubmitBtn.disabled = true;
+  if (loginSubmitText) loginSubmitText.textContent = 'Signing in...';
 
   try {
+    const username = loginUsername.value.trim();
     const res = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         action: 'login',
-        username: loginUsername.value.trim(),
+        username,
         password: loginPassword.value,
       }),
     });
@@ -1418,36 +1880,52 @@ loginForm.addEventListener('submit', async (e) => {
         window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
       throw new Error(
         isLocal
-          ? 'Serverless /api/auth runs on Vercel (not local Vite dev). Click "Open Local Preview Mode" below to test locally.'
+          ? 'Could not reach local /api/auth. Restart npm run dev or use Local Preview Mode below.'
           : 'Authentication service returned an unexpected response.'
       );
     }
 
     if (!res.ok) {
-      const isLocal =
-        window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      if (isLocal && res.status === 404) {
-        throw new Error(
-          'Serverless /api/auth runs on Vercel (not local Vite dev). Click "Open Local Preview Mode" below to test locally.'
-        );
+      if (res.status === 401) {
+        setFieldError(loginPassword, 'Incorrect username or password.');
+        focusInvalidField(loginPassword);
       }
       throw new Error(data.error || 'Sign-in failed.');
     }
 
-    await enterDashboard(data.user, data.storage?.mode || 'unconfigured', false);
+    try {
+      if (rememberUsername?.checked) {
+        localStorage.setItem(REMEMBER_USER_KEY, username);
+      } else {
+        localStorage.removeItem(REMEMBER_USER_KEY);
+      }
+    } catch {
+      // ignore
+    }
+
+    loginPassword.value = '';
+    clearFormErrors(loginForm);
+    await enterDashboard(data.user, data.storage?.mode || 'unconfigured', false, data.role, true);
   } catch (err) {
-    loginError.textContent = err.message || 'Sign-in failed.';
+    const msg = err.message || 'Sign-in failed.';
+    loginError.textContent = msg;
     loginError.hidden = false;
+    showToast(msg, 'error', 'SIGN-IN FAILED');
   } finally {
     loginSubmitBtn.disabled = false;
+    if (loginSubmitText) loginSubmitText.textContent = 'Sign In to Dashboard';
   }
 });
 
 enterLocalDemoBtn?.addEventListener('click', () => {
-  enterDashboard('local-admin', 'local', true);
+  enterDashboard('local-admin', 'local', true, 'preview', true);
 });
 
 logoutBtn.addEventListener('click', async () => {
+  if (state.dirty) {
+    const proceed = window.confirm('You have unpublished draft changes. Sign out anyway?');
+    if (!proceed) return;
+  }
   if (!state.localPreview) {
     await fetch('/api/auth', {
       method: 'POST',
@@ -1455,9 +1933,12 @@ logoutBtn.addEventListener('click', async () => {
       body: JSON.stringify({ action: 'logout' }),
     }).catch(() => {});
   }
+  clearDirty();
   dashApp.hidden = true;
   loginScreen.hidden = false;
   loginPassword.value = '';
+  showToast('You have been signed out safely.', 'info', 'SIGNED OUT');
+  loginUsername.focus();
 });
 
 async function checkInitialAuth() {
@@ -1470,12 +1951,32 @@ async function checkInitialAuth() {
     if (res.ok && ct.includes('application/json')) {
       const data = await res.json();
       if (data.authenticated && data.user) {
-        await enterDashboard(data.user, data.storage?.mode || 'unconfigured', false);
+        await enterDashboard(data.user, data.storage?.mode || 'unconfigured', false, data.role, false);
         return;
       }
+
+      if (authStatusPill && authStatusText) {
+        authStatusPill.hidden = false;
+        if (data.configured) {
+          authStatusPill.classList.remove('is-warn');
+          authStatusText.textContent = 'Operator Auth Active · Signed HttpOnly Cookie';
+        } else {
+          authStatusPill.classList.add('is-warn');
+          authStatusText.textContent = 'Set DASHBOARD_USERS in .env or Vercel Env Vars';
+        }
+      }
+
       if (isLocal && localDevBox) {
         localDevBox.hidden = false;
+        if (data.configured && localDevCopy) {
+          localDevCopy.innerHTML =
+            '<strong>Local Preview Option:</strong> Sign in above with your <code>.env</code> account, or test offline using browser storage.';
+        }
       }
+
+      if (authCheckingState) authCheckingState.hidden = true;
+      loginScreen.hidden = false;
+      (loginUsername.value ? loginPassword : loginUsername).focus();
       return;
     }
   } catch {
@@ -1485,6 +1986,8 @@ async function checkInitialAuth() {
   if (isLocal && localDevBox) {
     localDevBox.hidden = false;
   }
+  if (authCheckingState) authCheckingState.hidden = true;
+  loginScreen.hidden = false;
 }
 
 checkInitialAuth();

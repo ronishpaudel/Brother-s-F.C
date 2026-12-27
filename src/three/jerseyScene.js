@@ -9,6 +9,26 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
  * - Front chest athletic number + subtle circular BFC crest
  * - Back KHAJURA-4 · BANKE, BROTHERS FC, large squad number, crimson accent bar
  */
+let cachedBadgeImg = null;
+let badgeImgPromise = null;
+
+function loadClubBadgeImage() {
+  if (cachedBadgeImg) return Promise.resolve(cachedBadgeImg);
+  if (!badgeImgPromise) {
+    badgeImgPromise = new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        cachedBadgeImg = img;
+        resolve(img);
+      };
+      img.onerror = () => resolve(null);
+      img.src = '/images/brothers-badge.png';
+    });
+  }
+  return badgeImgPromise;
+}
+
 function createTorsoTextures(squadNumber = '19') {
   const width = 2048;
   const height = 1024;
@@ -96,24 +116,33 @@ function createTorsoTextures(squadNumber = '19') {
   ctx.font = '800 185px "Barlow Condensed", Impact, sans-serif';
   ctx.fillText(squadNumber, 512, 415);
 
-  // Crisp circular Brothers FC crest badge on left chest (viewer right x = 696)
+  // Crisp circular Brothers FC official crest badge on left chest (viewer right x = 696)
   const bx = 696;
   const by = 272;
-  ctx.beginPath();
-  ctx.arc(bx, by, 30, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = '#121316';
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(bx, by, 23, 0, Math.PI * 2);
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = '#c8102e';
-  ctx.stroke();
-  ctx.fillStyle = '#121316';
-  ctx.font = '800 18px "Barlow Condensed", sans-serif';
-  ctx.fillText('BFC', bx, by + 1);
+  const badgeRadius = 38;
+  const drawChestBadge = (img) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(bx, by, badgeRadius, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    if (img) {
+      ctx.clip();
+      ctx.drawImage(img, bx - badgeRadius, by - badgeRadius, badgeRadius * 2, badgeRadius * 2);
+    } else {
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#121316';
+      ctx.stroke();
+      ctx.fillStyle = '#121316';
+      ctx.font = '800 18px "Barlow Condensed", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('BFC', bx, by + 1);
+    }
+    ctx.restore();
+  };
+
+  drawChestBadge(cachedBadgeImg);
   ctx.restore();
 
   // BACK HALF (center x = 1536)
@@ -154,6 +183,14 @@ function createTorsoTextures(squadNumber = '19') {
   const colorMap = new THREE.CanvasTexture(canvas);
   colorMap.colorSpace = THREE.SRGBColorSpace;
   colorMap.anisotropy = 8;
+
+  if (!cachedBadgeImg) {
+    loadClubBadgeImage().then((img) => {
+      if (!img) return;
+      drawChestBadge(img);
+      colorMap.needsUpdate = true;
+    });
+  }
 
   const bumpMap = new THREE.CanvasTexture(bumpCanvas);
   bumpMap.wrapS = THREE.RepeatWrapping;

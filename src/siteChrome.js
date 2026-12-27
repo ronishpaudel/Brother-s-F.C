@@ -32,17 +32,20 @@ export function applySiteChrome(siteSettings, lang = 'en') {
   if (!siteSettings || typeof siteSettings !== 'object') return;
 
   // 1. Unified Main Club Logo across ALL header crests, footer crests, and browser favicon
-  const logoUrl = siteSettings.logo || '/images/brothers-logo.svg';
+  const rawLogo = siteSettings.logo || '/images/brothers-badge.png';
+  const logoUrl = rawLogo === '/images/brothers-logo.svg' ? '/images/brothers-badge.png' : rawLogo;
   document.querySelectorAll('.brand-crest img, .footer-crest, [data-site-logo]').forEach((img) => {
     if (img.getAttribute('src') !== logoUrl) {
       img.setAttribute('src', logoUrl);
     }
   });
 
-  // Update browser SVG/icon favicon dynamically if logo changed
-  const svgIcon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
-  if (svgIcon && logoUrl && svgIcon.getAttribute('href') !== logoUrl) {
-    svgIcon.setAttribute('href', logoUrl);
+  // Update browser favicon dynamically if logo changed
+  const dynamicIcon = document.querySelector(
+    'link[rel="icon"][type="image/png"], link[rel="icon"][type="image/svg+xml"]'
+  );
+  if (dynamicIcon && logoUrl && dynamicIcon.getAttribute('href') !== logoUrl) {
+    dynamicIcon.setAttribute('href', logoUrl);
   }
 
   // 2. Unified Footer Subtext (supports bilingual EN / NE)

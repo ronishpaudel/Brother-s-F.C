@@ -416,7 +416,7 @@ Rooted in our community. Competing with pride. Inspiring the next generation. Ja
 
 
 export const DEFAULT_SITE_SETTINGS = {
-  logo: '/images/brothers-logo.svg',
+  logo: '/images/brothers-badge.png',
   footerNote: {
     en: 'ब्रोदर्स एफ. सि. · Khajura-4, Banke · Nepalgunj, Nepal · Jay Brother’s FC',
     ne: 'ब्रोदर्स एफ. सि. · खजुरा-४, बाँके · नेपालगञ्ज, नेपाल · जय ब्रोदर्स एफ. सि.',

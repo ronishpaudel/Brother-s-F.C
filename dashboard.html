@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#c8102e" />
 
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/svg+xml" href="/images/brothers-logo.svg" />
+    <link rel="icon" type="image/png" href="/images/brothers-badge.png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,11 +19,19 @@
     <link rel="stylesheet" href="./src/dashboard.css" />
   </head>
   <body>
+    <!-- Initial Session Check Skeleton (prevents login flash for signed-in operators) -->
+    <div class="auth-checking" id="authCheckingState" aria-live="polite">
+      <div class="auth-checking__card">
+        <img src="/images/brothers-badge.png" alt="Brother's F.C. Crest" width="44" height="44" data-site-logo />
+        <p class="auth-checking__label">Verifying club session...</p>
+      </div>
+    </div>
+
     <!-- Login View -->
-    <main class="login-screen" id="loginScreen">
+    <main class="login-screen" id="loginScreen" hidden>
       <div class="login-card">
         <div class="login-card__head">
-          <img src="/images/brothers-logo.svg" alt="Brother's F.C. Crest" width="46" height="46" data-site-logo />
+          <img src="/images/brothers-badge.png" alt="Brother's F.C. Crest" width="46" height="46" data-site-logo />
           <div>
             <p class="dash-kicker">SECURE CLUB STUDIO</p>
             <h1 class="login-title">BROTHERS FC DASHBOARD</h1>
@@ -33,25 +41,63 @@
           Sign in with your operator credentials to upload hero photos, publish news, and update club honours.
         </p>
 
-        <form id="loginForm" class="dash-form">
+        <div class="auth-status-pill" id="authStatusPill" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+          <span id="authStatusText">Secure HttpOnly Session Active</span>
+        </div>
+
+        <form id="loginForm" class="dash-form" novalidate>
           <label class="field">
-            <span>Username</span>
-            <input type="text" id="loginUsername" name="username" autocomplete="username" required placeholder="e.g. ronish or media" />
+            <span>Username *</span>
+            <input
+              type="text"
+              id="loginUsername"
+              name="username"
+              autocomplete="username"
+              required
+              minlength="2"
+              placeholder="e.g. ronish or media"
+            />
           </label>
-          <label class="field">
-            <span>Password</span>
-            <input type="password" id="loginPassword" name="password" autocomplete="current-password" required placeholder="Enter operator password" />
+          <div class="field">
+            <label for="loginPassword">Password *</label>
+            <div class="password-wrap">
+              <input
+                type="password"
+                id="loginPassword"
+                name="password"
+                autocomplete="current-password"
+                required
+                minlength="4"
+                placeholder="Enter operator password"
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                id="togglePasswordBtn"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <label class="checkbox-field checkbox-field--subtle">
+            <input type="checkbox" id="rememberUsername" checked />
+            <span>Remember my username on this device</span>
           </label>
-          <p class="form-error" id="loginError" hidden></p>
+
+          <p class="form-error" id="loginError" role="alert" hidden></p>
           <button type="submit" class="dash-btn dash-btn--primary dash-btn--full" id="loginSubmitBtn">
             <span class="material-symbols-outlined" aria-hidden="true">lock_open</span>
-            <span>Sign In to Dashboard</span>
+            <span id="loginSubmitText">Sign In to Dashboard</span>
           </button>
         </form>
 
         <div class="login-dev-box" id="localDevBox" hidden>
-          <p>
-            <strong>Local Vite Preview Detected:</strong> Serverless <code>/api/</code> routes run on Vercel. You can test the full CMS locally right now using browser preview storage.
+          <p id="localDevCopy">
+            <strong>Local Dev Mode:</strong> Test the full CMS using browser preview storage without publishing live.
           </p>
           <button type="button" class="dash-btn dash-btn--ghost dash-btn--full" id="enterLocalDemoBtn">
             <span class="material-symbols-outlined" aria-hidden="true">science</span>
@@ -71,7 +117,7 @@
       <header class="dash-header">
         <div class="dash-container dash-header__inner">
           <div class="dash-brand">
-            <img src="/images/brothers-logo.svg" alt="Brothers FC" width="34" height="34" data-site-logo />
+            <img src="/images/brothers-badge.png" alt="Brothers FC" width="34" height="34" data-site-logo />
             <div>
               <strong>BROTHERS FC</strong>
               <span class="dash-meta" id="operatorMeta">Signed in</span>
@@ -134,12 +180,12 @@
         <!-- TAB 1: NEWS & NOTICES -->
         <section class="dash-panel" id="panel-news">
           <div class="dash-grid">
-            <div class="dash-card">
+            <div class="dash-card dash-card--form">
               <div class="dash-card__head">
                 <h2 id="newsFormHeading">Add News Article</h2>
                 <button type="button" class="dash-link-btn" id="resetNewsFormBtn" hidden>Cancel Edit</button>
               </div>
-              <form id="newsForm" class="dash-form">
+              <form id="newsForm" class="dash-form" novalidate>
                 <input type="hidden" id="newsEditId" />
 
                 <div class="upload-box">
@@ -223,7 +269,7 @@
               </form>
             </div>
 
-            <div class="dash-card">
+            <div class="dash-card dash-card--list">
               <div class="dash-card__head">
                 <h2>Published News</h2>
                 <span class="dash-muted">Click Publish Live after editing</span>
@@ -236,11 +282,11 @@
         <!-- TAB 2: HERO SLIDES -->
         <section class="dash-panel" id="panel-hero" hidden>
           <div class="dash-grid">
-            <div class="dash-card">
+            <div class="dash-card dash-card--form">
               <div class="dash-card__head">
                 <h2>Upload Hero Background Image</h2>
               </div>
-              <form id="heroForm" class="dash-form">
+              <form id="heroForm" class="dash-form" novalidate>
                 <div class="upload-box">
                   <img id="heroImgPreview" class="upload-preview" alt="Hero preview" hidden />
                   <label class="upload-label">
@@ -293,7 +339,7 @@
               </form>
             </div>
 
-            <div class="dash-card">
+            <div class="dash-card dash-card--list">
               <div class="dash-card__head">
                 <h2>Active Hero Slideshow</h2>
                 <span class="dash-muted">Reorder or remove slides</span>
@@ -306,12 +352,12 @@
         <!-- TAB 3: HONOURS & TROPHIES -->
         <section class="dash-panel" id="panel-honours" hidden>
           <div class="dash-grid">
-            <div class="dash-card">
+            <div class="dash-card dash-card--form">
               <div class="dash-card__head">
                 <h2 id="honourFormHeading">Add Trophy / Honour</h2>
                 <button type="button" class="dash-link-btn" id="resetHonourFormBtn" hidden>Cancel Edit</button>
               </div>
-              <form id="honourForm" class="dash-form">
+              <form id="honourForm" class="dash-form" novalidate>
                 <input type="hidden" id="honourEditId" />
 
                 <div class="upload-box">
@@ -393,7 +439,7 @@
               </form>
             </div>
 
-            <div class="dash-card">
+            <div class="dash-card dash-card--list">
               <div class="dash-card__head">
                 <h2>Club Honours List</h2>
                 <span class="dash-muted">Shown on Home &amp; /honours</span>
@@ -406,7 +452,7 @@
         <!-- TAB 4: ABOUT US (MDX + IMAGE UPLOADS) -->
         <section class="dash-panel" id="panel-about" hidden>
           <div class="dash-grid dash-grid--about">
-            <div class="dash-card">
+            <div class="dash-card dash-card--form">
               <div class="dash-card__head">
                 <h2>About Us Page (MDX)</h2>
                 <div class="mdx-file-actions">
@@ -418,7 +464,7 @@
                 </div>
               </div>
 
-              <form id="aboutForm" class="dash-form">
+              <form id="aboutForm" class="dash-form" novalidate>
                 <div class="upload-box">
                   <img id="aboutImgPreview" class="upload-preview" alt="About Us cover preview" hidden />
                   <label class="upload-label">
@@ -520,7 +566,7 @@
             </div>
 
             <!-- Live Rendered MDX Preview -->
-            <div class="dash-card">
+            <div class="dash-card dash-card--list">
               <div class="dash-card__head">
                 <h2>Live MDX Preview</h2>
                 <div class="mdx-lang-pills" role="group" aria-label="Preview language">
@@ -544,12 +590,12 @@
         <!-- TAB 5: TEAM MEMBERS (SHOWN ON /ABOUT) -->
         <section class="dash-panel" id="panel-team" hidden>
           <div class="dash-grid">
-            <div class="dash-card">
+            <div class="dash-card dash-card--form">
               <div class="dash-card__head">
                 <h2 id="memberFormHeading">Add Team Member</h2>
                 <button type="button" class="dash-link-btn" id="resetMemberFormBtn" hidden>Cancel Edit</button>
               </div>
-              <form id="memberForm" class="dash-form">
+              <form id="memberForm" class="dash-form" novalidate>
                 <input type="hidden" id="memberEditId" />
 
                 <div class="upload-box">
@@ -615,7 +661,7 @@
               </form>
             </div>
 
-            <div class="dash-card">
+            <div class="dash-card dash-card--list">
               <div class="dash-card__head">
                 <h2>Squad &amp; Team Roster</h2>
                 <span class="dash-muted">Displayed on /about · reorder or edit anytime</span>
@@ -628,21 +674,21 @@
         <!-- TAB 6: BRAND LOGO, FOOTER LINKS & CLUB STATS -->
         <section class="dash-panel" id="panel-site" hidden>
           <div class="dash-grid">
-            <div class="dash-card">
+            <div class="dash-card dash-card--form">
               <div class="dash-card__head">
                 <h2>Main Club Logo &amp; Footer</h2>
                 <span class="dash-muted">One source of truth across all pages</span>
               </div>
 
-              <form id="siteSettingsForm" class="dash-form">
+              <form id="siteSettingsForm" class="dash-form" novalidate>
                 <div class="upload-box">
                   <div class="logo-preview-stage">
                     <div class="logo-preview-swatch logo-preview-swatch--light" title="Header & Light Surfaces">
-                      <img id="siteLogoPreviewLight" src="/images/brothers-logo.svg" alt="Club logo on light" width="44" height="44" />
+                      <img id="siteLogoPreviewLight" src="/images/brothers-badge.png" alt="Club logo on light" width="44" height="44" />
                       <span>Light</span>
                     </div>
                     <div class="logo-preview-swatch logo-preview-swatch--dark" title="Hero & Dark Footer">
-                      <img id="siteLogoPreviewDark" src="/images/brothers-logo.svg" alt="Club logo on dark" width="44" height="44" />
+                      <img id="siteLogoPreviewDark" src="/images/brothers-badge.png" alt="Club logo on dark" width="44" height="44" />
                       <span>Dark</span>
                     </div>
                     <button type="button" class="dash-link-btn" id="resetLogoBtn">Reset default</button>
@@ -652,7 +698,7 @@
                     <span id="siteLogoUploadText">Upload Main Club Logo (PNG / SVG / WebP)</span>
                     <input type="file" id="siteLogoFile" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden />
                   </label>
-                  <input type="text" id="siteLogoUrl" placeholder="/images/brothers-logo.svg" required />
+                  <input type="text" id="siteLogoUrl" placeholder="/images/brothers-badge.png" required />
                   <p class="dash-muted" style="margin: 0;">
                     Updating this logo reflects instantly on Home, News, Honours, About, Dashboard, and browser tab icon (0ms cached).
                   </p>
@@ -713,12 +759,12 @@
               </form>
             </div>
 
-            <div class="dash-card">
+            <div class="dash-card dash-card--list">
               <div class="dash-card__head">
                 <h2>Verified Club Numbers</h2>
                 <span class="dash-muted">Shown in Honours Cabinet &amp; /about</span>
               </div>
-              <form id="statsForm" class="dash-form">
+              <form id="statsForm" class="dash-form" novalidate>
                 <div class="field-row">
                   <label class="field">
                     <span>Tournament Finals</span>
@@ -749,6 +795,9 @@
         </section>
       </div>
     </div>
+
+    <!-- Floating High-Contrast Dashboard Toast Stack -->
+    <div class="dash-toast-stack" id="dashToastStack" role="region" aria-label="Notifications" aria-live="polite"></div>
 
     <script type="module" src="./src/dashboard.js"></script>
   </body>
