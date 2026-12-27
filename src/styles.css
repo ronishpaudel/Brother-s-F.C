@@ -501,7 +501,8 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   display: none;
 }
 
-.menu-trigger {
+.menu-trigger,
+.menu-toggle {
   display: none;
   width: 36px;
   height: 36px;
@@ -513,7 +514,8 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   color: #ffffff;
 }
 
-.site-header.is-scrolled .menu-trigger {
+.site-header.is-scrolled .menu-trigger,
+.site-header.is-scrolled .menu-toggle {
   border-color: var(--border-hairline);
   background: var(--bg-surface);
   color: var(--ink-primary);
@@ -2942,7 +2944,9 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   }
 
   .menu-trigger,
-  .site-header.is-scrolled .menu-trigger {
+  .menu-toggle,
+  .site-header.is-scrolled .menu-trigger,
+  .site-header.is-scrolled .menu-toggle {
     display: inline-flex;
     width: 32px;
     height: 32px;

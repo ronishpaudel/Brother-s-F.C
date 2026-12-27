@@ -122,8 +122,8 @@ function renderMatchesTable() {
     scrollWrap.hidden = true;
     emptyState.hidden = false;
     emptyState.textContent = isNe
-      ? 'अहिले कुनै खेल तालिका थपिएको छैन। /dashboard → Matches & Cron बाट थप्नुहोस्!'
-      : 'No matches scheduled right now. Add a match in /dashboard → Matches & Cron to see it here!';
+      ? 'अहिले कुनै खेल तालिका थपिएको छैन। '
+      : 'No matches scheduled right now.';
     return;
   }
 

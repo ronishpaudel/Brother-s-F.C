@@ -105,7 +105,7 @@ export const TRANSLATIONS = {
     pwaInstallApp: 'Install App',
     pwaWelcomeTitle: 'Brothers FC Khajura Alerts Enabled',
     pwaWelcomeBody: 'You will receive PWA notifications whenever new club news, honours, or fixtures are published.',
-    pwaBlockedToast: 'Notifications are blocked in your browser settings. Enable them to receive PWA alerts.',
+    pwaBlockedToast: 'Notifications are blocked in your browser settings. Enable them to receive real-time alerts.',
     backToHome: 'Back to Home',
     newsPageTitle: 'Club News & Notices — Brothers FC Khajura',
     newsPageSub: 'Every match report, tournament update, and official notice from Brothers FC Khajura-4, Banke.',
