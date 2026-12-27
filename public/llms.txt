@@ -1,8 +1,8 @@
 # Brothers FC (Brother's F.C. / ब्रोदर्स एफ. सि.)
 
 > Official web profile of Brothers FC — a community football club based in Khajura-4, Banke (Nepalgunj, Lumbini Province, Nepal).
-> Tagline: "We are not emotion. We are blood. Because brothers share a greater cause."
-> Nepali Motto: "हामी भावना होइनौं। हामी रगत हौं। किनकि दाजुभाइको उद्देश्य सधैं ठूलो हुन्छ।"
+> Tagline: "United by football. Bound by brotherhood. Rooted in our community. Competing with pride. Inspiring the next generation."
+> Nepali Motto: "फुटबलले एकजुट। भाइचाराले बाँधिएका। हाम्रो समुदायमा जरा गाडेका। गर्वका साथ प्रतिस्पर्धा गर्दै। आगामी पुस्तालाई प्रेरित गर्दै।"
 
 ## Quick Facts (Entity Reference)
 - **Club Name:** Brothers FC (Brother's F.C. / ब्रोदर्स एफ. सि.)
@@ -29,3 +29,4 @@
 - `https://brothers-fc.ronishpaudel.com.np/`: Full-screen matchday gallery, 3D home jersey & club identity
 - `https://brothers-fc.ronishpaudel.com.np/honours`: Complete verified club honours & tournament finals archive
 - `https://brothers-fc.ronishpaudel.com.np/news`: Complete club news bulletin, tournament reports, and matchday notices
+- `https://brothers-fc.ronishpaudel.com.np/about`: Club story, mission, community work, and contact desk (MDX-managed)

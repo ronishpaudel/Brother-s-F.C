@@ -2,8 +2,8 @@
 
 Official website for **Brothers FC (ब्रोदर्स एफ. सि. · Khajura-4, Banke, Nepalgunj)**.
 
-> *We are not emotion. We are blood. Because brothers share a greater cause.*
-> *हामी भावना होइनौं। हामी रगत हौं। किनकि दाजुभाइको उद्देश्य सधैं ठूलो हुन्छ।*
+> *United by football. Bound by brotherhood. Rooted in our community. Competing with pride. Inspiring the next generation.*
+> *फुटबलले एकजुट। भाइचाराले बाँधिएका। हाम्रो समुदायमा जरा गाडेका। गर्वका साथ प्रतिस्पर्धा गर्दै। आगामी पुस्तालाई प्रेरित गर्दै।*
 
 ## Highlights
 - **Full-Viewport Single-Screen Hero**: Rotating club matchday photography paired with a Three.js WebGL crimson/obsidian/white stadium flare fume overlay and 2-line editorial typography.

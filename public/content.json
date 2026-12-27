@@ -6,6 +6,19 @@
     "squad": 28,
     "followers": 517
   },
+  "siteSettings": {
+    "logo": "/images/brothers-logo.svg",
+    "footerNote": {
+      "en": "ब्रोदर्स एफ. सि. · Khajura-4, Banke · Nepalgunj, Nepal · Jay Brother’s FC",
+      "ne": "ब्रोदर्स एफ. सि. · खजुरा-४, बाँके · नेपालगञ्ज, नेपाल · जय ब्रोदर्स एफ. सि."
+    },
+    "socials": {
+      "facebook": "https://www.facebook.com/profile.php?id=100083195811998",
+      "instagram": "",
+      "tiktok": "",
+      "whatsapp": "https://wa.me/9779815652979"
+    }
+  },
   "heroSlides": [
     {
       "id": "slide-night-action",
@@ -358,6 +371,130 @@
         "en": "Official club update from Khajura-4, Digaun, Banke.",
         "ne": "खजुरा-४, डिगाउँ, बाँकेबाट क्लबको आधिकारिक जानकारी।"
       }
+    }
+  ],
+  "about": {
+    "kicker": {
+      "en": "OUR STORY · KHAJURA-4, BANKE",
+      "ne": "हाम्रो कथा · खजुरा-४, बाँके"
+    },
+    "title": {
+      "en": "ABOUT BROTHERS FC",
+      "ne": "ब्रोदर्स एफ. सि. बारे"
+    },
+    "subtitle": {
+      "en": "United by football. Bound by brotherhood. Rooted in our community, competing with pride, and inspiring the next generation.",
+      "ne": "फुटबलले एकजुट। भाइचाराले बाँधिएका। हाम्रो समुदायमा जरा गाडेका, गर्वका साथ प्रतिस्पर्धा गर्दै र आगामी पुस्तालाई प्रेरित गर्दै।"
+    },
+    "coverImage": "/images/fb/club-banner.jpg",
+    "coverCaption": {
+      "en": "Brothers FC senior & youth squad — Khajura-4, Banke, Nepalgunj",
+      "ne": "ब्रोदर्स एफ. सि. सिनियर तथा युवा टोली — खजुरा-४, बाँके, नेपालगञ्ज"
+    },
+    "mdx": {
+      "en": "## Who We Are\n\n**Brothers FC (ब्रोदर्स एफ. सि.)** is a grassroots football brotherhood built in **Khajura-4, Banke**, near Nepalgunj, Lumbini Province, Nepal. Born out of evening matches on local grounds and lifelong friendships, the club brings together senior and youth players under one crest and one standard.\n\n<Callout title=\"Our Club Ethos\" tone=\"crimson\">\n**United by football. Bound by brotherhood.** Whether playing under evening floodlights in Nepalgunj or travelling ten days into the hills of East Rukum, we represent Khajura-4 with discipline, respect, and heart.\n</Callout>\n\n## On the Pitch & Beyond\n\n- **Floodlight 5-a-Side & Senior Cups** — Regular finalists across Banke and Nepalgunj, including Runners-Up at the 37+ Night 5-a-Side Tournament and finalists in the Ashok Smriti Cup 2083.\n- **Away Mountain Tours** — Competing outside our district, highlighted by our 10-day tour to Taksera, East Rukum where the squad returned home with 2nd Position honours.\n- **Community & Next Generation** — Organizing live World Cup big-screen projector screenings for local fans and advocating for equal public pitch access for every young footballer in Khajura.\n\n<ImageCard src=\"/images/fb/squad-2024.jpg\" caption=\"Brothers FC Starting XI lined up on grass before kickoff in Banke.\" />\n\n<Quote author=\"Brothers FC Khajura\" role=\"Khajura-4, Banke\">\nRooted in our community. Competing with pride. Inspiring the next generation. Jay Brother’s FC.\n</Quote>",
+      "ne": "## हामी को हौं\n\n**ब्रोदर्स एफ. सि. (Brothers FC)** खजुरा-४, बाँके (नेपालगञ्ज, लुम्बिनी प्रदेश) मा स्थापित समुदायमा आधारित फुटबल क्लब हो। स्थानीय मैदानका साँझपखका खेल र आत्मीय मित्रताबाट सुरु भएको यो क्लबले सिनियर तथा युवा खेलाडीहरूलाई एउटै अनुशासन र भाइचारामा एकताबद्ध बनाएको छ।\n\n<Callout title=\"हाम्रो क्लब पहिचान\" tone=\"crimson\">\n**फुटबलले एकजुट। भाइचाराले बाँधिएका।** नेपालगञ्जको फ्लडलाइट मुनि खेल्दा होस् वा पूर्वी रुकुमको पहाडी यात्रामा, हामी सधैं खजुरा-४ को नाम अनुशासन, सम्मान र गर्वका साथ उँचो राख्छौं।\n</Callout>\n\n## मैदानभित्र र समुदायमा\n\n- **फ्लडलाइट ५-ए-साइड र सिनियर प्रतियोगिता** — ३७+ नाइट ५-ए-साइड प्रतियोगितामा उपविजेता तथा अशोक स्मृति कप २०८३ को फाइनल यात्रा सहित बाँके र नेपालगञ्जका प्रमुख प्रतियोगितामा सशक्त उपस्थिति।\n- **बाहिरी टुर र अनुभव** — पूर्वी रुकुमको तकसेरामा सम्पन्न १० दिने फुटबल टुरमा दोस्रो स्थान हासिल गर्दै जिल्ला बाहिर पनि खजुराको पहिचान स्थापित।\n- **समुदाय र आगामी पुस्ता** — स्थानीय दर्शकहरूका लागि विश्वकप लाइभ प्रोजेक्टर स्क्रिनिङ आयोजना गर्दै सबै युवा खेलाडीका लागि सार्वजनिक मैदानको समान पहुँचका पक्षमा निरन्तर आवाज।\n\n<ImageCard src=\"/images/fb/squad-2024.jpg\" caption=\"किकअफ अघि बाँकेको मैदानमा ब्रोदर्स एफ. सि. को सुरुवाती ११ टोली।\" />\n\n<Quote author=\"ब्रोदर्स एफ. सि. खजुरा\" role=\"खजुरा-४, बाँके\">\nहाम्रो समुदायमा जरा गाडेका। गर्वका साथ प्रतिस्पर्धा गर्दै। आगामी पुस्तालाई प्रेरित गर्दै। जय ब्रोदर्स एफ. सि.।\n</Quote>"
+    }
+  },
+  "teamMembers": [
+    {
+      "id": "member-prem-sagar",
+      "name": "Prem Sagar Poudel",
+      "position": { "en": "Senior Squad · Midfield", "ne": "सिनियर टोली · मिडफिल्ड" },
+      "desc": {
+        "en": "Key playmaker from Khajura-4 leading tempo and composure across regional knockout finals.",
+        "ne": "क्षेत्रीय नकआउट फाइनलहरूमा खेलको गति र सन्तुलन सम्हाल्ने खजुरा-४ का प्रमुख मिडफिल्डर।"
+      },
+      "image": "",
+      "link": ""
+    },
+    {
+      "id": "member-rakesh-paudel",
+      "name": "Rakesh Paudel",
+      "position": { "en": "Senior Squad · Forward", "ne": "सिनियर टोली · फरवार्ड" },
+      "desc": {
+        "en": "Direct attacking threat known for relentless pressing under floodlights and big-match energy.",
+        "ne": "फ्लडलाइट खेल र ठूला प्रतियोगितामा निरन्तर आक्रामक दबाब सिर्जना गर्ने फरवार्ड।"
+      },
+      "image": "",
+      "link": ""
+    },
+    {
+      "id": "member-bibek-paudel",
+      "name": "Bibek Paudel",
+      "position": { "en": "Senior Squad · Defender", "ne": "सिनियर टोली · डिफेन्डर" },
+      "desc": {
+        "en": "Disciplined backline organizer anchoring Brothers FC across Banke and away hill tours.",
+        "ne": "बाँके र बाहिरी पहाडी टुरहरूमा ब्रोदर्स एफ. सि. को रक्षापंक्ति सम्हाल्ने अनुशासित डिफेन्डर।"
+      },
+      "image": "",
+      "link": ""
+    },
+    {
+      "id": "member-grg-jeewan",
+      "name": "Grg Jeewan",
+      "position": { "en": "Senior Squad · Winger", "ne": "सिनियर टोली · विङ्गर" },
+      "desc": {
+        "en": "Quick wide transitions and sharp flank deliveries during 5-a-side and 11-a-side knockout runs.",
+        "ne": "५-ए-साइड र ११-ए-साइड नकआउट खेलहरूमा छरितो विङ आक्रमण र सटीक क्रसका लागि परिचित।"
+      },
+      "image": "",
+      "link": ""
+    },
+    {
+      "id": "member-tekendra-rawal",
+      "name": "Tekendra Rawal",
+      "position": { "en": "Senior Squad · Midfield", "ne": "सिनियर टोली · मिडफिल्ड" },
+      "desc": {
+        "en": "Box-to-box workhorse connecting defence and attack across every Khajura tournament campaign.",
+        "ne": "रक्षा र आक्रमण जोड्ने खजुराका मेहनती बक्स-टु-बक्स मिडफिल्डर।"
+      },
+      "image": "",
+      "link": ""
+    },
+    {
+      "id": "member-mohit-thapa",
+      "name": "Mohit Thapa",
+      "position": { "en": "Senior Squad · Defender", "ne": "सिनियर टोली · डिफेन्डर" },
+      "desc": {
+        "en": "Strong aerial presence and fearless last-ditch challenges in clutch tournament moments.",
+        "ne": "निर्णायक क्षणहरूमा निडर र मजबुत रक्षात्मक प्रदर्शन गर्ने प्रमुख डिफेन्डर।"
+      },
+      "image": "",
+      "link": ""
+    },
+    {
+      "id": "member-bharat-gharti",
+      "name": "Bharat Gharti Magar",
+      "position": { "en": "Senior Squad · Forward", "ne": "सिनियर टोली · फरवार्ड" },
+      "desc": {
+        "en": "Clinical finisher contributing vital goals on the road to the Taksera and regional finals.",
+        "ne": "तकसेरा र क्षेत्रीय फाइनल यात्रामा महत्वपूर्ण गोल योगदान दिने सटीक फिनिसर।"
+      },
+      "image": "",
+      "link": ""
+    },
+    {
+      "id": "member-roshan-pariyar",
+      "name": "Roshan Pariyar",
+      "position": { "en": "Senior Squad · Utility", "ne": "सिनियर टोली · अलराउन्डर" },
+      "desc": {
+        "en": "Versatile squad regular adapting wherever the team needs balance on matchday.",
+        "ne": "टोलीको आवश्यकता अनुसार जुनसुकै पोजिसनमा सन्तुलन दिन सक्ने बहुमुखी खेलाडी।"
+      },
+      "image": "",
+      "link": ""
+    },
+    {
+      "id": "member-abishek-khadka",
+      "name": "Abishek Khadka",
+      "position": { "en": "Senior Squad · Goalkeeper / Support", "ne": "सिनियर टोली · गोलकिपर / सहयोग" },
+      "desc": {
+        "en": "Reliable last line of commitment and team spirit both on the touchline and on the pitch.",
+        "ne": "मैदानभित्र र बाहिर टोलीको हौसला र सुरक्षाको भरपर्दो आधार।"
+      },
+      "image": "",
+      "link": ""
     }
   ]
 }

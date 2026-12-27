@@ -23,7 +23,7 @@
     <main class="login-screen" id="loginScreen">
       <div class="login-card">
         <div class="login-card__head">
-          <img src="/images/brothers-logo.svg" alt="Brother's F.C. Crest" width="46" height="46" />
+          <img src="/images/brothers-logo.svg" alt="Brother's F.C. Crest" width="46" height="46" data-site-logo />
           <div>
             <p class="dash-kicker">SECURE CLUB STUDIO</p>
             <h1 class="login-title">BROTHERS FC DASHBOARD</h1>
@@ -71,7 +71,7 @@
       <header class="dash-header">
         <div class="dash-container dash-header__inner">
           <div class="dash-brand">
-            <img src="/images/brothers-logo.svg" alt="Brothers FC" width="34" height="34" />
+            <img src="/images/brothers-logo.svg" alt="Brothers FC" width="34" height="34" data-site-logo />
             <div>
               <strong>BROTHERS FC</strong>
               <span class="dash-meta" id="operatorMeta">Signed in</span>
@@ -116,9 +116,18 @@
             <span>Honours</span>
             <span class="tab-count" id="countHonours">0</span>
           </button>
-          <button type="button" class="dash-tab" data-tab="stats" role="tab" aria-selected="false">
-            <span class="material-symbols-outlined" aria-hidden="true">monitoring</span>
-            <span>Club Stats</span>
+          <button type="button" class="dash-tab" data-tab="about" role="tab" aria-selected="false">
+            <span class="material-symbols-outlined" aria-hidden="true">article</span>
+            <span>About Us</span>
+          </button>
+          <button type="button" class="dash-tab" data-tab="team" role="tab" aria-selected="false">
+            <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+            <span>Team</span>
+            <span class="tab-count" id="countTeam">0</span>
+          </button>
+          <button type="button" class="dash-tab" data-tab="site" role="tab" aria-selected="false">
+            <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+            <span>Brand &amp; Site</span>
           </button>
         </nav>
 
@@ -164,7 +173,7 @@
                 </label>
 
                 <label class="field">
-                  <span>Short Excerpt (English) *</span>
+                  <span>Short Description (English) *</span>
                   <textarea id="newsExcerptEn" rows="2" required placeholder="One or two sentences summarizing the update"></textarea>
                 </label>
 
@@ -191,7 +200,7 @@
                         <input type="text" id="newsTitleNe" placeholder="Auto-filled from English if blank" />
                       </label>
                       <label class="field">
-                        <span>Short Excerpt (Nepali)</span>
+                        <span>Short Description (Nepali)</span>
                         <textarea id="newsExcerptNe" rows="2" placeholder="Auto-filled from English if blank"></textarea>
                       </label>
                       <label class="field">
@@ -394,39 +403,348 @@
           </div>
         </section>
 
-        <!-- TAB 4: CLUB STATS -->
-        <section class="dash-panel" id="panel-stats" hidden>
-          <div class="dash-card dash-card--narrow">
-            <div class="dash-card__head">
-              <h2>Verified Club Numbers</h2>
-              <span class="dash-muted">Shown in the Honours Cabinet &amp; /honours</span>
+        <!-- TAB 4: ABOUT US (MDX + IMAGE UPLOADS) -->
+        <section class="dash-panel" id="panel-about" hidden>
+          <div class="dash-grid dash-grid--about">
+            <div class="dash-card">
+              <div class="dash-card__head">
+                <h2>About Us Page (MDX)</h2>
+                <div class="mdx-file-actions">
+                  <label class="dash-link-btn mdx-import-btn" title="Import .mdx or .md file">
+                    <span>Import .mdx</span>
+                    <input type="file" id="aboutMdxFileImport" accept=".mdx,.md,text/markdown,text/plain" hidden />
+                  </label>
+                  <a href="/about" target="_blank" class="dash-link-btn">Open /about ↗</a>
+                </div>
+              </div>
+
+              <form id="aboutForm" class="dash-form">
+                <div class="upload-box">
+                  <img id="aboutImgPreview" class="upload-preview" alt="About Us cover preview" hidden />
+                  <label class="upload-label">
+                    <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>
+                    <span id="aboutUploadText">Upload About Us Cover Photo (auto-compressed)</span>
+                    <input type="file" id="aboutImageFile" accept="image/jpeg,image/png,image/webp" hidden />
+                  </label>
+                  <input type="text" id="aboutImageUrl" placeholder="Or paste cover image URL (/images/fb/club-banner.jpg)" />
+                </div>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span>Hero Kicker (English) *</span>
+                    <input type="text" id="aboutKickerEn" required placeholder="e.g. OUR STORY · KHAJURA-4, BANKE" />
+                  </label>
+                  <label class="field">
+                    <span>Hero Kicker (Nepali — optional)</span>
+                    <input type="text" id="aboutKickerNe" placeholder="e.g. हाम्रो कथा · खजुरा-४, बाँके" />
+                  </label>
+                </div>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span>Page Title (English) *</span>
+                    <input type="text" id="aboutTitleEn" required placeholder="ABOUT BROTHERS FC" />
+                  </label>
+                  <label class="field">
+                    <span>Page Title (Nepali — optional)</span>
+                    <input type="text" id="aboutTitleNe" placeholder="ब्रोदर्स एफ. सि. बारे" />
+                  </label>
+                </div>
+
+                <label class="field">
+                  <span>Hero Subtitle (English) *</span>
+                  <textarea id="aboutSubtitleEn" rows="2" required placeholder="Club mission summary..."></textarea>
+                </label>
+
+                <label class="field">
+                  <span>Hero Subtitle (Nepali — optional)</span>
+                  <textarea id="aboutSubtitleNe" rows="2" placeholder="नेपाली उपशीर्षक (वैकल्पिक)"></textarea>
+                </label>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span>Cover Caption (English)</span>
+                    <input type="text" id="aboutCaptionEn" placeholder="Photo caption..." />
+                  </label>
+                  <label class="field">
+                    <span>Cover Caption (Nepali — optional)</span>
+                    <input type="text" id="aboutCaptionNe" placeholder="फोटो क्याप्सन (वैकल्पिक)" />
+                  </label>
+                </div>
+
+                <!-- MDX Editor with Language Tabs + Quick Component Toolbar + Inline Image Upload -->
+                <div class="mdx-editor-block">
+                  <div class="mdx-editor-top">
+                    <div class="mdx-lang-pills" role="tablist" aria-label="MDX editor language">
+                      <button type="button" class="mdx-lang-pill is-active" data-about-mdx-lang="en">English MDX</button>
+                      <button type="button" class="mdx-lang-pill" data-about-mdx-lang="ne">Nepali MDX (ने)</button>
+                    </div>
+                    <span class="dash-muted">Markdown + &lt;Callout&gt;, &lt;Quote&gt;, &lt;ImageCard /&gt;, &lt;Badge&gt;</span>
+                  </div>
+
+                  <div class="mdx-toolbar" aria-label="MDX formatting tools">
+                    <button type="button" class="mdx-tool-btn" data-mdx-insert="h2" title="Insert Heading">H2</button>
+                    <button type="button" class="mdx-tool-btn" data-mdx-insert="bold" title="Bold"><strong>B</strong></button>
+                    <button type="button" class="mdx-tool-btn" data-mdx-insert="list" title="Bullet list">List</button>
+                    <button type="button" class="mdx-tool-btn" data-mdx-insert="link" title="Insert highlighted link">Link</button>
+                    <button type="button" class="mdx-tool-btn" data-mdx-insert="callout" title="Insert Callout component">&lt;Callout&gt;</button>
+                    <button type="button" class="mdx-tool-btn" data-mdx-insert="quote" title="Insert Quote component">&lt;Quote&gt;</button>
+                    <label class="mdx-tool-btn mdx-tool-btn--accent" title="Upload photo and insert ImageCard into MDX">
+                      <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>
+                      <span id="aboutInlineUploadLabel">Insert Photo</span>
+                      <input type="file" id="aboutInlineImageFile" accept="image/jpeg,image/png,image/webp" hidden />
+                    </label>
+                  </div>
+
+                  <textarea
+                    id="aboutMdxEn"
+                    class="mdx-textarea"
+                    rows="13"
+                    required
+                    placeholder="Write your About Us story in Markdown / MDX..."
+                  ></textarea>
+                  <textarea
+                    id="aboutMdxNe"
+                    class="mdx-textarea"
+                    rows="13"
+                    hidden
+                    placeholder="नेपालीमा क्लबको कथा Markdown / MDX मा लेख्नुहोस् (खाली छोडेमा अंग्रेजी प्रयोग हुनेछ)..."
+                  ></textarea>
+                </div>
+
+                <button type="submit" class="dash-btn dash-btn--primary dash-btn--full">
+                  <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                  <span>Save About Us to Draft</span>
+                </button>
+              </form>
             </div>
-            <form id="statsForm" class="dash-form">
-              <div class="field-row">
-                <label class="field">
-                  <span>Tournament Finals</span>
-                  <input type="number" id="statFinals" min="0" required />
-                </label>
-                <label class="field">
-                  <span>Runner-Up / Trophy Finishes</span>
-                  <input type="number" id="statPodiums" min="0" required />
-                </label>
+
+            <!-- Live Rendered MDX Preview -->
+            <div class="dash-card">
+              <div class="dash-card__head">
+                <h2>Live MDX Preview</h2>
+                <div class="mdx-lang-pills" role="group" aria-label="Preview language">
+                  <button type="button" class="mdx-lang-pill is-active" data-about-preview-lang="en">EN</button>
+                  <button type="button" class="mdx-lang-pill" data-about-preview-lang="ne">ने</button>
+                </div>
               </div>
-              <div class="field-row">
-                <label class="field">
-                  <span>Active Squad Players</span>
-                  <input type="number" id="statSquad" min="0" required />
-                </label>
-                <label class="field">
-                  <span>Facebook Supporters</span>
-                  <input type="number" id="statFollowers" min="0" required />
-                </label>
+              <div class="about-preview-shell">
+                <img id="aboutPreviewCover" class="about-preview-cover" alt="" hidden />
+                <div class="about-preview-hero">
+                  <p class="dash-kicker" id="aboutPreviewKicker"></p>
+                  <h3 class="about-preview-title" id="aboutPreviewTitle"></h3>
+                  <p class="about-preview-sub" id="aboutPreviewSub"></p>
+                </div>
+                <div class="mdx-prose mdx-prose--compact" id="aboutPreviewBody"></div>
               </div>
-              <button type="submit" class="dash-btn dash-btn--primary">
-                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                <span>Apply Stats</span>
-              </button>
-            </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: TEAM MEMBERS (SHOWN ON /ABOUT) -->
+        <section class="dash-panel" id="panel-team" hidden>
+          <div class="dash-grid">
+            <div class="dash-card">
+              <div class="dash-card__head">
+                <h2 id="memberFormHeading">Add Team Member</h2>
+                <button type="button" class="dash-link-btn" id="resetMemberFormBtn" hidden>Cancel Edit</button>
+              </div>
+              <form id="memberForm" class="dash-form">
+                <input type="hidden" id="memberEditId" />
+
+                <div class="upload-box">
+                  <img id="memberImgPreview" class="upload-preview upload-preview--portrait" alt="Member preview" hidden />
+                  <label class="upload-label">
+                    <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+                    <span id="memberUploadText">Upload Member Photo (optional)</span>
+                    <input type="file" id="memberImageFile" accept="image/jpeg,image/png,image/webp" hidden />
+                  </label>
+                  <input type="text" id="memberImageUrl" placeholder="Optional photo URL (leave blank for initials badge)" />
+                </div>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span>Full Name *</span>
+                    <input type="text" id="memberName" required placeholder="e.g. Prem Sagar Poudel" />
+                  </label>
+                  <label class="field">
+                    <span>Position / Role (English) *</span>
+                    <input type="text" id="memberPositionEn" required placeholder="e.g. Captain · Midfield" />
+                  </label>
+                </div>
+
+                <label class="field">
+                  <span>Short Bio / Description (English — links are auto-highlighted)</span>
+                  <textarea id="memberDescEn" rows="3" placeholder="Brief role, achievements, or bio (you can paste https:// links here too)"></textarea>
+                </label>
+
+                <label class="field">
+                  <span>Profile / Social Link (optional)</span>
+                  <input type="url" id="memberLink" placeholder="https://instagram.com/... or Facebook link" />
+                </label>
+
+                <div class="auto-ne-box">
+                  <div class="auto-ne-box__top">
+                    <span class="auto-ne-badge">
+                      <span class="material-symbols-outlined" aria-hidden="true">translate</span>
+                      <span>Auto-translates Position &amp; Bio to नेपाली on Save</span>
+                    </span>
+                    <button type="button" class="dash-link-btn" id="translateMemberBtn">
+                      Preview नेपाली now
+                    </button>
+                  </div>
+                  <details class="ne-details" id="memberNeDetails">
+                    <summary>Edit Nepali translation (optional)</summary>
+                    <div class="ne-details__fields">
+                      <label class="field">
+                        <span>Position / Role (Nepali)</span>
+                        <input type="text" id="memberPositionNe" placeholder="Auto-filled from English if blank" />
+                      </label>
+                      <label class="field">
+                        <span>Bio / Description (Nepali)</span>
+                        <textarea id="memberDescNe" rows="2" placeholder="Auto-filled from English if blank"></textarea>
+                      </label>
+                    </div>
+                  </details>
+                </div>
+
+                <button type="submit" class="dash-btn dash-btn--primary dash-btn--full">
+                  <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
+                  <span id="memberSubmitLabel">Save Team Member</span>
+                </button>
+              </form>
+            </div>
+
+            <div class="dash-card">
+              <div class="dash-card__head">
+                <h2>Squad &amp; Team Roster</h2>
+                <span class="dash-muted">Displayed on /about · reorder or edit anytime</span>
+              </div>
+              <div class="item-list" id="teamMembersList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: BRAND LOGO, FOOTER LINKS & CLUB STATS -->
+        <section class="dash-panel" id="panel-site" hidden>
+          <div class="dash-grid">
+            <div class="dash-card">
+              <div class="dash-card__head">
+                <h2>Main Club Logo &amp; Footer</h2>
+                <span class="dash-muted">One source of truth across all pages</span>
+              </div>
+
+              <form id="siteSettingsForm" class="dash-form">
+                <div class="upload-box">
+                  <div class="logo-preview-stage">
+                    <div class="logo-preview-swatch logo-preview-swatch--light" title="Header & Light Surfaces">
+                      <img id="siteLogoPreviewLight" src="/images/brothers-logo.svg" alt="Club logo on light" width="44" height="44" />
+                      <span>Light</span>
+                    </div>
+                    <div class="logo-preview-swatch logo-preview-swatch--dark" title="Hero & Dark Footer">
+                      <img id="siteLogoPreviewDark" src="/images/brothers-logo.svg" alt="Club logo on dark" width="44" height="44" />
+                      <span>Dark</span>
+                    </div>
+                    <button type="button" class="dash-link-btn" id="resetLogoBtn">Reset default</button>
+                  </div>
+                  <label class="upload-label">
+                    <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+                    <span id="siteLogoUploadText">Upload Main Club Logo (PNG / SVG / WebP)</span>
+                    <input type="file" id="siteLogoFile" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden />
+                  </label>
+                  <input type="text" id="siteLogoUrl" placeholder="/images/brothers-logo.svg" required />
+                  <p class="dash-muted" style="margin: 0;">
+                    Updating this logo reflects instantly on Home, News, Honours, About, Dashboard, and browser tab icon (0ms cached).
+                  </p>
+                </div>
+
+                <label class="field">
+                  <span>Footer Subtext (English) *</span>
+                  <input type="text" id="footerNoteEn" required placeholder="e.g. Khajura-4, Banke · Nepalgunj, Nepal · Jay Brother's FC" />
+                </label>
+
+                <div class="auto-ne-box">
+                  <div class="auto-ne-box__top">
+                    <span class="auto-ne-badge">
+                      <span class="material-symbols-outlined" aria-hidden="true">translate</span>
+                      <span>Auto-translates Footer Subtext to नेपाली on Apply</span>
+                    </span>
+                    <button type="button" class="dash-link-btn" id="translateFooterBtn">
+                      Preview नेपाली now
+                    </button>
+                  </div>
+                  <details class="ne-details" id="footerNeDetails">
+                    <summary>Edit Nepali footer subtext (optional)</summary>
+                    <div class="ne-details__fields">
+                      <label class="field">
+                        <span>Footer Subtext (Nepali)</span>
+                        <input type="text" id="footerNoteNe" placeholder="Auto-filled from English if blank" />
+                      </label>
+                    </div>
+                  </details>
+                </div>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span>Facebook Link</span>
+                    <input type="text" id="socialFacebook" placeholder="https://www.facebook.com/..." />
+                  </label>
+                  <label class="field">
+                    <span>Instagram Link</span>
+                    <input type="text" id="socialInstagram" placeholder="https://instagram.com/..." />
+                  </label>
+                </div>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span>TikTok Link</span>
+                    <input type="text" id="socialTiktok" placeholder="https://tiktok.com/@..." />
+                  </label>
+                  <label class="field">
+                    <span>WhatsApp Link or Phone</span>
+                    <input type="text" id="socialWhatsapp" placeholder="https://wa.me/9779815652979 or +977..." />
+                  </label>
+                </div>
+
+                <button type="submit" class="dash-btn dash-btn--primary dash-btn--full" id="siteSettingsSubmitBtn">
+                  <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                  <span id="siteSettingsSubmitLabel">Apply Brand &amp; Footer Settings</span>
+                </button>
+              </form>
+            </div>
+
+            <div class="dash-card">
+              <div class="dash-card__head">
+                <h2>Verified Club Numbers</h2>
+                <span class="dash-muted">Shown in Honours Cabinet &amp; /about</span>
+              </div>
+              <form id="statsForm" class="dash-form">
+                <div class="field-row">
+                  <label class="field">
+                    <span>Tournament Finals</span>
+                    <input type="number" id="statFinals" min="0" required />
+                  </label>
+                  <label class="field">
+                    <span>Runner-Up / Trophy Finishes</span>
+                    <input type="number" id="statPodiums" min="0" required />
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label class="field">
+                    <span>Active Squad Players</span>
+                    <input type="number" id="statSquad" min="0" required />
+                  </label>
+                  <label class="field">
+                    <span>Facebook Supporters</span>
+                    <input type="number" id="statFollowers" min="0" required />
+                  </label>
+                </div>
+                <button type="submit" class="dash-btn dash-btn--primary">
+                  <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                  <span>Apply Stats</span>
+                </button>
+              </form>
+            </div>
           </div>
         </section>
       </div>

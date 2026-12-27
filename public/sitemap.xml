@@ -19,6 +19,12 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://brothers-fc.ronishpaudel.com.np/about</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://brothers-fc.ronishpaudel.com.np/llms.txt</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>

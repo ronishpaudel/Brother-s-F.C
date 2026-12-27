@@ -2,12 +2,13 @@ import { put } from '@vercel/blob';
 import { getStorageCapabilities, githubPutFile, verifySession } from './_utils.js';
 
 const BLOB_CONTENT_PATH = 'cms/content.json';
-const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']);
 const MAX_IMAGE_BYTES = 2.6 * 1024 * 1024; // ~2.6 MB max
 
 function extFromMime(mime) {
   if (mime === 'image/png') return 'png';
   if (mime === 'image/webp') return 'webp';
+  if (mime === 'image/svg+xml') return 'svg';
   return 'jpg';
 }
 

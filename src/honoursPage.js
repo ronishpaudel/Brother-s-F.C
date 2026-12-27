@@ -1,8 +1,9 @@
 import { inject } from '@vercel/analytics';
-import { getBundledContent, loadClubContent } from './contentLoader.js';
+import { getInstantContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS, toNepaliDigits } from './i18n.js';
 import { attachMediaSkeleton, preloadImages } from './mediaLoader.js';
 import { arePwaAlertsEnabled, enablePwaAlerts, initPwa } from './pwa.js';
+import { applySiteChrome } from './siteChrome.js';
 
 inject();
 initPwa();
@@ -15,11 +16,12 @@ const savedLang = (() => {
   }
 })();
 
-const bundled = getBundledContent();
+const instant = getInstantContent();
 const state = {
   lang: savedLang,
-  stats: { ...bundled.stats },
-  honours: bundled.honours,
+  stats: { ...instant.stats },
+  honours: instant.honours,
+  siteSettings: instant.siteSettings,
   openHonourId: null,
 };
 
@@ -208,6 +210,7 @@ function applyLanguage(nextLang) {
   });
 
   updatePwaBtn();
+  applySiteChrome(state.siteSettings, state.lang);
   renderStats();
   renderHonoursCards();
   if (state.openHonourId && !honourModal.hidden) openHonourModal(state.openHonourId, false);
@@ -265,9 +268,12 @@ async function bootstrap() {
   const { content } = await loadClubContent();
   const statsChanged = JSON.stringify(content.stats) !== JSON.stringify(state.stats);
   const honoursChanged = JSON.stringify(content.honours) !== JSON.stringify(state.honours);
+  const chromeChanged = JSON.stringify(content.siteSettings) !== JSON.stringify(state.siteSettings);
 
   state.stats = { ...content.stats };
   state.honours = content.honours;
+  state.siteSettings = content.siteSettings;
+  if (chromeChanged) applySiteChrome(state.siteSettings, state.lang);
   if (statsChanged) renderStats();
   if (honoursChanged) renderHonoursCards();
   preloadImages(state.honours.map((h) => h.image));

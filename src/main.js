@@ -1,7 +1,8 @@
 import { inject } from '@vercel/analytics';
-import { getBundledContent, loadClubContent } from './contentLoader.js';
+import { getInstantContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS, toNepaliDigits } from './i18n.js';
 import { attachMediaSkeleton, navigateWithModifiers, preloadImages } from './mediaLoader.js';
+import { applySiteChrome } from './siteChrome.js';
 import {
   arePwaAlertsEnabled,
   enablePwaAlerts,
@@ -22,11 +23,12 @@ const savedLang = (() => {
   }
 })();
 
-const initial = getBundledContent();
+const initial = getInstantContent();
 
 const state = {
   lang: savedLang,
   stats: { ...initial.stats },
+  siteSettings: initial.siteSettings,
   heroSlides: initial.heroSlides,
   honours: initial.honours,
   newsItems: initial.newsItems,
@@ -185,6 +187,7 @@ function applyLanguage(nextLang) {
 
   syncStatTargets();
   updatePwaButtonsUI();
+  applySiteChrome(state.siteSettings, state.lang);
   carouselApi?.refreshText();
   renderHonours();
   renderNews();
@@ -1029,12 +1032,14 @@ async function hydrateLiveContent() {
   const { content } = await loadClubContent();
 
   const statsChanged = JSON.stringify(content.stats) !== JSON.stringify(state.stats);
+  const chromeChanged = JSON.stringify(content.siteSettings) !== JSON.stringify(state.siteSettings);
   const slidesChanged = JSON.stringify(content.heroSlides) !== JSON.stringify(state.heroSlides);
   const honoursChanged = JSON.stringify(content.honours) !== JSON.stringify(state.honours);
   const newsChanged = JSON.stringify(content.newsItems) !== JSON.stringify(state.newsItems);
   const notifsChanged = JSON.stringify(content.notifications) !== JSON.stringify(state.notifications);
 
   state.stats = { ...content.stats };
+  state.siteSettings = content.siteSettings;
   state.heroSlides = content.heroSlides;
   state.honours = content.honours;
   state.newsItems = content.newsItems;
@@ -1045,6 +1050,7 @@ async function hydrateLiveContent() {
     state.activeHonourId = content.honours[0]?.id || '';
   }
 
+  if (chromeChanged) applySiteChrome(state.siteSettings, state.lang);
   if (statsChanged) syncStatTargets();
   if (slidesChanged) carouselApi?.rebuildSlides();
   if (honoursChanged) renderHonours();

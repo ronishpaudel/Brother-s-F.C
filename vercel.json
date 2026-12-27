@@ -2,7 +2,8 @@
   "rewrites": [
     { "source": "/dashboard", "destination": "/dashboard.html" },
     { "source": "/news", "destination": "/news.html" },
-    { "source": "/honours", "destination": "/honours.html" }
+    { "source": "/honours", "destination": "/honours.html" },
+    { "source": "/about", "destination": "/about.html" }
   ],
   "headers": [
     {

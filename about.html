@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Us — Brothers FC Khajura</title>
+    <meta
+      name="description"
+      content="About Brothers FC (ब्रोदर्स एफ. सि.), Khajura-4, Banke — united by football, bound by brotherhood. Club story, community mission, home kit colours, and contact desk."
+    />
+    <meta name="theme-color" content="#c8102e" />
+    <link rel="canonical" href="https://brothers-fc.ronishpaudel.com.np/about" />
+    <meta property="og:url" content="https://brothers-fc.ronishpaudel.com.np/about" />
+    <meta property="og:title" content="About Us — Brothers FC Khajura" />
+    <meta property="og:image" content="https://brothers-fc.ronishpaudel.com.np/images/fb/club-banner.jpg" />
+
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/images/brothers-logo.svg" />
+    <link rel="apple-touch-icon" href="/images/pwa-192.png" />
+
+    <link rel="preload" as="image" href="/images/fb/club-banner.jpg" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/brothers-logo.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..600,0..1,-50..200&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body class="subpage-body">
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress__bar" id="scrollProgressBar"></div>
+    </div>
+
+    <header class="site-header" id="siteHeader">
+      <div class="container header-inner">
+        <a href="/" class="brand" aria-label="Brothers FC Home">
+          <span class="brand-crest">
+            <img src="/images/brothers-logo.svg" alt="Brother's F.C. Official Crest" width="38" height="38" />
+          </span>
+          <span class="brand-text">
+            <span class="brand-name" data-i18n="brandName">BROTHERS FC</span>
+            <span class="brand-sub" data-i18n="brandSub">KHAJURA-4 · BANKE</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/honours" class="nav-link" data-i18n="navHonours">Honours</a>
+          <a href="/news" class="nav-link" data-i18n="navNews">News</a>
+          <a href="/about" class="nav-link is-active" data-i18n="navAbout">About Us</a>
+          <a href="/#matchday" class="nav-link" data-i18n="navMatchday">Matchday</a>
+        </nav>
+
+        <div class="header-actions">
+          <div class="lang-toggle" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-toggle__btn is-active" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-toggle__btn" data-lang="ne" aria-pressed="false">ने</button>
+          </div>
+
+          <button type="button" class="notif-trigger" id="pwaAlertsTopBtn" aria-label="Enable push notifications">
+            <span class="material-symbols-outlined notif-trigger__icon" aria-hidden="true">notifications_active</span>
+            <span class="notif-trigger__label" data-i18n="pwaEnableAlerts">Push Alerts</span>
+          </button>
+
+          <button type="button" class="menu-trigger" id="menuTrigger" aria-expanded="false" aria-controls="mobileNav" aria-label="Toggle menu">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-nav" id="mobileNav" hidden>
+        <div class="container mobile-nav__inner">
+          <a href="/" class="mobile-nav__link" data-i18n="backToHome">Back to Home</a>
+          <a href="/honours" class="mobile-nav__link" data-i18n="navHonours">Honours</a>
+          <a href="/news" class="mobile-nav__link" data-i18n="mobileNews">News &amp; Notices</a>
+          <a href="/about" class="mobile-nav__link" data-i18n="navAbout">About Us</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. Full-Bleed Cover Image Hero First -->
+      <section class="about-cover-hero" id="aboutCoverFigure" aria-label="Brothers FC Cover Photo">
+        <div class="about-cover-hero__frame media-skeleton" id="aboutCoverFrame">
+          <img
+            id="aboutCoverImg"
+            src="/images/fb/club-banner.jpg"
+            alt="Brothers FC Khajura-4 Banke full senior and youth squad"
+            loading="eager"
+            fetchpriority="high"
+            decoding="sync"
+          />
+        </div>
+        <div class="about-cover-hero__scrim" aria-hidden="true"></div>
+        <div class="container about-cover-hero__overlay">
+          <p class="about-cover-hero__caption" id="aboutCoverCaption">
+            Brothers FC senior &amp; youth squad — Khajura-4, Banke, Nepalgunj
+          </p>
+        </div>
+        <div class="jersey-stripe-bar" aria-hidden="true"></div>
+      </section>
+
+      <!-- 2. About Us Header, MDX Story & Club Details Below -->
+      <section class="archive-section archive-section--white about-main-section">
+        <div class="container">
+          <header class="about-intro-head">
+            <a href="/" class="back-link back-link--light">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+              <span data-i18n="backToHome">Back to Home</span>
+            </a>
+            <p class="section-kicker" id="aboutKicker">OUR STORY · KHAJURA-4, BANKE</p>
+            <h1 class="about-page-title" id="aboutTitle">ABOUT BROTHERS FC</h1>
+            <p class="about-page-sub" id="aboutSubtitle">
+              United by football. Bound by brotherhood. Rooted in our community, competing with pride, and inspiring the next generation.
+            </p>
+          </header>
+
+          <!-- Main MDX Editorial Content + Club Facts Sidebar -->
+          <div class="about-layout">
+            <article class="mdx-prose" id="aboutMdxContent" aria-label="About Brothers FC">
+              <div class="skeleton-card" aria-hidden="true">
+                <span class="skeleton-line skeleton-line--heading skeleton-line--short"></span>
+                <span class="skeleton-line skeleton-line--body"></span>
+                <span class="skeleton-line skeleton-line--body"></span>
+                <span class="skeleton-line skeleton-line--body skeleton-line--med"></span>
+                <span class="skeleton-line skeleton-line--heading skeleton-line--short"></span>
+                <span class="skeleton-line skeleton-line--body"></span>
+                <span class="skeleton-line skeleton-line--body skeleton-line--med"></span>
+              </div>
+            </article>
+
+            <aside class="about-sidebar" aria-label="Club profile and contact">
+              <div class="about-panel">
+                <p class="about-panel__kicker" data-i18n="aboutFactsKicker">CLUB PROFILE</p>
+                <h2 class="about-panel__title" data-i18n="aboutFactsTitle">BROTHERS FC AT A GLANCE</h2>
+                <dl class="about-facts">
+                  <div class="about-facts__row">
+                    <dt data-i18n="aboutBaseLabel">Home Ground</dt>
+                    <dd data-i18n="metaBaseValue">Khajura-4, Banke</dd>
+                  </div>
+                  <div class="about-facts__row">
+                    <dt data-i18n="statFinals">Tournament Finals</dt>
+                    <dd id="aboutStatFinals">04</dd>
+                  </div>
+                  <div class="about-facts__row">
+                    <dt data-i18n="statSquad">Squad Players</dt>
+                    <dd id="aboutStatSquad">28</dd>
+                  </div>
+                  <div class="about-facts__row">
+                    <dt data-i18n="statFollowers">Facebook Supporters</dt>
+                    <dd id="aboutStatFollowers">517</dd>
+                  </div>
+                </dl>
+
+                <div class="about-colors">
+                  <span class="about-colors__label" data-i18n="metaColoursLabel">Home Colours</span>
+                  <div class="about-colors__chips">
+                    <span class="about-color-pill"><i class="swatch__chip swatch__chip--white"></i><span data-i18n="swatchWhite">Kit White</span></span>
+                    <span class="about-color-pill"><i class="swatch__chip swatch__chip--crimson"></i><span data-i18n="swatchCrimson">Jersey Red</span></span>
+                    <span class="about-color-pill"><i class="swatch__chip swatch__chip--black"></i><span data-i18n="swatchBlack">Sleeve Black</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="about-panel about-panel--contact">
+                <p class="about-panel__kicker" data-i18n="aboutContactKicker">CLUB DESK</p>
+                <h2 class="about-panel__title" data-i18n="aboutContactTitle">CONNECT WITH US</h2>
+                <div class="about-contact-links">
+                  <a href="tel:+9779815652979" class="about-contact-item">
+                    <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                    <span>+977 981-5652979 (WhatsApp)</span>
+                  </a>
+                  <a href="mailto:shek72530@gmail.com" class="about-contact-item">
+                    <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+                    <span>shek72530@gmail.com</span>
+                  </a>
+                  <a
+                    href="https://www.facebook.com/profile.php?id=100083195811998"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="about-contact-item"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">public</span>
+                    <span>Official Facebook Page</span>
+                  </a>
+                </div>
+                <div class="about-sidebar__ctas">
+                  <a href="/honours" class="btn btn--primary">
+                    <span class="material-symbols-outlined" aria-hidden="true">emoji_events</span>
+                    <span data-i18n="ctaHonours">Explore Honours</span>
+                  </a>
+                  <a href="/#club" class="btn btn--ghost">
+                    <span class="material-symbols-outlined" aria-hidden="true">checkroom</span>
+                    <span data-i18n="view3dKit">View 3D Home Kit</span>
+                  </a>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Dynamic Club Squad & Team Members Roster -->
+          <section class="team-section" id="team" aria-labelledby="teamHeading">
+            <div class="team-section__head">
+              <div>
+                <p class="section-kicker" data-i18n="teamKicker">SQUAD &amp; HANDLERS</p>
+                <h2 class="section-title" id="teamHeading" data-i18n="teamTitle">TEAM MEMBERS</h2>
+              </div>
+              <p class="section-intro" data-i18n="teamIntro">
+                The players, captains, and local organizers carrying the red and white badge of Khajura-4, Banke.
+              </p>
+            </div>
+            <div class="team-grid" id="aboutTeamGrid"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <div class="footer-brand__row">
+            <img src="/images/brothers-logo.svg" alt="Brother's F.C. Crest" class="footer-crest" width="30" height="30" />
+            <span class="brand-name" data-i18n="brandName">BROTHERS FC</span>
+          </div>
+          <p class="footer-note" data-i18n="footerNote">ब्रोदर्स एफ. सि. · Khajura-4, Banke · Nepalgunj, Nepal · Jay Brother’s FC</p>
+        </div>
+        <div class="footer-links">
+          <a href="/" data-i18n="backToHome">Back to Home</a>
+          <a href="/honours" data-i18n="navHonours">Honours</a>
+          <a href="/news" data-i18n="navNews">News</a>
+          <a href="/about" data-i18n="navAbout">About Us</a>
+        </div>
+        <p class="footer-copy" data-i18n="footerCopy">&copy; 2026 Brothers FC Khajura. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script type="module" src="./src/aboutPage.js"></script>
+  </body>
+</html>

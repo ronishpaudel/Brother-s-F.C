@@ -1,9 +1,10 @@
-const CACHE_NAME = 'brothers-fc-v2';
+const CACHE_NAME = 'brothers-fc-v3';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/news.html',
   '/honours.html',
+  '/about.html',
   '/manifest.webmanifest',
   '/images/brothers-logo.svg',
   '/images/pwa-192.png',

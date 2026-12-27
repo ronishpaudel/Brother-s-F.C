@@ -1,8 +1,9 @@
 import { inject } from '@vercel/analytics';
-import { getBundledContent, loadClubContent } from './contentLoader.js';
+import { getInstantContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS } from './i18n.js';
 import { attachMediaSkeleton, preloadImages } from './mediaLoader.js';
 import { arePwaAlertsEnabled, enablePwaAlerts, initPwa } from './pwa.js';
+import { applySiteChrome } from './siteChrome.js';
 
 inject();
 initPwa();
@@ -15,9 +16,11 @@ const savedLang = (() => {
   }
 })();
 
+const instant = getInstantContent();
 const state = {
   lang: savedLang,
-  newsItems: getBundledContent().newsItems,
+  newsItems: instant.newsItems,
+  siteSettings: instant.siteSettings,
   activeFilter: 'all',
   query: '',
   openArticleId: null,
@@ -87,6 +90,7 @@ function applyLanguage(nextLang) {
 
   if (newsSearchInput) newsSearchInput.placeholder = t('newsSearchPlaceholder');
   updatePwaBtn();
+  applySiteChrome(state.siteSettings, state.lang);
   renderArchive();
 
   if (state.openArticleId && !articleModal.hidden) {
@@ -276,6 +280,9 @@ async function bootstrap() {
 
   const { content } = await loadClubContent();
   const changed = JSON.stringify(content.newsItems) !== JSON.stringify(state.newsItems);
+  const chromeChanged = JSON.stringify(content.siteSettings) !== JSON.stringify(state.siteSettings);
+  state.siteSettings = content.siteSettings;
+  if (chromeChanged) applySiteChrome(state.siteSettings, state.lang);
   if (changed) {
     state.newsItems = content.newsItems;
     renderArchive();
