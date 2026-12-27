@@ -1,5 +1,10 @@
 import { put } from '@vercel/blob';
-import { getStorageCapabilities, githubPutFile, verifySession } from './_utils.js';
+import {
+  getStorageCapabilities,
+  githubPutFile,
+  isQuotaOrRateError,
+  verifySession,
+} from './_utils.js';
 
 const BLOB_CONTENT_PATH = 'cms/content.json';
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']);
@@ -71,19 +76,33 @@ export default async function handler(req, res) {
     const safeName = `${stamp}-${sanitizeSlug(filename)}.${ext}`;
     let publicUrl = '';
     const savedTo = [];
+    let blobWarning = null;
+    let fallbackUsed = false;
 
-    // Primary: Instant CDN upload via Vercel Blob
+    // Primary: Instant CDN upload via Vercel Blob (auto-falls back to GitHub if free tier exceeded)
     if (hasBlob) {
-      const blob = await put(`uploads/${safeName}`, buffer, {
-        access: 'public',
-        contentType: mime,
-        addRandomSuffix: false,
-      });
-      publicUrl = blob.url;
-      savedTo.push('vercel-blob');
+      try {
+        const blob = await put(`uploads/${safeName}`, buffer, {
+          access: 'public',
+          contentType: mime,
+          addRandomSuffix: false,
+        });
+        publicUrl = blob.url;
+        savedTo.push('vercel-blob');
+      } catch (err) {
+        blobWarning = err?.message || 'Vercel Blob upload failed';
+        console.error('Vercel Blob upload error (falling back to GitHub):', blobWarning);
+        if (!hasGithub) {
+          const hint = isQuotaOrRateError(err)
+            ? 'Vercel Blob free-tier quota exceeded. Add GITHUB_TOKEN in Vercel env vars for automatic GitHub fallback.'
+            : `Image upload failed: ${blobWarning}`;
+          return res.status(503).json({ error: hint });
+        }
+        fallbackUsed = true;
+      }
     }
 
-    // Fallback / Git Backup: Commit image into public/images/uploads/
+    // Mirror / Automatic Free-Tier Fallback: Commit image into public/images/uploads/
     if (hasGithub) {
       try {
         const repoPath = `public/images/uploads/${safeName}`;
@@ -92,18 +111,30 @@ export default async function handler(req, res) {
           base64Data,
           `cms(image): upload ${safeName} by ${session.user}`
         );
-        if (!publicUrl) publicUrl = `/images/uploads/${safeName}`;
+        if (!publicUrl) {
+          const repo = process.env.GITHUB_REPO || 'ronishpaudel/Brother-s-F.C';
+          const branch = process.env.GITHUB_BRANCH || 'main';
+          // Serve immediately from GitHub raw CDN so the image works right away before Vercel rebuild finishes
+          publicUrl = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/${repoPath}`;
+        }
         savedTo.push('github');
       } catch (err) {
         if (!publicUrl) {
-          return res.status(500).json({ error: `Image upload failed: ${err.message}` });
+          return res.status(500).json({ error: `Image upload failed on both Vercel Blob and GitHub: ${err.message}` });
         }
         // If Blob already succeeded, keep going even if GitHub mirror had a hiccup
         console.error('GitHub image backup warning:', err.message);
       }
     }
 
-    return res.status(200).json({ ok: true, url: publicUrl, savedTo, mode });
+    return res.status(200).json({
+      ok: true,
+      url: publicUrl,
+      savedTo,
+      mode,
+      fallbackUsed,
+      blobWarning,
+    });
   }
 
   // ACTION 2: Save full dynamic content JSON (Hero Slides, News, Honours, Stats, Notifications)
@@ -126,20 +157,34 @@ export default async function handler(req, res) {
     const jsonString = JSON.stringify(payload, null, 2);
     const savedTo = [];
     let instant = false;
+    let blobWarning = null;
+    let fallbackUsed = false;
 
-    // Primary: Save to Vercel Blob (live globally in <1 second!)
+    // Primary: Save to Vercel Blob (live globally in <1 second; auto-fails over to GitHub if quota exceeded)
     if (hasBlob) {
-      await put(BLOB_CONTENT_PATH, jsonString, {
-        access: 'public',
-        contentType: 'application/json',
-        addRandomSuffix: false,
-        allowOverwrite: true,
-      });
-      savedTo.push('vercel-blob');
-      instant = true;
+      try {
+        await put(BLOB_CONTENT_PATH, jsonString, {
+          access: 'public',
+          contentType: 'application/json',
+          addRandomSuffix: false,
+          allowOverwrite: true,
+        });
+        savedTo.push('vercel-blob');
+        instant = true;
+      } catch (err) {
+        blobWarning = err?.message || 'Vercel Blob write failed';
+        console.error('Vercel Blob publish error (falling back to GitHub):', blobWarning);
+        if (!hasGithub) {
+          const hint = isQuotaOrRateError(err)
+            ? 'Vercel Blob free-tier limit exceeded. Add GITHUB_TOKEN in Vercel env vars for automatic GitHub fallback.'
+            : `Failed to publish to Vercel Blob: ${blobWarning}`;
+          return res.status(503).json({ error: hint });
+        }
+        fallbackUsed = true;
+      }
     }
 
-    // Fallback & Git Backup: Commit updated public/content.json to GitHub
+    // Mirror & Automatic Free-Tier Fallback: Commit updated public/content.json to GitHub
     if (hasGithub) {
       try {
         const commitMsg = `cms: ${String(summary || 'update club content').slice(0, 72)} (by ${session.user})`;
@@ -151,7 +196,9 @@ export default async function handler(req, res) {
         savedTo.push('github');
       } catch (err) {
         if (!instant) {
-          return res.status(500).json({ error: `Failed to publish to GitHub: ${err.message}` });
+          return res.status(500).json({
+            error: `Failed to publish to both Vercel Blob and GitHub: ${err.message}`,
+          });
         }
         console.error('GitHub JSON mirror warning:', err.message);
       }
@@ -161,6 +208,8 @@ export default async function handler(req, res) {
       ok: true,
       instant,
       savedTo,
+      fallbackUsed,
+      blobWarning,
       updatedAt: payload.updatedAt,
       updatedBy: session.user,
     });

@@ -5,6 +5,13 @@ import {
   saveContentCache,
 } from './contentLoader.js';
 import { DEFAULT_SITE_SETTINGS } from './data.js';
+import {
+  buildNepalIso,
+  computeMatchAlertMilestones,
+  formatKickoffNepal,
+  formatTime12h,
+  getNepalParts,
+} from './matchSchedule.js';
 import { renderMdxToHtml } from './mdxRenderer.js';
 import { applySiteChrome } from './siteChrome.js';
 
@@ -56,6 +63,7 @@ const panels = {
   honours: document.getElementById('panel-honours'),
   about: document.getElementById('panel-about'),
   team: document.getElementById('panel-team'),
+  matches: document.getElementById('panel-matches'),
   site: document.getElementById('panel-site'),
 };
 
@@ -63,6 +71,7 @@ const countNews = document.getElementById('countNews');
 const countHero = document.getElementById('countHero');
 const countHonours = document.getElementById('countHonours');
 const countTeam = document.getElementById('countTeam');
+const countMatches = document.getElementById('countMatches');
 
 const newsForm = document.getElementById('newsForm');
 const newsEditId = document.getElementById('newsEditId');
@@ -162,6 +171,22 @@ const socialInstagram = document.getElementById('socialInstagram');
 const socialTiktok = document.getElementById('socialTiktok');
 const socialWhatsapp = document.getElementById('socialWhatsapp');
 const siteSettingsSubmitLabel = document.getElementById('siteSettingsSubmitLabel');
+
+const matchForm = document.getElementById('matchForm');
+const matchEditId = document.getElementById('matchEditId');
+const matchFormHeading = document.getElementById('matchFormHeading');
+const resetMatchFormBtn = document.getElementById('resetMatchFormBtn');
+const matchSubmitLabel = document.getElementById('matchSubmitLabel');
+const matchOpponentEn = document.getElementById('matchOpponentEn');
+const matchCompEn = document.getElementById('matchCompEn');
+const matchVenueEn = document.getElementById('matchVenueEn');
+const matchDateInput = document.getElementById('matchDateInput');
+const matchTimeInput = document.getElementById('matchTimeInput');
+const matchStatusInput = document.getElementById('matchStatusInput');
+const matchAlertsEnabled = document.getElementById('matchAlertsEnabled');
+const matchCronTimeline = document.getElementById('matchCronTimeline');
+const matchesItemsList = document.getElementById('matchesItemsList');
+const runCronNowBtn = document.getElementById('runCronNowBtn');
 
 const aboutForm = document.getElementById('aboutForm');
 const aboutImageFile = document.getElementById('aboutImageFile');
@@ -634,8 +659,15 @@ async function handleImageUpload(fileInput, urlInput, previewImg, labelEl) {
 
     urlInput.value = data.url;
     clearFieldError(urlInput);
-    labelEl.textContent = `Uploaded (${data.savedTo?.join(' + ') || 'ready'})`;
-    showBanner(`Image uploaded cleanly to ${data.savedTo?.join(' + ')}.`, 'success');
+    labelEl.textContent = data.fallbackUsed
+      ? 'Uploaded via GitHub Fallback'
+      : `Uploaded (${data.savedTo?.join(' + ') || 'ready'})`;
+    showBanner(
+      data.fallbackUsed
+        ? 'Vercel Blob limit reached — image uploaded cleanly via GitHub fallback!'
+        : `Image uploaded cleanly to ${data.savedTo?.join(' + ')}.`,
+      'success'
+    );
   } catch (err) {
     labelEl.textContent = originalText;
     showBanner(err.message || 'Image upload failed.', 'error');
@@ -750,6 +782,7 @@ tabButtons.forEach((btn) => {
 function renderAllLists() {
   if (!state.content) return;
   if (!Array.isArray(state.content.teamMembers)) state.content.teamMembers = [];
+  if (!Array.isArray(state.content.matches)) state.content.matches = [];
   if (!state.content.siteSettings) {
     state.content.siteSettings = {
       logo: DEFAULT_SITE_SETTINGS.logo,
@@ -762,11 +795,14 @@ function renderAllLists() {
   countHero.textContent = String(state.content.heroSlides.length);
   countHonours.textContent = String(state.content.honours.length);
   if (countTeam) countTeam.textContent = String(state.content.teamMembers.length);
+  if (countMatches) countMatches.textContent = String(state.content.matches.length);
 
   renderNewsList();
   renderHeroList();
   renderHonoursList();
   renderTeamMembersList();
+  renderMatchesList();
+  renderMatchCronPreview();
   populateAboutForm();
   populateSiteSettingsForm();
   applySiteChrome(state.content.siteSettings, 'en');
@@ -1625,6 +1661,219 @@ memberForm?.addEventListener('submit', async (e) => {
   showBanner('Team member saved in English & नेपाली! Click "Publish Live" to update /about.', 'success');
 });
 
+/* Scheduled Matches & 4-Stage Automatic Cron Alerts */
+function renderMatchCronPreview() {
+  if (!matchCronTimeline) return;
+  const iso = buildNepalIso(matchDateInput?.value, matchTimeInput?.value);
+  if (!iso || matchStatusInput?.value === 'completed' || !matchAlertsEnabled?.checked) {
+    matchCronTimeline.innerHTML =
+      '<p class="dash-muted" style="margin:0;">Pick a match date &amp; kickoff time (e.g. 1:00 PM) to preview the 4 automatic notification times.</p>';
+    return;
+  }
+
+  const milestones = computeMatchAlertMilestones({
+    id: 'preview',
+    opponent: { en: matchOpponentEn?.value.trim() || 'Opponent' },
+    competition: { en: matchCompEn?.value.trim() || 'Matchday' },
+    venue: { en: matchVenueEn?.value.trim() || 'Khajura-4' },
+    kickoffAt: iso,
+    status: matchStatusInput?.value || 'upcoming',
+    alertsEnabled: true,
+  });
+
+  matchCronTimeline.innerHTML = milestones
+    .map((m) => {
+      const p = getNepalParts(m.targetMs);
+      const timeStr = m.stage === 'morning' ? '7:00–8:00 AM' : formatTime12h(p.hours, p.minutes, 'en');
+      return `
+        <div class="cron-step">
+          <span class="material-symbols-outlined" aria-hidden="true">${m.icon}</span>
+          <div>
+            <strong>${timeStr} NST</strong>
+            <span>${m.label}</span>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+[matchDateInput, matchTimeInput, matchStatusInput, matchAlertsEnabled, matchOpponentEn].forEach((el) => {
+  el?.addEventListener('input', renderMatchCronPreview);
+  el?.addEventListener('change', renderMatchCronPreview);
+});
+
+function renderMatchesList() {
+  if (!matchesItemsList) return;
+  matchesItemsList.innerHTML = '';
+  const list = state.content.matches || [];
+
+  if (list.length === 0) {
+    matchesItemsList.innerHTML =
+      '<p class="dash-muted">No scheduled matches yet. Add a fixture on the left (e.g. 1:00 PM) to activate Morning (7–8 AM), 1h, 30m, and exact Kickoff cron notifications.</p>';
+    return;
+  }
+
+  list.forEach((m, idx) => {
+    const row = document.createElement('div');
+    row.className = 'list-row list-row--match';
+    const opp = typeof m.opponent === 'object' ? m.opponent.en : m.opponent;
+    const comp = typeof m.competition === 'object' ? m.competition.en : m.competition;
+    const sent = m.sentAlerts || {};
+    const stages = [
+      { key: 'morning', label: '7–8 AM' },
+      { key: '1h', label: '1 hr' },
+      { key: '30m', label: '30 min' },
+      { key: 'kickoff', label: 'Kickoff' },
+    ];
+    const pillsHtml = stages
+      .map(
+        (s) =>
+          `<span class="cron-pill${sent[s.key] ? ' is-sent' : ''}">${sent[s.key] ? '✓ ' : ''}${s.label}</span>`
+      )
+      .join('');
+
+    row.innerHTML = `
+      <div class="match-row__badge">
+        <span class="material-symbols-outlined" aria-hidden="true">sports_soccer</span>
+      </div>
+      <div>
+        <p class="list-row__title">Brothers FC vs ${opp}</p>
+        <p class="list-row__meta">${comp} · ${formatKickoffNepal(m.kickoffAt, 'en')} · ${String(m.status || 'upcoming').toUpperCase()}</p>
+        <div class="cron-pill-row">${pillsHtml}</div>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="row-btn" data-edit="${m.id}" title="Edit">
+          <span class="material-symbols-outlined">edit</span>
+        </button>
+        <button type="button" class="row-btn row-btn--danger" data-del="${idx}" title="Delete">
+          <span class="material-symbols-outlined">delete</span>
+        </button>
+      </div>
+    `;
+
+    row.querySelector('[data-edit]')?.addEventListener('click', () => {
+      clearFormErrors(matchForm);
+      matchEditId.value = m.id;
+      matchFormHeading.textContent = 'Edit Scheduled Match';
+      matchSubmitLabel.textContent = 'Update Match Schedule';
+      resetMatchFormBtn.hidden = false;
+      matchOpponentEn.value = opp || '';
+      matchCompEn.value = comp || '';
+      matchVenueEn.value = typeof m.venue === 'object' ? m.venue.en : m.venue || '';
+      const ms = Date.parse(m.kickoffAt);
+      if (Number.isFinite(ms)) {
+        const p = getNepalParts(ms);
+        matchDateInput.value = `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+        matchTimeInput.value = `${String(p.hours).padStart(2, '0')}:${String(p.minutes).padStart(2, '0')}`;
+      }
+      matchStatusInput.value = m.status || 'upcoming';
+      matchAlertsEnabled.checked = m.alertsEnabled !== false;
+      renderMatchCronPreview();
+      scrollCardFormToTop(matchForm, matchOpponentEn);
+    });
+
+    row.querySelector('[data-del]')?.addEventListener('click', () => {
+      list.splice(idx, 1);
+      markDirty();
+      renderAllLists();
+      showToast('Match removed from schedule.', 'info');
+    });
+
+    matchesItemsList.appendChild(row);
+  });
+}
+
+function resetMatchForm() {
+  clearFormErrors(matchForm);
+  matchForm?.reset();
+  if (matchEditId) matchEditId.value = '';
+  if (matchFormHeading) matchFormHeading.textContent = 'Schedule Match & Alerts';
+  if (matchSubmitLabel) matchSubmitLabel.textContent = 'Save Match Schedule';
+  if (resetMatchFormBtn) resetMatchFormBtn.hidden = true;
+  if (matchTimeInput) matchTimeInput.value = '13:00';
+  if (matchAlertsEnabled) matchAlertsEnabled.checked = true;
+  renderMatchCronPreview();
+}
+resetMatchFormBtn?.addEventListener('click', resetMatchForm);
+
+matchForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const ok = validateForm(matchForm, [
+    { el: matchOpponentEn, label: 'Opponent Club', required: true, minLen: 2 },
+    { el: matchCompEn, label: 'Tournament / Match Type', required: true, minLen: 2 },
+    { el: matchVenueEn, label: 'Venue / Ground', required: true, minLen: 2 },
+    { el: matchDateInput, label: 'Match Date', required: true },
+    { el: matchTimeInput, label: 'Kickoff Time', required: true },
+  ]);
+  if (!ok) return;
+
+  const opponentEn = matchOpponentEn.value.trim();
+  const compEn = matchCompEn.value.trim();
+  const venueEn = matchVenueEn.value.trim();
+  const kickoffAt = buildNepalIso(matchDateInput.value, matchTimeInput.value);
+
+  const origLabel = matchSubmitLabel.textContent;
+  matchSubmitLabel.textContent = 'Translating to नेपाली...';
+  const [opponentNe, compNe, venueNe] = await translateBatchToNepali([opponentEn, compEn, venueEn]);
+  matchSubmitLabel.textContent = origLabel;
+
+  const id = matchEditId.value || `match-${slugify(opponentEn)}-${Date.now().toString(36)}`;
+  const existing = (state.content.matches || []).find((m) => m.id === id);
+  const entry = {
+    id,
+    opponent: { en: opponentEn, ne: opponentNe || opponentEn },
+    competition: { en: compEn, ne: compNe || compEn },
+    venue: { en: venueEn, ne: venueNe || venueEn },
+    kickoffAt,
+    status: matchStatusInput.value || 'upcoming',
+    alertsEnabled: Boolean(matchAlertsEnabled.checked),
+    sentAlerts: existing && existing.kickoffAt === kickoffAt ? existing.sentAlerts || {} : {},
+  };
+
+  if (!Array.isArray(state.content.matches)) state.content.matches = [];
+  const existingIdx = state.content.matches.findIndex((m) => m.id === id);
+  if (existingIdx >= 0) state.content.matches[existingIdx] = entry;
+  else state.content.matches.unshift(entry);
+
+  markDirty();
+  resetMatchForm();
+  renderAllLists();
+  showBanner('Match scheduled with 4 automatic alerts (Morning 7–8 AM, 1h, 30m, Kickoff)! Click "Publish Live".', 'success');
+});
+
+runCronNowBtn?.addEventListener('click', async () => {
+  runCronNowBtn.disabled = true;
+  const orig = runCronNowBtn.textContent;
+  runCronNowBtn.textContent = 'Checking cron...';
+  try {
+    const res = await fetch('/api/cron-match-alerts', { method: 'POST' });
+    const data = await res.json();
+    if (res.status === 401) {
+      handleSessionExpired();
+      return;
+    }
+    if (!res.ok) throw new Error(data.error || 'Cron check failed.');
+    if (data.dueCount > 0) {
+      showToast(
+        `Dispatched ${data.dueCount} match alert(s) at ${data.checkedAtNst}!`,
+        'success',
+        'CRON DISPATCHED'
+      );
+      const reloaded = await loadClubContent();
+      state.content = reloaded.content;
+      renderAllLists();
+    } else {
+      showToast(`Cron healthy (${data.checkedAtNst}) — no match alerts due right now.`, 'info', 'CRON OK');
+    }
+  } catch (err) {
+    showToast(err.message || 'Cron check failed.', 'error', 'CRON ERROR');
+  } finally {
+    runCronNowBtn.disabled = false;
+    runCronNowBtn.textContent = orig;
+  }
+});
+
 /* Unified Site Brand Logo & Footer Settings */
 function populateSiteSettingsForm() {
   const s = state.content?.siteSettings;
@@ -1751,9 +2000,13 @@ publishAllBtn.addEventListener('click', async () => {
 
     saveContentCache(state.content);
     clearDirty();
-    const timingMsg = data.instant
-      ? 'Live instantly via Vercel Blob (and mirrored to GitHub backup)!'
-      : 'Committed to GitHub — Vercel will finish redeploying in ~15–20 seconds!';
+    const timingMsg = data.fallbackUsed
+      ? 'Vercel Blob free-tier limit hit — automatically saved via GitHub fallback! Live via GitHub CDN immediately and Vercel auto-deploy.'
+      : data.instant
+        ? data.savedTo?.includes('github')
+          ? 'Live instantly via Vercel Blob and mirrored to GitHub backup!'
+          : 'Live instantly via Vercel Blob!'
+        : 'Committed to GitHub — live via GitHub CDN & Vercel auto-deploy!';
     showBanner(`Published cleanly by ${data.updatedBy} (${data.savedTo.join(' + ')}). ${timingMsg}`, 'success');
   } catch (err) {
     showBanner(err.message || 'Failed to publish.', 'error');
@@ -1805,9 +2058,9 @@ async function enterDashboard(user, storageMode, localPreview = false, role = nu
     : `Signed in as ${user}${roleSuffix}`;
 
   const modeLabels = {
-    'blob+github': 'Blob (Instant) + GitHub',
-    blob: 'Vercel Blob (Instant)',
-    github: 'GitHub Auto-Deploy',
+    'blob+github': 'Vercel Blob + GitHub Failover',
+    blob: 'Vercel Blob Only',
+    github: 'GitHub Mode (Zero Vercel Quota)',
     local: 'Local Preview',
     unconfigured: 'Setup Env Vars',
   };

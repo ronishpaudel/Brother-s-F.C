@@ -703,12 +703,16 @@ body {
     padding: 18px 0 48px;
   }
 
-  /* Clean 2x2 symmetrical route grid on mobile — all 4 routes visible with zero clipping */
+  /* Clean 2-column route grid on mobile — odd trailing tab spans full width cleanly */
   .dash-tabs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 18px;
+  }
+
+  .dash-tab:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .dash-tab {
@@ -1485,5 +1489,110 @@ body {
     right: 12px;
     bottom: 12px;
     width: auto;
+  }
+}
+
+/* ==========================================================================
+   Matches & Cron Timeline Styles (Dashboard)
+   ========================================================================== */
+.cron-preview-box {
+  padding: 13px 14px;
+  border-radius: 6px;
+  background: #f8f7f3;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--crimson);
+}
+
+.cron-preview-box__title {
+  margin: 0 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.cron-preview-box__title .material-symbols-outlined {
+  font-size: 17px;
+  color: var(--crimson);
+}
+
+.cron-timeline {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cron-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+}
+
+.cron-step .material-symbols-outlined {
+  font-size: 18px;
+  color: var(--crimson);
+  flex-shrink: 0;
+}
+
+.cron-step strong {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.cron-step span {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.match-row__badge {
+  width: 54px;
+  height: 54px;
+  border-radius: 8px;
+  background: var(--obsidian);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  border-bottom: 3px solid var(--crimson);
+  justify-self: center;
+}
+
+.match-row__badge .material-symbols-outlined {
+  font-size: 24px;
+  color: #ff3a52;
+}
+
+.cron-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.cron-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #efeee9;
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.cron-pill.is-sent {
+  background: #dcfce7;
+  color: #166534;
+}
+
+@media (max-width: 640px) {
+  .cron-timeline {
+    grid-template-columns: 1fr;
   }
 }

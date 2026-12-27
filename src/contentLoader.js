@@ -6,6 +6,7 @@ import {
   DEFAULT_ABOUT,
   DEFAULT_SITE_SETTINGS,
   DEFAULT_TEAM_MEMBERS,
+  DEFAULT_MATCHES,
 } from './data.js';
 
 export const DEFAULT_STATS = {
@@ -32,6 +33,7 @@ export function getBundledContent() {
     newsItems: NEWS_ITEMS.map((n) => ({ ...n })),
     notifications: INITIAL_NOTIFICATIONS.map((n) => ({ ...n })),
     teamMembers: DEFAULT_TEAM_MEMBERS.map((m) => ({ ...m })),
+    matches: DEFAULT_MATCHES.map((m) => ({ ...m })),
     about: {
       kicker: { ...DEFAULT_ABOUT.kicker },
       title: { ...DEFAULT_ABOUT.title },
@@ -127,6 +129,7 @@ export function normalizeContent(raw) {
         : fallback.newsItems,
     notifications: Array.isArray(raw.notifications) ? raw.notifications : fallback.notifications,
     teamMembers: normalizeTeamMembers(raw.teamMembers, fallback.teamMembers),
+    matches: Array.isArray(raw.matches) ? raw.matches : fallback.matches,
     about: normalizeAbout(raw.about, fallback.about),
   };
 }
@@ -171,9 +174,13 @@ function saveCache(content) {
 /**
  * Loads fresh live dynamic club content with zero-DB hybrid fallback chain:
  * 1. Live Vercel API (/api/content -> Vercel Blob primary, GitHub fallback)
- * 2. Static /content.json (shipped with the repo / Vite build)
- * 3. Bundled defaults in src/data.js
+ * 2. Direct GitHub Raw CDN (works even if Vercel free-tier functions/Blob are exceeded)
+ * 3. Static /content.json (shipped with the repo / Vite build)
+ * 4. Bundled defaults in src/data.js
  */
+const GITHUB_RAW_CONTENT_URL =
+  'https://raw.githubusercontent.com/ronishpaudel/Brother-s-F.C/main/public/content.json';
+
 export async function loadClubContent() {
   const isLocal =
     window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -203,10 +210,25 @@ export async function loadClubContent() {
       }
     }
   } catch {
-    // Fall through cleanly to static /content.json
+    // Fall through cleanly to GitHub Raw / static /content.json
   }
 
-  // 2. Fallback to static /content.json
+  // 2. Fallback to GitHub Raw CDN (bypasses Vercel API/Blob entirely if free tier exceeded)
+  if (!isLocal) {
+    try {
+      const ghRes = await fetch(`${GITHUB_RAW_CONTENT_URL}?t=${Date.now()}`, { cache: 'no-store' });
+      if (ghRes.ok) {
+        const json = await ghRes.json();
+        const normalized = normalizeContent(json);
+        saveCache(normalized);
+        return { source: 'github-raw', content: normalized };
+      }
+    } catch {
+      // Fall through to static /content.json
+    }
+  }
+
+  // 3. Fallback to static /content.json
   try {
     const staticRes = await fetch(`/content.json?t=${Date.now()}`, { cache: 'no-store' });
     if (staticRes.ok) {
@@ -219,6 +241,6 @@ export async function loadClubContent() {
     // Fall through to bundled data
   }
 
-  // 3. Bundled safe fallback
+  // 4. Bundled safe fallback
   return { source: 'bundled', content: getBundledContent() };
 }

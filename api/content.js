@@ -1,7 +1,51 @@
 import { list } from '@vercel/blob';
-import { getStorageCapabilities, githubGetFile } from './_utils.js';
+import {
+  getStorageCapabilities,
+  githubGetFile,
+  githubRawGetJson,
+  pickFresherContent,
+} from './_utils.js';
 
 const BLOB_CONTENT_PATH = 'cms/content.json';
+
+async function readFromBlob() {
+  try {
+    const result = await list({ prefix: BLOB_CONTENT_PATH, limit: 5 });
+    const match = result.blobs.find((b) => b.pathname === BLOB_CONTENT_PATH) || result.blobs[0];
+    if (match?.url) {
+      const blobResp = await fetch(`${match.url}?t=${Date.now()}`);
+      if (blobResp.ok) {
+        return { source: 'vercel-blob', data: await blobResp.json() };
+      }
+    }
+  } catch (err) {
+    console.error('Blob read fallback (switching to GitHub):', err?.message);
+  }
+  return null;
+}
+
+async function readFromGithub(hasGithub) {
+  if (hasGithub) {
+    try {
+      const ghFile = await githubGetFile('public/content.json');
+      if (ghFile?.content) {
+        return { source: 'github', data: JSON.parse(ghFile.content) };
+      }
+    } catch (err) {
+      console.error('GitHub API read fallback:', err?.message);
+    }
+  }
+
+  try {
+    const rawJson = await githubRawGetJson('public/content.json');
+    if (rawJson && typeof rawJson === 'object') {
+      return { source: 'github-raw', data: rawJson };
+    }
+  } catch (err) {
+    console.error('GitHub raw read fallback:', err?.message);
+  }
+  return null;
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -11,36 +55,23 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   const { hasBlob, hasGithub } = getStorageCapabilities();
 
-  // 1. Primary: Read instant live content from Vercel Blob (if configured & exists)
+  // Read Vercel Blob primary; if Blob fails (quota/outage) OR GitHub has a newer
+  // updatedAt (e.g. written by GitHub Actions failover), serve the freshest copy.
+  let blobCopy = null;
   if (hasBlob) {
-    try {
-      const result = await list({ prefix: BLOB_CONTENT_PATH, limit: 5 });
-      const match = result.blobs.find((b) => b.pathname === BLOB_CONTENT_PATH) || result.blobs[0];
-      if (match?.url) {
-        const blobResp = await fetch(`${match.url}?t=${Date.now()}`);
-        if (blobResp.ok) {
-          const json = await blobResp.json();
-          return res.status(200).json({ source: 'vercel-blob', data: json });
-        }
-      }
-    } catch (err) {
-      console.error('Blob read fallback:', err?.message);
-    }
+    blobCopy = await readFromBlob();
   }
 
-  // 2. Fallback: Read live content directly from GitHub repo
-  if (hasGithub) {
-    try {
-      const ghFile = await githubGetFile('public/content.json');
-      if (ghFile?.content) {
-        const json = JSON.parse(ghFile.content);
-        return res.status(200).json({ source: 'github', data: json });
-      }
-    } catch (err) {
-      console.error('GitHub read fallback:', err?.message);
-    }
+  let ghCopy = null;
+  if (!blobCopy || hasGithub) {
+    ghCopy = await readFromGithub(hasGithub);
   }
 
-  // 3. Static Fallback signal (client will load /content.json)
+  const chosen = pickFresherContent(blobCopy, ghCopy);
+  if (chosen?.data) {
+    return res.status(200).json({ source: chosen.source, data: chosen.data });
+  }
+
+  // Static Fallback signal (client will load /content.json)
   return res.status(200).json({ source: 'static', data: null });
 }

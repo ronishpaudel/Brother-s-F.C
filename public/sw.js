@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brothers-fc-v4';
+const CACHE_NAME = 'brothers-fc-v5';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -10,6 +10,9 @@ const CORE_ASSETS = [
   '/images/brothers-logo.svg',
   '/images/pwa-192.png',
   '/images/pwa-512.png',
+  '/images/pwa-maskable-192.png',
+  '/images/pwa-maskable-512.png',
+  '/images/apple-touch-icon.png',
   '/images/fb/night-action.jpg',
   '/images/fb/squad-2024.jpg',
   '/images/fb/club-banner.jpg',

@@ -12,7 +12,9 @@ import {
   notifyIfNewClubPost,
   onInstallAvailable,
   promptInstallApp,
+  startMatchReminderScheduler,
 } from './pwa.js';
+import { formatKickoffNepal, getNextActiveMatch } from './matchSchedule.js';
 
 inject();
 initPwa();
@@ -35,6 +37,7 @@ const state = {
   honours: initial.honours,
   newsItems: initial.newsItems,
   notifications: initial.notifications.map((n) => ({ ...n })),
+  matches: initial.matches || [],
   activeHonourId: initial.honours[0]?.id || '',
   activeFilter: 'all',
   reminderSet: arePwaAlertsEnabled(),
@@ -113,6 +116,13 @@ const modalShareSlot = document.getElementById('modalShareSlot');
 const modalCloseBtn = document.getElementById('modalCloseBtn');
 
 const matchReminderBtn = document.getElementById('matchReminderBtn');
+const matchBadgeIcon = document.getElementById('matchBadgeIcon');
+const matchBadgeText = document.getElementById('matchBadgeText');
+const matchVenueText = document.getElementById('matchVenueText');
+const matchVsText = document.getElementById('matchVsText');
+const matchOpponentText = document.getElementById('matchOpponentText');
+const matchDateText = document.getElementById('matchDateText');
+const matchKickoffText = document.getElementById('matchKickoffText');
 const jerseyStage = document.getElementById('jerseyStage');
 const jerseyCanvas = document.getElementById('jerseyCanvas');
 const heroAmbientCanvas = document.getElementById('heroAmbientCanvas');
@@ -163,6 +173,66 @@ function updatePwaButtonsUI() {
   }
 }
 
+function renderMatchdayCard() {
+  const nextMatch = getNextActiveMatch(state.matches);
+  if (!nextMatch) return;
+
+  const kickoffMs = Date.parse(nextMatch.kickoffAt);
+  const isLive = nextMatch.status === 'live' || (Number.isFinite(kickoffMs) && Date.now() >= kickoffMs);
+
+  if (matchBadgeIcon) matchBadgeIcon.textContent = isLive ? 'sports_soccer' : 'event_upcoming';
+  if (matchBadgeText) {
+    const comp = pick(nextMatch.competition) || (state.lang === 'ne' ? 'आगामी खेल' : 'UPCOMING MATCH');
+    matchBadgeText.textContent = isLive
+      ? state.lang === 'ne'
+        ? `लाइभ · ${comp}`
+        : `LIVE NOW · ${comp}`
+      : `${state.lang === 'ne' ? 'आगामी खेल' : 'NEXT MATCH'} · ${comp}`;
+  }
+  if (matchVenueText) matchVenueText.textContent = pick(nextMatch.venue) || 'Khajura-4, Banke';
+  if (matchVsText) matchVsText.textContent = state.lang === 'ne' ? 'विरुद्ध' : 'VS';
+  if (matchOpponentText) matchOpponentText.textContent = (pick(nextMatch.opponent) || '').toUpperCase();
+  if (matchDateText) {
+    matchDateText.textContent = isLive
+      ? state.lang === 'ne'
+        ? 'खेल सुरु भयो!'
+        : 'MATCH STARTED'
+      : formatKickoffNepal(nextMatch.kickoffAt, state.lang);
+  }
+  if (matchKickoffText) {
+    matchKickoffText.textContent =
+      state.lang === 'ne'
+        ? 'स्वचालित सूचना: बिहान ७–८ · १ घण्टा · ३० मिनेट · किकअफ'
+        : 'ALERTS: 7–8 AM · 1 HR · 30 MIN · EXACT KICKOFF';
+  }
+}
+
+function syncMatchAlerts() {
+  renderMatchdayCard();
+  startMatchReminderScheduler(
+    state.matches,
+    () => state.lang,
+    (milestone, match) => {
+      const notifId = `match-${match.id}-${milestone.stage}`;
+      if (!state.notifications.some((n) => n.id === notifId)) {
+        state.notifications.unshift({
+          id: notifId,
+          articleId: null,
+          type: milestone.type,
+          icon: milestone.icon,
+          time: { en: milestone.label, ne: milestone.type.ne },
+          unread: true,
+          title: milestone.title,
+          summary: milestone.summary,
+        });
+        renderNotifications();
+      }
+      showToast(pick(milestone.title), null);
+      renderMatchdayCard();
+    }
+  );
+}
+
 /* ==========================================================================
    Language Application (English / Nepali)
    ========================================================================== */
@@ -196,6 +266,7 @@ function applyLanguage(nextLang) {
   renderHonours();
   renderNews();
   renderNotifications();
+  renderMatchdayCard();
 
   if (state.openArticleId && !articleModal.hidden) {
     openArticleModal(state.openArticleId, false);
@@ -1095,12 +1166,14 @@ async function hydrateLiveContent() {
   const honoursChanged = JSON.stringify(content.honours) !== JSON.stringify(state.honours);
   const newsChanged = JSON.stringify(content.newsItems) !== JSON.stringify(state.newsItems);
   const notifsChanged = JSON.stringify(content.notifications) !== JSON.stringify(state.notifications);
+  const matchesChanged = JSON.stringify(content.matches || []) !== JSON.stringify(state.matches);
 
   state.stats = { ...content.stats };
   state.siteSettings = content.siteSettings;
   state.heroSlides = content.heroSlides;
   state.honours = content.honours;
   state.newsItems = content.newsItems;
+  state.matches = content.matches || [];
   if (notifsChanged) {
     state.notifications = content.notifications.map((n) => ({ ...n }));
   }
@@ -1114,6 +1187,7 @@ async function hydrateLiveContent() {
   if (honoursChanged) renderHonours();
   if (newsChanged) renderNews();
   if (notifsChanged) renderNotifications();
+  if (matchesChanged) syncMatchAlerts();
 
   // Gently warm browser cache for all remaining club photos
   preloadImages([
@@ -1179,6 +1253,7 @@ function initMobileSplash() {
 initMobileSplash();
 carouselApi = initHeroCarousel();
 applyLanguage(state.lang);
+syncMatchAlerts();
 initScrollReveals();
 initStatCounters();
 initActiveSectionSpy();

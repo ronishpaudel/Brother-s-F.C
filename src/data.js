@@ -789,3 +789,5 @@ export const DEFAULT_TEAM_MEMBERS = [
     link: 'https://ronishpaudel.com.np',
   },
 ];
+
+export const DEFAULT_MATCHES = [];

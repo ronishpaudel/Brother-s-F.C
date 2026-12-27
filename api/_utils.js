@@ -182,6 +182,31 @@ export async function githubGetFile(filePath) {
   };
 }
 
+export async function githubRawGetJson(filePath) {
+  const repo = process.env.GITHUB_REPO || 'ronishpaudel/Brother-s-F.C';
+  const branch = process.env.GITHUB_BRANCH || 'main';
+  const url = `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(branch)}/${filePath}?t=${Date.now()}`;
+  const response = await fetch(url, {
+    headers: { 'User-Agent': 'brothers-fc-cms' },
+  });
+  if (!response.ok) return null;
+  return response.json();
+}
+
+export function pickFresherContent(primary, secondary) {
+  if (primary?.data && secondary?.data) {
+    const t1 = Date.parse(primary.data.updatedAt || '') || 0;
+    const t2 = Date.parse(secondary.data.updatedAt || '') || 0;
+    return t2 > t1 ? secondary : primary;
+  }
+  return primary?.data ? primary : secondary?.data ? secondary : null;
+}
+
+export function isQuotaOrRateError(err) {
+  const msg = String(err?.message || err || '').toLowerCase();
+  return /quota|limit|exceed|402|403|429|payment|storage|rate|suspended|too many/.test(msg);
+}
+
 export async function githubPutFile(filePath, base64Content, commitMessage) {
   const token = process.env.GITHUB_TOKEN;
   const repo = process.env.GITHUB_REPO || 'ronishpaudel/Brother-s-F.C';
