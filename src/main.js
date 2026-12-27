@@ -288,15 +288,19 @@ langButtons.forEach((btn) => {
 /* ==========================================================================
    Honours Cabinet Rendering & Selection
    ========================================================================== */
+const MAX_HOME_HONOURS = 4;
+
 function renderHonours() {
   if (!honoursList) return;
   honoursList.innerHTML = '';
 
-  if (!state.honours.some((h) => h.id === state.activeHonourId) && state.honours[0]) {
-    state.activeHonourId = state.honours[0].id;
+  const visibleHonours = state.honours.slice(0, MAX_HOME_HONOURS);
+
+  if (!visibleHonours.some((h) => h.id === state.activeHonourId) && visibleHonours[0]) {
+    state.activeHonourId = visibleHonours[0].id;
   }
 
-  state.honours.forEach((item) => {
+  visibleHonours.forEach((item) => {
     const isActive = item.id === state.activeHonourId;
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -320,6 +324,17 @@ function renderHonours() {
     btn.addEventListener('click', () => selectHonour(item.id));
     honoursList.appendChild(btn);
   });
+
+  const countBadge = document.getElementById('honoursTotalBadge');
+  if (countBadge) {
+    if (state.honours.length > MAX_HOME_HONOURS) {
+      countBadge.textContent =
+        state.lang === 'ne' ? `(${toNepaliDigits(state.honours.length)})` : `(${state.honours.length})`;
+      countBadge.hidden = false;
+    } else {
+      countBadge.hidden = true;
+    }
+  }
 
   updateHonourSpotlight(false);
 }
