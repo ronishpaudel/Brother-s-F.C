@@ -107,6 +107,7 @@ const heroTitleNe = document.getElementById('heroTitleNe');
 const heroNeDetails = document.getElementById('heroNeDetails');
 const translateHeroBtn = document.getElementById('translateHeroBtn');
 const heroSlidesList = document.getElementById('heroSlidesList');
+const saveHeroOrderBtn = document.getElementById('saveHeroOrderBtn');
 
 const honourForm = document.getElementById('honourForm');
 const honourEditId = document.getElementById('honourEditId');
@@ -154,6 +155,7 @@ const memberLink = document.getElementById('memberLink');
 const memberNeDetails = document.getElementById('memberNeDetails');
 const translateMemberBtn = document.getElementById('translateMemberBtn');
 const teamMembersList = document.getElementById('teamMembersList');
+const saveTeamOrderBtn = document.getElementById('saveTeamOrderBtn');
 
 const siteSettingsForm = document.getElementById('siteSettingsForm');
 const siteLogoFile = document.getElementById('siteLogoFile');
@@ -520,6 +522,8 @@ function markDirty() {
 
 function clearDirty() {
   state.dirty = false;
+  if (saveHeroOrderBtn) saveHeroOrderBtn.hidden = true;
+  if (saveTeamOrderBtn) saveTeamOrderBtn.hidden = true;
   publishAllBtn.innerHTML = `
     <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
     <span>Publish Live</span>
@@ -1046,7 +1050,13 @@ function renderHeroList() {
         state.content.heroSlides[idx - 1],
       ];
       markDirty();
+      if (saveHeroOrderBtn) saveHeroOrderBtn.hidden = false;
       renderAllLists();
+      showToast(
+        `Moved "${title}" to Slide 0${idx}. Click "Save Order" to publish live.`,
+        'info',
+        'ORDER CHANGED'
+      );
     });
 
     row.querySelector('[data-down]')?.addEventListener('click', () => {
@@ -1056,7 +1066,13 @@ function renderHeroList() {
         state.content.heroSlides[idx + 1],
       ];
       markDirty();
+      if (saveHeroOrderBtn) saveHeroOrderBtn.hidden = false;
       renderAllLists();
+      showToast(
+        `Moved "${title}" to Slide 0${idx + 2}. Click "Save Order" to publish live.`,
+        'info',
+        'ORDER CHANGED'
+      );
     });
 
     row.querySelector('[data-del]')?.addEventListener('click', () => {
@@ -1066,7 +1082,13 @@ function renderHeroList() {
       }
       state.content.heroSlides.splice(idx, 1);
       markDirty();
+      if (saveHeroOrderBtn) saveHeroOrderBtn.hidden = false;
       renderAllLists();
+      showToast(
+        `Removed "${title}" from draft. Click "Save Order" to update the live site.`,
+        'info',
+        'SLIDE REMOVED'
+      );
     });
 
     heroSlidesList.appendChild(row);
@@ -1537,14 +1559,26 @@ function renderTeamMembersList() {
       if (idx === 0) return;
       [members[idx - 1], members[idx]] = [members[idx], members[idx - 1]];
       markDirty();
+      if (saveTeamOrderBtn) saveTeamOrderBtn.hidden = false;
       renderAllLists();
+      showToast(
+        `Moved "${member.name}" to #${idx}. Click "Save Order" to publish live.`,
+        'info',
+        'ORDER CHANGED'
+      );
     });
 
     row.querySelector('[data-down]')?.addEventListener('click', () => {
       if (idx >= members.length - 1) return;
       [members[idx + 1], members[idx]] = [members[idx], members[idx + 1]];
       markDirty();
+      if (saveTeamOrderBtn) saveTeamOrderBtn.hidden = false;
       renderAllLists();
+      showToast(
+        `Moved "${member.name}" to #${idx + 2}. Click "Save Order" to publish live.`,
+        'info',
+        'ORDER CHANGED'
+      );
     });
 
     row.querySelector('[data-edit]')?.addEventListener('click', () => {
@@ -1969,16 +2003,25 @@ statsForm.addEventListener('submit', (e) => {
 /* ==========================================================================
    Publish Live (Hybrid Vercel Blob Instant + GitHub Fallback/Backup)
    ========================================================================== */
-publishAllBtn.addEventListener('click', async () => {
-  publishAllBtn.disabled = true;
+async function publishLiveContent(customSummary, successMessage, triggerBtn = publishAllBtn) {
+  if (publishAllBtn) publishAllBtn.disabled = true;
+  if (triggerBtn && triggerBtn !== publishAllBtn) triggerBtn.disabled = true;
+
+  const labelSpan = triggerBtn && triggerBtn !== publishAllBtn ? triggerBtn.querySelector('span:last-child') : null;
+  const origLabel = labelSpan?.textContent || '';
+  if (labelSpan) labelSpan.textContent = 'Saving...';
 
   try {
     if (state.localPreview) {
       localStorage.setItem(LOCAL_PREVIEW_KEY, JSON.stringify(state.content));
       saveContentCache(state.content);
       clearDirty();
-      showBanner('Saved to Local Preview! Open Home, /news, /honours, or /about to see logo, footer & team updates instantly.', 'success');
-      return;
+      showBanner(
+        successMessage ||
+          'Saved to Local Preview! Open Home, /news, /honours, or /about to see your updates instantly.',
+        'success'
+      );
+      return true;
     }
 
     const res = await fetch('/api/publish', {
@@ -1987,14 +2030,16 @@ publishAllBtn.addEventListener('click', async () => {
       body: JSON.stringify({
         action: 'saveContent',
         content: state.content,
-        summary: `update club content (${state.content.newsItems.length} news, ${state.content.teamMembers?.length || 0} team, site chrome)`,
+        summary:
+          customSummary ||
+          `update club content (${state.content.newsItems.length} news, ${state.content.teamMembers?.length || 0} team, site chrome)`,
       }),
     });
 
     const data = await res.json();
     if (res.status === 401) {
       handleSessionExpired();
-      return;
+      return false;
     }
     if (!res.ok) throw new Error(data.error || 'Publish failed.');
 
@@ -2007,12 +2052,44 @@ publishAllBtn.addEventListener('click', async () => {
           ? 'Live instantly via Vercel Blob and mirrored to GitHub backup!'
           : 'Live instantly via Vercel Blob!'
         : 'Committed to GitHub — live via GitHub CDN & Vercel auto-deploy!';
-    showBanner(`Published cleanly by ${data.updatedBy} (${data.savedTo.join(' + ')}). ${timingMsg}`, 'success');
+    showBanner(
+      successMessage
+        ? `${successMessage} (${data.savedTo.join(' + ')}). ${timingMsg}`
+        : `Published cleanly by ${data.updatedBy} (${data.savedTo.join(' + ')}). ${timingMsg}`,
+      'success'
+    );
+    return true;
   } catch (err) {
     showBanner(err.message || 'Failed to publish.', 'error');
+    return false;
   } finally {
-    publishAllBtn.disabled = false;
+    if (publishAllBtn) publishAllBtn.disabled = false;
+    if (triggerBtn && triggerBtn !== publishAllBtn) triggerBtn.disabled = false;
+    if (labelSpan) labelSpan.textContent = origLabel;
   }
+}
+
+publishAllBtn.addEventListener('click', () => {
+  publishLiveContent();
+});
+
+saveHeroOrderBtn?.addEventListener('click', () => {
+  const firstSlide = state.content.heroSlides?.[0];
+  const firstTitle =
+    typeof firstSlide?.title === 'object' ? firstSlide.title.en : firstSlide?.title || 'Slide 01';
+  publishLiveContent(
+    `reorder hero slides (${state.content.heroSlides.length} active)`,
+    `Hero slideshow order saved live! Slide 01 is now "${firstTitle}"`,
+    saveHeroOrderBtn
+  );
+});
+
+saveTeamOrderBtn?.addEventListener('click', () => {
+  publishLiveContent(
+    `reorder team roster (${state.content.teamMembers?.length || 0} members)`,
+    'Team roster order saved live!',
+    saveTeamOrderBtn
+  );
 });
 
 /* ==========================================================================

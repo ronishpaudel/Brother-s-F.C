@@ -346,8 +346,14 @@
 
             <div class="dash-card dash-card--list">
               <div class="dash-card__head">
-                <h2>Active Hero Slideshow</h2>
-                <span class="dash-muted">Reorder or remove slides</span>
+                <div>
+                  <h2>Active Hero Slideshow</h2>
+                  <span class="dash-muted">Reorder or remove slides</span>
+                </div>
+                <button type="button" class="dash-btn dash-btn--primary dash-btn--sm" id="saveHeroOrderBtn" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                  <span>Save Order</span>
+                </button>
               </div>
               <div class="item-list" id="heroSlidesList"></div>
             </div>
@@ -668,8 +674,14 @@
 
             <div class="dash-card dash-card--list">
               <div class="dash-card__head">
-                <h2>Squad &amp; Team Roster</h2>
-                <span class="dash-muted">Displayed on /about · reorder or edit anytime</span>
+                <div>
+                  <h2>Squad &amp; Team Roster</h2>
+                  <span class="dash-muted">Displayed on /about · reorder or edit anytime</span>
+                </div>
+                <button type="button" class="dash-btn dash-btn--primary dash-btn--sm" id="saveTeamOrderBtn" hidden>
+                  <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                  <span>Save Order</span>
+                </button>
               </div>
               <div class="item-list" id="teamMembersList"></div>
             </div>
