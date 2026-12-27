@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-27T07:45:11.574Z",
-  "updatedBy": "admin",
+  "updatedAt": "2026-12-27T07:46:24.558Z",
+  "updatedBy": "match-cron",
   "stats": {
     "finals": 5,
     "podiums": 2,
@@ -446,6 +446,30 @@
   ],
   "notifications": [
     {
+      "id": "match-match-fc-snagari-my5hnnm1-30m",
+      "articleId": null,
+      "matchId": "match-fc-snagari-my5hnnm1",
+      "stage": "30m",
+      "type": {
+        "en": "30 Min to Kickoff",
+        "ne": "३० मिनेट बाँकी"
+      },
+      "icon": "alarm",
+      "time": {
+        "en": "30 Min Before",
+        "ne": "३० मिनेट बाँकी"
+      },
+      "unread": true,
+      "title": {
+        "en": "30 Minutes to Kickoff: Brothers FC vs Fc snagari",
+        "ne": "३० मिनेटमा खेल सुरु: ब्रदर्स एफसी विरुद्ध एफसी नागरी"
+      },
+      "summary": {
+        "en": "Warm-ups underway at Khajura ground d gau. Kickoff sharp at 2:00 PM!",
+        "ne": "खजुरा मैदान गौ मा वार्म-अप सुरु भयो। खेल ठीक दिउँसो २:०० मा सुरु हुनेछ!"
+      }
+    },
+    {
       "id": "n1",
       "articleId": "open-5a-side-announcement",
       "type": {
@@ -708,7 +732,9 @@
       "kickoffAt": "2026-12-27T14:00:00+05:45",
       "status": "upcoming",
       "alertsEnabled": true,
-      "sentAlerts": {}
+      "sentAlerts": {
+        "30m": "2026-12-27T07:46:23.607Z"
+      }
     }
   ],
   "about": {
