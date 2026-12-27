@@ -1499,7 +1499,18 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
   gap: 44px;
-  align-items: start;
+  align-items: stretch;
+}
+
+.honours-visual {
+  display: flex;
+  flex-direction: column;
+}
+
+.honours-list-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .honour-spotlight {
@@ -1593,11 +1604,13 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
 }
 
 .honours-list {
+  flex: 1;
   display: flex;
   flex-direction: column;
 }
 
 .honour-row {
+  flex: 1;
   width: 100%;
   text-align: left;
   display: grid;
