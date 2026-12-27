@@ -1,7 +1,10 @@
+import { inject } from '@vercel/analytics';
 import { HERO_SLIDES, HONOURS, NEWS_ITEMS, INITIAL_NOTIFICATIONS } from './data.js';
 import { TRANSLATIONS, toNepaliDigits } from './i18n.js';
 import { initJerseyScene } from './three/jerseyScene.js';
 import { initHeroAmbientScene } from './three/heroAmbientScene.js';
+
+inject();
 
 const savedLang = (() => {
   try {
