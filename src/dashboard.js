@@ -643,8 +643,30 @@ loginForm.addEventListener('submit', async (e) => {
       }),
     });
 
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Sign-in failed.');
+    const rawText = await res.text();
+    let data = {};
+    try {
+      data = rawText ? JSON.parse(rawText) : {};
+    } catch {
+      const isLocal =
+        window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      throw new Error(
+        isLocal
+          ? 'Serverless /api/auth runs on Vercel (not local Vite dev). Click "Open Local Preview Mode" below to test locally.'
+          : 'Authentication service returned an unexpected response.'
+      );
+    }
+
+    if (!res.ok) {
+      const isLocal =
+        window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      if (isLocal && res.status === 404) {
+        throw new Error(
+          'Serverless /api/auth runs on Vercel (not local Vite dev). Click "Open Local Preview Mode" below to test locally.'
+        );
+      }
+      throw new Error(data.error || 'Sign-in failed.');
+    }
 
     await enterDashboard(data.user, data.storage?.mode || 'unconfigured', false);
   } catch (err) {

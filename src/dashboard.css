@@ -555,3 +555,22 @@ body {
     display: none;
   }
 }
+
+@media (max-width: 640px) {
+  .login-screen {
+    padding: 0;
+    display: block;
+    background: var(--surface);
+  }
+
+  .login-card {
+    width: 100%;
+    min-height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 28px 20px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
