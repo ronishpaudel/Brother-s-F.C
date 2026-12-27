@@ -83,19 +83,27 @@
     </header>
 
     <main>
-      <!-- 1. Framed Full-Visibility Cover Photo Showcase -->
+      <!-- 1. Full-Bleed Cover Photo Hero (Transparent Header + Full Image Visible) -->
       <section class="about-cover-hero" id="aboutCoverFigure" aria-label="Brothers FC Cover Photo">
-        <div class="container about-cover-hero__inner">
-          <div class="about-cover-hero__frame media-skeleton" id="aboutCoverFrame">
-            <img
-              id="aboutCoverImg"
-              src="/images/fb/club-banner.jpg"
-              alt="Brothers FC Khajura-4 Banke full senior and youth squad"
-              loading="eager"
-              fetchpriority="high"
-              decoding="sync"
-            />
-          </div>
+        <img
+          id="aboutCoverBackdrop"
+          class="about-cover-hero__backdrop"
+          src="/images/fb/club-banner.jpg"
+          alt=""
+          aria-hidden="true"
+        />
+        <div class="about-cover-hero__top-scrim" aria-hidden="true"></div>
+        <div class="about-cover-hero__frame media-skeleton" id="aboutCoverFrame">
+          <img
+            id="aboutCoverImg"
+            src="/images/fb/club-banner.jpg"
+            alt="Brothers FC Khajura-4 Banke full senior and youth squad"
+            loading="eager"
+            fetchpriority="high"
+            decoding="sync"
+          />
+        </div>
+        <div class="container about-cover-hero__caption-bar">
           <p class="about-cover-hero__caption" id="aboutCoverCaption">
             Brothers FC senior &amp; youth squad — Khajura-4, Banke, Nepalgunj
           </p>

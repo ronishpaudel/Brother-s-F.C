@@ -84,6 +84,7 @@ const aboutSubtitle = document.getElementById('aboutSubtitle');
 const aboutCoverFigure = document.getElementById('aboutCoverFigure');
 const aboutCoverFrame = document.getElementById('aboutCoverFrame');
 const aboutCoverImg = document.getElementById('aboutCoverImg');
+const aboutCoverBackdrop = document.getElementById('aboutCoverBackdrop');
 const aboutCoverCaption = document.getElementById('aboutCoverCaption');
 const aboutMdxContent = document.getElementById('aboutMdxContent');
 const aboutTeamGrid = document.getElementById('aboutTeamGrid');
@@ -160,6 +161,9 @@ function renderAbout() {
   if (about.coverImage && aboutCoverImg && aboutCoverFigure) {
     if (aboutCoverImg.getAttribute('src') !== about.coverImage) {
       aboutCoverImg.src = about.coverImage;
+    }
+    if (aboutCoverBackdrop && aboutCoverBackdrop.getAttribute('src') !== about.coverImage) {
+      aboutCoverBackdrop.src = about.coverImage;
     }
     aboutCoverImg.alt = pick(about.coverCaption) || pick(about.title);
     aboutCoverFigure.hidden = false;
