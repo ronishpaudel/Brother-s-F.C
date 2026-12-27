@@ -1012,7 +1012,11 @@ newsForm.addEventListener('submit', async (e) => {
   markDirty();
   resetNewsForm();
   renderAllLists();
-  showBanner('News saved in both English & नेपाली! Click "Publish Live" in the top bar.', 'success');
+  await publishLiveContent(
+    `save news "${titleEn.slice(0, 48)}"`,
+    `News "${titleEn}" saved & published live in English & नेपाली!`,
+    newsForm.querySelector('button[type="submit"]')
+  );
 });
 
 /* Hero Slides */
@@ -1152,7 +1156,11 @@ heroForm.addEventListener('submit', async (e) => {
   heroUploadText.textContent = 'Choose Hero Photo (16:9 recommended)';
   markDirty();
   renderAllLists();
-  showBanner('Hero slide added in English & नेपाली! Click "Publish Live" to update the homepage.', 'success');
+  await publishLiveContent(
+    `add hero slide "${titleEn.slice(0, 48)}"`,
+    `Hero slide "${titleEn}" added & published live!`,
+    heroForm.querySelector('button[type="submit"]')
+  );
 });
 
 /* Honours & Trophies */
@@ -1305,7 +1313,11 @@ honourForm.addEventListener('submit', async (e) => {
   markDirty();
   resetHonourForm();
   renderAllLists();
-  showBanner('Honour saved in English & नेपाली! Click "Publish Live" to update the website.', 'success');
+  await publishLiveContent(
+    `save honour "${titleEn.slice(0, 48)}"`,
+    `Honour "${titleEn}" saved & published live in English & नेपाली!`,
+    honourForm.querySelector('button[type="submit"]')
+  );
 });
 
 /* About Us (MDX + Image Uploads + Live Preview) */
@@ -1476,7 +1488,7 @@ aboutMdxFileImport?.addEventListener('change', async () => {
   el?.addEventListener('input', updateAboutPreview);
 });
 
-aboutForm?.addEventListener('submit', (e) => {
+aboutForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const ok = validateForm(aboutForm, [
     { el: aboutImageUrl, label: 'Cover Image', mediaUrl: true },
@@ -1503,7 +1515,11 @@ aboutForm?.addEventListener('submit', (e) => {
   };
 
   markDirty();
-  showBanner('About Us (MDX) saved to draft. Click "Publish Live" to update /about.', 'info');
+  await publishLiveContent(
+    'update About Us page (MDX)',
+    'About Us (MDX) saved & published live to /about!',
+    aboutForm.querySelector('button[type="submit"]')
+  );
 });
 
 /* Team Members (Shown on /about) */
@@ -1692,7 +1708,11 @@ memberForm?.addEventListener('submit', async (e) => {
   markDirty();
   resetMemberForm();
   renderAllLists();
-  showBanner('Team member saved in English & नेपाली! Click "Publish Live" to update /about.', 'success');
+  await publishLiveContent(
+    `save team member "${name}"`,
+    `Team member "${name}" saved & published live to /about in English & नेपाली!`,
+    memberForm.querySelector('button[type="submit"]')
+  );
 });
 
 /* Scheduled Matches & 4-Stage Automatic Cron Alerts */
@@ -1873,7 +1893,11 @@ matchForm?.addEventListener('submit', async (e) => {
   markDirty();
   resetMatchForm();
   renderAllLists();
-  showBanner('Match saved with auto reminders (Morning, 1 hr, 30 min, Start time)! Click "Publish Live" at the top.', 'success');
+  await publishLiveContent(
+    `save match vs "${oppEn.slice(0, 42)}"`,
+    `Match vs ${oppEn} saved & published live with 4-stage auto reminders!`,
+    matchForm.querySelector('button[type="submit"]')
+  );
 });
 
 runCronNowBtn?.addEventListener('click', async () => {
@@ -1976,11 +2000,15 @@ siteSettingsForm?.addEventListener('submit', async (e) => {
 
   applySiteChrome(state.content.siteSettings, 'en');
   markDirty();
-  showBanner('Brand logo & footer updated in draft! Click "Publish Live" to sync across every page.', 'success');
+  await publishLiveContent(
+    'update brand logo & footer settings',
+    'Brand logo & footer saved & published live across every page!',
+    siteSettingsForm.querySelector('button[type="submit"]')
+  );
 });
 
 /* Club Stats */
-statsForm.addEventListener('submit', (e) => {
+statsForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const ok = validateForm(statsForm, [
     { el: statFinals, label: 'Tournament Finals', nonNegativeInt: true },
@@ -1997,7 +2025,11 @@ statsForm.addEventListener('submit', (e) => {
     followers: Number(statFollowers.value) || 0,
   };
   markDirty();
-  showBanner('Stats updated in draft. Click "Publish Live" to apply.', 'success');
+  await publishLiveContent(
+    'update club stats',
+    'Club stats saved & published live!',
+    statsForm.querySelector('button[type="submit"]')
+  );
 });
 
 /* ==========================================================================
