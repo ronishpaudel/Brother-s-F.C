@@ -2316,9 +2316,16 @@ html[lang='ne'] .site-header.is-scrolled .brand-name {
   width: 36px;
   height: 36px;
   border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: rgba(200, 16, 46, 0.11);
   color: var(--crimson);
   font-size: 20px;
+}
+
+.toast-notice__body {
+  min-width: 0;
 }
 
 .toast-notice__kicker {
