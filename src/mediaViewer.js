@@ -149,14 +149,16 @@ export function openMemberProfile({
   contentEl.innerHTML = `
     <article class="fb-profile" role="document">
       ${avatarHtml}
-      <h3 class="fb-profile__name">${safeName}</h3>
-      ${safePos ? `<p class="fb-profile__role">${safePos}</p>` : ''}
-      ${descHtml ? `<div class="fb-profile__desc">${descHtml}</div>` : ''}
-      ${linkHtml}
+      <div class="fb-profile__body">
+        <h3 class="fb-profile__name">${safeName}</h3>
+        ${safePos ? `<p class="fb-profile__role">${safePos}</p>` : ''}
+        ${descHtml ? `<div class="fb-profile__desc">${descHtml}</div>` : ''}
+        ${linkHtml}
+      </div>
     </article>
   `;
 
-  // Clicking the member's circular photo inside the profile card opens it full-screen circular!
+  // Clicking the member's photo inside the profile card opens it full-screen uncropped!
   if (image) {
     const avatarEl = contentEl.querySelector('.fb-profile__avatar--photo');
     avatarEl?.addEventListener('click', (e) => {
@@ -166,7 +168,7 @@ export function openMemberProfile({
         alt: name,
         title: name,
         caption: position,
-        shape: 'circle',
+        shape: 'rect',
       });
     });
   }

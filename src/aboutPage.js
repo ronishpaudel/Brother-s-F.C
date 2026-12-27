@@ -124,29 +124,29 @@ function renderTeamMembers() {
           : '';
 
     const mediaHtml = member.image
-      ? `<div class="member-card__photo media-skeleton"><img src="${escapeHtml(member.image)}" alt="${escapeHtml(member.name)}" loading="lazy" decoding="async" /></div>`
-      : `<div class="member-card__avatar" aria-hidden="true"><span>${escapeHtml(getInitials(member.name))}</span></div>`;
+      ? `<div class="member-card__media media-skeleton"><img src="${escapeHtml(member.image)}" alt="${escapeHtml(member.name)}" loading="lazy" decoding="async" /><span class="member-card__stripe" aria-hidden="true"></span></div>`
+      : `<div class="member-card__media member-card__media--placeholder" aria-hidden="true"><span class="member-card__initials">${escapeHtml(getInitials(member.name))}</span><span class="member-card__stripe"></span></div>`;
 
     card.innerHTML = `
-      <div class="member-card__top">
-        ${mediaHtml}
+      ${mediaHtml}
+      <div class="member-card__body">
         <div class="member-card__identity">
-          <h3 class="member-card__name">${escapeHtml(member.name)}</h3>
           <p class="member-card__role">${escapeHtml(position)}</p>
+          <h3 class="member-card__name">${escapeHtml(member.name)}</h3>
         </div>
+        ${desc ? `<p class="member-card__desc">${linkifyText(desc)}</p>` : ''}
+        ${
+          safeLink
+            ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="member-card__link">
+                <span>${escapeHtml(safeLink.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').slice(0, 34))}</span>
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+              </a>`
+            : ''
+        }
       </div>
-      ${desc ? `<p class="member-card__desc">${linkifyText(desc)}</p>` : ''}
-      ${
-        safeLink
-          ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="member-card__link">
-              <span>${escapeHtml(safeLink.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').slice(0, 34))}</span>
-              <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
-            </a>`
-          : ''
-      }
     `;
 
-    const imgWrap = card.querySelector('.member-card__photo');
+    const imgWrap = card.querySelector('.member-card__media');
     const imgEl = imgWrap?.querySelector('img');
     if (imgWrap && imgEl) attachMediaSkeleton(imgEl, imgWrap);
 
