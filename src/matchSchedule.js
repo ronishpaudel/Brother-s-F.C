@@ -119,7 +119,7 @@ export function computeMatchAlertMilestones(match) {
       label: 'Morning (7–8 AM)',
       targetMs: morningTargetMs,
       windowStartMs: morningStartMs,
-      windowEndMs: Math.min(morningEndMs, oneHourMs - 60 * 1000),
+      windowEndMs: Math.min(morningEndMs, oneHourMs - 1),
       icon: 'wb_sunny',
       type: { en: 'Matchday Morning', ne: 'आजको खेल' },
       title: {
@@ -140,7 +140,7 @@ export function computeMatchAlertMilestones(match) {
     label: '1 Hour Before',
     targetMs: oneHourMs,
     windowStartMs: oneHourMs,
-    windowEndMs: thirtyMinMs - 60 * 1000,
+    windowEndMs: thirtyMinMs - 1,
     icon: 'schedule',
     type: { en: '1 Hour to Kickoff', ne: '१ घण्टा बाँकी' },
     title: {
@@ -160,7 +160,7 @@ export function computeMatchAlertMilestones(match) {
     label: '30 Min Before',
     targetMs: thirtyMinMs,
     windowStartMs: thirtyMinMs,
-    windowEndMs: kickoffMs - 60 * 1000,
+    windowEndMs: kickoffMs - 1,
     icon: 'alarm',
     type: { en: '30 Min to Kickoff', ne: '३० मिनेट बाँकी' },
     title: {
@@ -200,7 +200,12 @@ export function computeMatchAlertMilestones(match) {
  * Evaluates all matches and returns milestones whose window is active right now
  * and that have not already been sent.
  */
-export function getDueMatchAlerts(matches, nowMs = Date.now(), externalSentSet = null) {
+export function getDueMatchAlerts(
+  matches,
+  nowMs = Date.now(),
+  externalSentSet = null,
+  { ignoreServerSent = false } = {}
+) {
   if (!Array.isArray(matches)) return [];
   const due = [];
 
@@ -209,7 +214,7 @@ export function getDueMatchAlerts(matches, nowMs = Date.now(), externalSentSet =
     const milestones = computeMatchAlertMilestones(match);
 
     for (const m of milestones) {
-      if (sentMap[m.stage]) continue;
+      if (!ignoreServerSent && sentMap[m.stage]) continue;
       if (externalSentSet && externalSentSet.has(m.key)) continue;
       if (nowMs >= m.windowStartMs && nowMs <= m.windowEndMs) {
         due.push({ match, milestone: m });

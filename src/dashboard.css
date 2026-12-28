@@ -1659,3 +1659,265 @@ body {
     height: 48px;
   }
 }
+
+/* ==========================================================================
+   Simple Facebook-Style Grid Image Cropper Modal
+   ========================================================================== */
+body.is-modal-open {
+  overflow: hidden;
+}
+
+.crop-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 11, 14, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.crop-dialog {
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.crop-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.crop-dialog__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.crop-close-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: #f2f1ed;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.crop-close-btn:hover {
+  background: #e6e4de;
+}
+
+/* Big clean dark Facebook-style crop stage */
+.crop-stage {
+  position: relative;
+  width: 100%;
+  height: min(460px, 64dvh);
+  min-height: 280px;
+  background: #121317;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+
+.crop-stage__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.crop-box {
+  position: absolute;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 9999px rgba(8, 9, 12, 0.68);
+  cursor: move;
+  touch-action: none;
+}
+
+/* Rule-of-thirds 3x3 grid */
+.crop-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.crop-grid__v,
+.crop-grid__h {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.crop-grid__v {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.crop-grid__v--1 {
+  left: 33.3333%;
+}
+
+.crop-grid__v--2 {
+  left: 66.6667%;
+}
+
+.crop-grid__h {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.crop-grid__h--1 {
+  top: 33.3333%;
+}
+
+.crop-grid__h--2 {
+  top: 66.6667%;
+}
+
+.crop-box.is-dragging .crop-grid__v,
+.crop-box.is-dragging .crop-grid__h {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.crop-circle-guide {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, 0.78);
+  pointer-events: none;
+}
+
+/* 4 crisp corner L-brackets */
+.crop-handle {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  z-index: 4;
+  touch-action: none;
+}
+
+.crop-handle::after {
+  content: '';
+  position: absolute;
+  border-color: #ffffff;
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.crop-handle--nw {
+  top: -8px;
+  left: -8px;
+  cursor: nwse-resize;
+}
+.crop-handle--nw::after {
+  top: 6px;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-top-width: 3.5px;
+  border-left-width: 3.5px;
+}
+
+.crop-handle--ne {
+  top: -8px;
+  right: -8px;
+  cursor: nesw-resize;
+}
+.crop-handle--ne::after {
+  top: 6px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  border-top-width: 3.5px;
+  border-right-width: 3.5px;
+}
+
+.crop-handle--sw {
+  bottom: -8px;
+  left: -8px;
+  cursor: nesw-resize;
+}
+.crop-handle--sw::after {
+  bottom: 6px;
+  left: 6px;
+  width: 16px;
+  height: 16px;
+  border-bottom-width: 3.5px;
+  border-left-width: 3.5px;
+}
+
+.crop-handle--se {
+  bottom: -8px;
+  right: -8px;
+  cursor: nwse-resize;
+}
+.crop-handle--se::after {
+  bottom: 6px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  border-bottom-width: 3.5px;
+  border-right-width: 3.5px;
+}
+
+.crop-dialog__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.crop-cancel-btn {
+  background: #f4f3ef;
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+.crop-cancel-btn:hover {
+  background: #e9e7e0;
+}
+
+@media (max-width: 640px) {
+  .crop-modal {
+    padding: 0;
+    align-items: end;
+  }
+
+  .crop-dialog {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .crop-stage {
+    height: min(460px, 66dvh);
+  }
+
+  .crop-dialog__foot .dash-btn {
+    flex: 1;
+    height: 42px;
+  }
+}

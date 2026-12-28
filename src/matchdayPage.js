@@ -1,7 +1,7 @@
 import { getInstantContent, loadClubContent } from './contentLoader.js';
 import { TRANSLATIONS, toNepaliDigits } from './i18n.js';
 import { formatKickoffNepal, getNextActiveMatch } from './matchSchedule.js';
-import { arePwaAlertsEnabled, enablePwaAlerts, initPwa, startMatchReminderScheduler } from './pwa.js';
+import { arePwaAlertsEnabled, enablePwaAlerts, initPwa, notifyIfNewClubPost, startMatchReminderScheduler } from './pwa.js';
 import { applySiteChrome } from './siteChrome.js';
 
 initPwa();
@@ -271,6 +271,9 @@ loadClubContent().then(({ content }) => {
   applySiteChrome(content.siteSettings, currentLang);
   renderFeaturedMatch();
   renderMatchesTable();
+  if (content.notifications?.[0]) {
+    notifyIfNewClubPost(content.notifications[0], currentLang);
+  }
   startMatchReminderScheduler(
     matches,
     () => currentLang,

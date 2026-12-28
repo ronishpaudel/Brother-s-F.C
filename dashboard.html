@@ -43,7 +43,7 @@
 
         <div class="auth-status-pill" id="authStatusPill" hidden>
           <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
-          <span id="authStatusText">Secure HttpOnly Session Active</span>
+          <span id="authStatusText">Ready to sign in</span>
         </div>
 
         <form id="loginForm" class="dash-form" novalidate>
@@ -125,7 +125,7 @@
           </div>
 
           <div class="dash-header__actions">
-            <span class="storage-pill" id="storagePill">Hybrid Storage</span>
+            <span class="storage-pill" id="storagePill">Live Sync</span>
             <a href="/" target="_blank" class="dash-btn dash-btn--ghost">
               <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
               <span class="hide-sm">View Site</span>
@@ -197,10 +197,10 @@
                   <img id="newsImgPreview" class="upload-preview" alt="Preview" hidden />
                   <label class="upload-label">
                     <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>
-                    <span id="newsUploadText">Upload Cover Image (auto-compressed)</span>
+                    <span id="newsUploadText">Upload Cover Photo</span>
                     <input type="file" id="newsImageFile" accept="image/jpeg,image/png,image/webp" hidden />
                   </label>
-                  <input type="text" id="newsImageUrl" placeholder="Or paste image URL (/images/fb/...)" required />
+                  <input type="text" id="newsImageUrl" placeholder="Or paste a photo link" required />
                 </div>
 
                 <div class="field-row">
@@ -264,12 +264,12 @@
 
                 <label class="checkbox-field">
                   <input type="checkbox" id="newsPushNotice" checked />
-                  <span>Also push this post into the Header <strong>Club Notices</strong> bell &amp; PWA alert</span>
+                  <span>Also show in <strong>Club Notices</strong> and send an alert</span>
                 </label>
 
                 <button type="submit" class="dash-btn dash-btn--primary dash-btn--full">
                   <span class="material-symbols-outlined" aria-hidden="true">save</span>
-                  <span id="newsSubmitLabel">Save to Draft &amp; Ready to Publish</span>
+                  <span id="newsSubmitLabel">Save &amp; Publish News</span>
                 </button>
               </form>
             </div>
@@ -299,7 +299,7 @@
                     <span id="heroUploadText">Choose Hero Photo (16:9 recommended)</span>
                     <input type="file" id="heroImageFile" accept="image/jpeg,image/png,image/webp" hidden />
                   </label>
-                  <input type="text" id="heroImageUrl" placeholder="Or image path (/images/fb/...)" required />
+                  <input type="text" id="heroImageUrl" placeholder="Or paste a photo link" required />
                 </div>
 
                 <label class="field">
@@ -378,7 +378,7 @@
                     <span id="honourUploadText">Upload Trophy / Celebration Photo</span>
                     <input type="file" id="honourImageFile" accept="image/jpeg,image/png,image/webp" hidden />
                   </label>
-                  <input type="text" id="honourImageUrl" placeholder="Or image path (/images/fb/...)" required />
+                  <input type="text" id="honourImageUrl" placeholder="Or paste a photo link" required />
                 </div>
 
                 <div class="field-row">
@@ -465,7 +465,7 @@
           <div class="dash-grid dash-grid--about">
             <div class="dash-card dash-card--form">
               <div class="dash-card__head">
-                <h2>About Us Page (MDX)</h2>
+                <h2>About Us Page</h2>
                 <div class="mdx-file-actions">
                   <label class="dash-link-btn mdx-import-btn" title="Import .mdx or .md file">
                     <span>Import .mdx</span>
@@ -480,10 +480,10 @@
                   <img id="aboutImgPreview" class="upload-preview" alt="About Us cover preview" hidden />
                   <label class="upload-label">
                     <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>
-                    <span id="aboutUploadText">Upload About Us Cover Photo (auto-compressed)</span>
+                    <span id="aboutUploadText">Upload Cover Photo</span>
                     <input type="file" id="aboutImageFile" accept="image/jpeg,image/png,image/webp" hidden />
                   </label>
-                  <input type="text" id="aboutImageUrl" placeholder="Or paste cover image URL (/images/fb/club-banner.jpg)" />
+                  <input type="text" id="aboutImageUrl" placeholder="Or paste a cover photo link" />
                 </div>
 
                 <div class="field-row">
@@ -571,7 +571,7 @@
 
                 <button type="submit" class="dash-btn dash-btn--primary dash-btn--full">
                   <span class="material-symbols-outlined" aria-hidden="true">save</span>
-                  <span>Save About Us to Draft</span>
+                  <span>Save About Us</span>
                 </button>
               </form>
             </div>
@@ -616,7 +616,7 @@
                     <span id="memberUploadText">Upload Member Photo (optional)</span>
                     <input type="file" id="memberImageFile" accept="image/jpeg,image/png,image/webp" hidden />
                   </label>
-                  <input type="text" id="memberImageUrl" placeholder="Optional photo URL (leave blank for initials badge)" />
+                  <input type="text" id="memberImageUrl" placeholder="Or paste a photo link (optional)" />
                 </div>
 
                 <div class="field-row">
@@ -793,12 +793,12 @@
                   </div>
                   <label class="upload-label">
                     <span class="material-symbols-outlined" aria-hidden="true">shield</span>
-                    <span id="siteLogoUploadText">Upload Main Club Logo (PNG / SVG / WebP)</span>
+                    <span id="siteLogoUploadText">Upload Club Logo</span>
                     <input type="file" id="siteLogoFile" accept="image/png,image/svg+xml,image/webp,image/jpeg" hidden />
                   </label>
                   <input type="text" id="siteLogoUrl" placeholder="/images/brothers-badge.png" required />
                   <p class="dash-muted" style="margin: 0;">
-                    Updating this logo reflects instantly on Home, News, Honours, About, Dashboard, and browser tab icon (0ms cached).
+                    Updating this logo updates the club crest across every page automatically.
                   </p>
                 </div>
 
@@ -852,7 +852,7 @@
 
                 <button type="submit" class="dash-btn dash-btn--primary dash-btn--full" id="siteSettingsSubmitBtn">
                   <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                  <span id="siteSettingsSubmitLabel">Apply Brand &amp; Footer Settings</span>
+                  <span id="siteSettingsSubmitLabel">Save Brand &amp; Footer Settings</span>
                 </button>
               </form>
             </div>
@@ -891,6 +891,42 @@
             </div>
           </div>
         </section>
+      </div>
+    </div>
+
+    <!-- Simple Facebook-Style Grid Photo Cropper Modal -->
+    <div class="crop-modal" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle" hidden>
+      <div class="crop-dialog">
+        <div class="crop-dialog__head">
+          <h2 class="crop-dialog__title" id="cropModalTitle">Crop Photo</h2>
+          <button type="button" class="crop-close-btn" id="cropCloseBtn" aria-label="Close">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="crop-stage" id="cropStage">
+          <canvas class="crop-stage__canvas" id="cropCanvas"></canvas>
+          <div class="crop-box" id="cropBox" aria-label="Crop area">
+            <div class="crop-grid" aria-hidden="true">
+              <span class="crop-grid__v crop-grid__v--1"></span>
+              <span class="crop-grid__v crop-grid__v--2"></span>
+              <span class="crop-grid__h crop-grid__h--1"></span>
+              <span class="crop-grid__h crop-grid__h--2"></span>
+            </div>
+            <div class="crop-circle-guide" id="cropCircleGuide" hidden aria-hidden="true"></div>
+            <span class="crop-handle crop-handle--nw" data-crop-handle="nw" aria-hidden="true"></span>
+            <span class="crop-handle crop-handle--ne" data-crop-handle="ne" aria-hidden="true"></span>
+            <span class="crop-handle crop-handle--sw" data-crop-handle="sw" aria-hidden="true"></span>
+            <span class="crop-handle crop-handle--se" data-crop-handle="se" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="crop-dialog__foot">
+          <button type="button" class="dash-btn crop-cancel-btn" id="cropCancelBtn">Cancel</button>
+          <button type="button" class="dash-btn dash-btn--primary" id="cropSaveBtn">
+            <span>Crop &amp; Save</span>
+          </button>
+        </div>
       </div>
     </div>
 

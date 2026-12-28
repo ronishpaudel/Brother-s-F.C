@@ -163,6 +163,8 @@ export async function notifyIfNewClubPost(latestNotification, lang = 'en') {
    Exact-Time Client Matchday Notification Scheduler (Morning, 1h, 30m, Kickoff)
    ========================================================================== */
 let matchAlertTimers = [];
+let matchAlertInterval = null;
+let matchVisibilityHandler = null;
 
 function readLocalSentMatchAlerts() {
   try {
@@ -185,6 +187,15 @@ function saveLocalSentMatchAlerts(sentSet) {
 export function startMatchReminderScheduler(matches, getLang = () => 'en', onAlert = null) {
   matchAlertTimers.forEach((id) => window.clearTimeout(id));
   matchAlertTimers = [];
+  if (matchAlertInterval) {
+    window.clearInterval(matchAlertInterval);
+    matchAlertInterval = null;
+  }
+  if (matchVisibilityHandler) {
+    document.removeEventListener('visibilitychange', matchVisibilityHandler);
+    window.removeEventListener('focus', matchVisibilityHandler);
+    matchVisibilityHandler = null;
+  }
 
   if (!Array.isArray(matches) || matches.length === 0) return;
 
@@ -203,7 +214,7 @@ export function startMatchReminderScheduler(matches, getLang = () => 'en', onAle
       await showPwaNotification({
         title,
         body,
-        url: '/#matchday',
+        url: '/matchday',
         tag: `brothers-fc-${milestone.key}`,
       });
     }
@@ -213,20 +224,23 @@ export function startMatchReminderScheduler(matches, getLang = () => 'en', onAle
     }
   };
 
-  // 1. Fire any currently due alerts right now (morning 7-8 AM, 1h, 30m, kickoff)
-  const nowMs = Date.now();
-  const dueNow = getDueMatchAlerts(matches, nowMs, sentSet);
-  dueNow.forEach(({ match, milestone }) => {
-    fireMilestone(match, milestone);
-  });
+  const checkDueNow = () => {
+    const dueNow = getDueMatchAlerts(matches, Date.now(), sentSet, { ignoreServerSent: true });
+    dueNow.forEach(({ match, milestone }) => {
+      fireMilestone(match, milestone);
+    });
+  };
+
+  // 1. Fire any currently due alerts right now (even if server cron already logged them)
+  checkDueNow();
 
   // 2. Schedule exact-millisecond timers for upcoming milestones within the next 24h
+  const nowMs = Date.now();
   const maxAheadMs = 24 * 60 * 60 * 1000;
   for (const match of matches) {
-    const sentMap = match.sentAlerts && typeof match.sentAlerts === 'object' ? match.sentAlerts : {};
     const milestones = computeMatchAlertMilestones(match);
     for (const milestone of milestones) {
-      if (sentMap[milestone.stage] || sentSet.has(milestone.key)) continue;
+      if (sentSet.has(milestone.key)) continue;
       const delay = milestone.targetMs - nowMs;
       if (delay > 0 && delay <= maxAheadMs) {
         const timerId = window.setTimeout(() => {
@@ -236,4 +250,12 @@ export function startMatchReminderScheduler(matches, getLang = () => 'en', onAle
       }
     }
   }
+
+  // 3. Catch-up check when phone wakes / tab regains focus, plus 60s heartbeat
+  matchVisibilityHandler = () => {
+    if (document.visibilityState === 'visible') checkDueNow();
+  };
+  document.addEventListener('visibilitychange', matchVisibilityHandler);
+  window.addEventListener('focus', matchVisibilityHandler);
+  matchAlertInterval = window.setInterval(checkDueNow, 60 * 1000);
 }

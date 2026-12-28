@@ -14,6 +14,7 @@ import {
 } from './matchSchedule.js';
 import { renderMdxToHtml } from './mdxRenderer.js';
 import { applySiteChrome } from './siteChrome.js';
+import { openImageCropper } from './imageCropper.js';
 
 // 0ms immediate unified crest paint on Login & Dashboard
 applySiteChrome(getInstantContent().siteSettings, 'en');
@@ -230,10 +231,10 @@ function showToast(msg, type = 'info', title = '') {
     info: 'info',
   };
   const labelMap = {
-    success: 'SUCCESS',
-    error: 'ACTION NEEDED',
+    success: 'SAVED',
+    error: 'PLEASE CHECK',
     warning: 'NOTICE',
-    info: 'DASHBOARD UPDATE',
+    info: 'UPDATE',
   };
 
   const toast = document.createElement('div');
@@ -395,11 +396,11 @@ function validateForm(form, rules) {
     } else if (rule.minLen && val.length < rule.minLen) {
       msg = `${rule.label} must be at least ${rule.minLen} characters.`;
     } else if (rule.mediaUrl && val && !isValidMediaPathOrUrl(val)) {
-      msg = `Enter a valid image URL (https://...) or upload a photo.`;
+      msg = `Please upload a photo or paste a valid photo link.`;
     } else if (rule.url && val && !isValidOptionalUrl(val)) {
-      msg = `Enter a valid URL starting with https:// or http://.`;
+      msg = `Please enter a valid web link starting with https://.`;
     } else if (rule.whatsapp && val && !isValidWhatsappOrUrl(val)) {
-      msg = `Enter a valid https://wa.me/... link or phone number.`;
+      msg = `Please enter a valid WhatsApp link or phone number.`;
     } else if (rule.nonNegativeInt && (val === '' || Number.isNaN(Number(val)) || Number(val) < 0)) {
       msg = `${rule.label} must be 0 or greater.`;
     }
@@ -415,10 +416,10 @@ function validateForm(form, rules) {
     focusInvalidField(firstInvalid);
     showToast(
       errorCount === 1
-        ? 'Please fix the highlighted field below.'
-        : `Please fix ${errorCount} highlighted fields below.`,
+        ? 'Please check the highlighted field below.'
+        : `Please check the ${errorCount} highlighted fields below.`,
       'error',
-      'VALIDATION ERROR'
+      'PLEASE CHECK'
     );
     return false;
   }
@@ -593,54 +594,30 @@ function slugify(str) {
   );
 }
 
-/**
- * Compresses & resizes uploaded photos in-browser (<canvas> -> max 1600px JPEG)
- * so phone camera uploads stay crisp and fast (<250 KB).
- */
-function compressImageFile(file, maxWidth = 1600, quality = 0.82, preserveAlpha = false) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read selected file.'));
-    reader.onload = () => {
-      if (preserveAlpha && file.type === 'image/svg+xml') {
-        resolve(reader.result);
-        return;
-      }
-      const img = new Image();
-      img.onerror = () => reject(new Error('Invalid image file.'));
-      img.onload = () => {
-        const scale = Math.min(1, maxWidth / Math.max(img.width, 1));
-        const w = Math.round(img.width * scale);
-        const h = Math.round(img.height * scale);
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        const outMime = preserveAlpha && file.type !== 'image/jpeg' ? 'image/png' : 'image/jpeg';
-        resolve(canvas.toDataURL(outMime, quality));
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-async function handleImageUpload(fileInput, urlInput, previewImg, labelEl) {
+async function handleImageUpload(fileInput, urlInput, previewImg, labelEl, cropOptions = {}) {
   const file = fileInput.files?.[0];
   if (!file) return;
 
   const originalText = labelEl.textContent;
-  labelEl.textContent = 'Compressing & uploading...';
 
   try {
-    const dataUrl = await compressImageFile(file);
+    const dataUrl = await openImageCropper(file, {
+      title: 'Crop Photo',
+      aspect: null,
+      maxSize: 1600,
+      quality: 0.84,
+      ...cropOptions,
+    });
+    if (!dataUrl) return;
+
+    labelEl.textContent = 'Adding photo...';
     previewImg.src = dataUrl;
     previewImg.hidden = false;
 
     if (state.localPreview) {
       urlInput.value = dataUrl;
-      labelEl.textContent = 'Image ready (local preview)';
+      clearFieldError(urlInput);
+      labelEl.textContent = 'Photo ready';
       return;
     }
 
@@ -659,40 +636,45 @@ async function handleImageUpload(fileInput, urlInput, previewImg, labelEl) {
       handleSessionExpired();
       return;
     }
-    if (!res.ok) throw new Error(data.error || 'Upload failed.');
+    if (!res.ok) throw new Error(data.error || 'Could not add that photo. Please try again.');
 
     urlInput.value = data.url;
     clearFieldError(urlInput);
-    labelEl.textContent = data.fallbackUsed
-      ? 'Uploaded via GitHub Fallback'
-      : `Uploaded (${data.savedTo?.join(' + ') || 'ready'})`;
-    showBanner(
-      data.fallbackUsed
-        ? 'Vercel Blob limit reached — image uploaded cleanly via GitHub fallback!'
-        : `Image uploaded cleanly to ${data.savedTo?.join(' + ')}.`,
-      'success'
-    );
+    labelEl.textContent = 'Photo added';
+    showBanner('Photo added successfully.', 'success');
   } catch (err) {
     labelEl.textContent = originalText;
-    showBanner(err.message || 'Image upload failed.', 'error');
+    showBanner(err.message || 'Could not add that photo. Please try again.', 'error');
+  } finally {
+    fileInput.value = '';
   }
 }
 
 newsImageFile.addEventListener('change', () =>
-  handleImageUpload(newsImageFile, newsImageUrl, newsImgPreview, newsUploadText)
+  handleImageUpload(newsImageFile, newsImageUrl, newsImgPreview, newsUploadText, {
+    title: 'Crop Photo',
+  })
 );
 heroImageFile.addEventListener('change', () =>
-  handleImageUpload(heroImageFile, heroImageUrl, heroImgPreview, heroUploadText)
+  handleImageUpload(heroImageFile, heroImageUrl, heroImgPreview, heroUploadText, {
+    title: 'Crop Photo',
+  })
 );
 honourImageFile.addEventListener('change', () =>
-  handleImageUpload(honourImageFile, honourImageUrl, honourImgPreview, honourUploadText)
+  handleImageUpload(honourImageFile, honourImageUrl, honourImgPreview, honourUploadText, {
+    title: 'Crop Photo',
+  })
 );
 aboutImageFile?.addEventListener('change', async () => {
-  await handleImageUpload(aboutImageFile, aboutImageUrl, aboutImgPreview, aboutUploadText);
+  await handleImageUpload(aboutImageFile, aboutImageUrl, aboutImgPreview, aboutUploadText, {
+    title: 'Crop Photo',
+  });
   updateAboutPreview();
 });
 memberImageFile?.addEventListener('change', () =>
-  handleImageUpload(memberImageFile, memberImageUrl, memberImgPreview, memberUploadText)
+  handleImageUpload(memberImageFile, memberImageUrl, memberImgPreview, memberUploadText, {
+    title: 'Crop Photo',
+  })
 );
 
 function syncLogoPreviews(url) {
@@ -706,22 +688,31 @@ siteLogoUrl?.addEventListener('input', () => syncLogoPreviews(siteLogoUrl.value.
 resetLogoBtn?.addEventListener('click', () => {
   siteLogoUrl.value = DEFAULT_SITE_SETTINGS.logo;
   syncLogoPreviews(DEFAULT_SITE_SETTINGS.logo);
-  siteLogoUploadText.textContent = 'Upload Main Club Logo (PNG / SVG / WebP)';
+  siteLogoUploadText.textContent = 'Upload Club Logo';
 });
 
 siteLogoFile?.addEventListener('change', async () => {
   const file = siteLogoFile.files?.[0];
   if (!file) return;
   const origText = siteLogoUploadText.textContent;
-  siteLogoUploadText.textContent = 'Optimizing & uploading crest...';
 
   try {
-    const dataUrl = await compressImageFile(file, 512, 0.92, true);
+    const dataUrl = await openImageCropper(file, {
+      title: 'Crop Logo',
+      aspect: 1,
+      maxSize: 512,
+      quality: 0.92,
+      preserveAlpha: true,
+      circleGuide: true,
+    });
+    if (!dataUrl) return;
+
+    siteLogoUploadText.textContent = 'Adding logo...';
     syncLogoPreviews(dataUrl);
 
     if (state.localPreview) {
       siteLogoUrl.value = dataUrl;
-      siteLogoUploadText.textContent = 'Logo ready (local preview)';
+      siteLogoUploadText.textContent = 'Logo ready';
       return;
     }
 
@@ -735,15 +726,15 @@ siteLogoFile?.addEventListener('change', async () => {
       }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Logo upload failed.');
+    if (!res.ok) throw new Error(data.error || 'Could not add the logo. Please try again.');
 
     siteLogoUrl.value = data.url;
     syncLogoPreviews(data.url);
-    siteLogoUploadText.textContent = `Uploaded (${data.savedTo?.join(' + ') || 'ready'})`;
-    showBanner('Club logo uploaded! Click "Apply Brand & Footer" then "Publish Live".', 'success');
+    siteLogoUploadText.textContent = 'Logo added';
+    showBanner('Club logo added! Click "Save Brand & Footer Settings" to update the site.', 'success');
   } catch (err) {
     siteLogoUploadText.textContent = origText;
-    showBanner(err.message || 'Logo upload failed.', 'error');
+    showBanner(err.message || 'Could not add the logo. Please try again.', 'error');
   } finally {
     siteLogoFile.value = '';
   }
@@ -884,11 +875,11 @@ function resetNewsForm() {
   newsForm.reset();
   newsEditId.value = '';
   newsFormHeading.textContent = 'Add News Article';
-  newsSubmitLabel.textContent = 'Save to Draft & Ready to Publish';
+  newsSubmitLabel.textContent = 'Save & Publish News';
   resetNewsFormBtn.hidden = true;
   newsImgPreview.hidden = true;
   if (newsNeDetails) newsNeDetails.open = false;
-  newsUploadText.textContent = 'Upload Cover Image (auto-compressed)';
+  newsUploadText.textContent = 'Upload Cover Photo';
 }
 resetNewsFormBtn.addEventListener('click', resetNewsForm);
 
@@ -1014,7 +1005,7 @@ newsForm.addEventListener('submit', async (e) => {
   renderAllLists();
   await publishLiveContent(
     `save news "${titleEn.slice(0, 48)}"`,
-    `News "${titleEn}" saved & published live in English & नेपाली!`,
+    `News "${titleEn}" is now live!`,
     newsForm.querySelector('button[type="submit"]')
   );
 });
@@ -1315,7 +1306,7 @@ honourForm.addEventListener('submit', async (e) => {
   renderAllLists();
   await publishLiveContent(
     `save honour "${titleEn.slice(0, 48)}"`,
-    `Honour "${titleEn}" saved & published live in English & नेपाली!`,
+    `Honour "${titleEn}" is now live!`,
     honourForm.querySelector('button[type="submit"]')
   );
 });
@@ -1427,10 +1418,16 @@ aboutInlineImageFile?.addEventListener('change', async () => {
   const file = aboutInlineImageFile.files?.[0];
   if (!file) return;
   const orig = aboutInlineUploadLabel.textContent;
-  aboutInlineUploadLabel.textContent = 'Uploading...';
 
   try {
-    const dataUrl = await compressImageFile(file);
+    const dataUrl = await openImageCropper(file, {
+      title: 'Crop Photo',
+      maxSize: 1600,
+      quality: 0.84,
+    });
+    if (!dataUrl) return;
+
+    aboutInlineUploadLabel.textContent = 'Adding photo...';
     let url = dataUrl;
 
     if (!state.localPreview) {
@@ -1440,9 +1437,9 @@ aboutInlineImageFile?.addEventListener('change', async () => {
         body: JSON.stringify({ action: 'uploadImage', filename: file.name, dataUrl }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Image upload failed.');
+      if (!res.ok) throw new Error(data.error || 'Could not add that photo. Please try again.');
       url = data.url;
-      showBanner(`Inline MDX image uploaded to ${data.savedTo?.join(' + ')}.`, 'success');
+      showBanner('Photo added to your story.', 'success');
     }
 
     const cleanCaption = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
@@ -1451,7 +1448,7 @@ aboutInlineImageFile?.addEventListener('change', async () => {
       `\n<ImageCard src="${url}" caption="${cleanCaption}" />\n\n`
     );
   } catch (err) {
-    showBanner(err.message || 'Inline image upload failed.', 'error');
+    showBanner(err.message || 'Could not add that photo. Please try again.', 'error');
   } finally {
     aboutInlineUploadLabel.textContent = orig;
     aboutInlineImageFile.value = '';
@@ -1466,9 +1463,9 @@ aboutMdxFileImport?.addEventListener('change', async () => {
     const target = getActiveAboutTextarea();
     target.value = text;
     updateAboutPreview();
-    showBanner(`Imported ${file.name} into ${activeAboutMdxLang.toUpperCase()} MDX editor.`, 'success');
+    showBanner(`Loaded ${file.name} into the editor.`, 'success');
   } catch {
-    showBanner('Could not read the selected MDX file.', 'error');
+    showBanner('Could not open that file. Please try again.', 'error');
   } finally {
     aboutMdxFileImport.value = '';
   }
@@ -1517,7 +1514,7 @@ aboutForm?.addEventListener('submit', async (e) => {
   markDirty();
   await publishLiveContent(
     'update About Us page (MDX)',
-    'About Us (MDX) saved & published live to /about!',
+    'About Us page updated!',
     aboutForm.querySelector('button[type="submit"]')
   );
 });
@@ -1710,7 +1707,7 @@ memberForm?.addEventListener('submit', async (e) => {
   renderAllLists();
   await publishLiveContent(
     `save team member "${name}"`,
-    `Team member "${name}" saved & published live to /about in English & नेपाली!`,
+    `Team member "${name}" saved!`,
     memberForm.querySelector('button[type="submit"]')
   );
 });
@@ -1831,7 +1828,7 @@ function renderMatchesList() {
       list.splice(idx, 1);
       markDirty();
       renderAllLists();
-      showToast('Match removed from schedule.', 'info');
+      showToast('Match removed. Click "Publish Live" to save.', 'info');
     });
 
     matchesItemsList.appendChild(row);
@@ -1894,8 +1891,8 @@ matchForm?.addEventListener('submit', async (e) => {
   resetMatchForm();
   renderAllLists();
   await publishLiveContent(
-    `save match vs "${oppEn.slice(0, 42)}"`,
-    `Match vs ${oppEn} saved & published live with 4-stage auto reminders!`,
+    `save match vs "${opponentEn.slice(0, 42)}"`,
+    `Match vs ${opponentEn} saved with matchday reminders!`,
     matchForm.querySelector('button[type="submit"]')
   );
 });
@@ -2002,7 +1999,7 @@ siteSettingsForm?.addEventListener('submit', async (e) => {
   markDirty();
   await publishLiveContent(
     'update brand logo & footer settings',
-    'Brand logo & footer saved & published live across every page!',
+    'Club logo and footer updated!',
     siteSettingsForm.querySelector('button[type="submit"]')
   );
 });
@@ -2027,7 +2024,7 @@ statsForm.addEventListener('submit', async (e) => {
   markDirty();
   await publishLiveContent(
     'update club stats',
-    'Club stats saved & published live!',
+    'Club numbers updated!',
     statsForm.querySelector('button[type="submit"]')
   );
 });
@@ -2073,26 +2070,17 @@ async function publishLiveContent(customSummary, successMessage, triggerBtn = pu
       handleSessionExpired();
       return false;
     }
-    if (!res.ok) throw new Error(data.error || 'Publish failed.');
+    if (!res.ok) throw new Error(data.error || 'Could not save right now. Please try again.');
 
     saveContentCache(state.content);
     clearDirty();
-    const timingMsg = data.fallbackUsed
-      ? 'Vercel Blob free-tier limit hit — automatically saved via GitHub fallback! Live via GitHub CDN immediately and Vercel auto-deploy.'
-      : data.instant
-        ? data.savedTo?.includes('github')
-          ? 'Live instantly via Vercel Blob and mirrored to GitHub backup!'
-          : 'Live instantly via Vercel Blob!'
-        : 'Committed to GitHub — live via GitHub CDN & Vercel auto-deploy!';
     showBanner(
-      successMessage
-        ? `${successMessage} (${data.savedTo.join(' + ')}). ${timingMsg}`
-        : `Published cleanly by ${data.updatedBy} (${data.savedTo.join(' + ')}). ${timingMsg}`,
+      successMessage || 'Your changes are now live on the website!',
       'success'
     );
     return true;
   } catch (err) {
-    showBanner(err.message || 'Failed to publish.', 'error');
+    showBanner(err.message || 'Could not save right now. Please try again.', 'error');
     return false;
   } finally {
     if (publishAllBtn) publishAllBtn.disabled = false;
@@ -2167,13 +2155,13 @@ async function enterDashboard(user, storageMode, localPreview = false, role = nu
     : `Signed in as ${user}${roleSuffix}`;
 
   const modeLabels = {
-    'blob+github': 'Vercel Blob + GitHub Failover',
-    blob: 'Vercel Blob Only',
-    github: 'GitHub Mode (Zero Vercel Quota)',
-    local: 'Local Preview',
-    unconfigured: 'Setup Env Vars',
+    'blob+github': 'Live Sync',
+    blob: 'Live Sync',
+    github: 'Live Sync',
+    local: 'Preview Mode',
+    unconfigured: 'Not Connected',
   };
-  storagePill.textContent = modeLabels[storageMode] || storageMode;
+  storagePill.textContent = modeLabels[storageMode] || 'Live Sync';
 
   const loaded = await loadClubContent();
   state.content = loaded.content;
@@ -2242,8 +2230,8 @@ loginForm.addEventListener('submit', async (e) => {
         window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
       throw new Error(
         isLocal
-          ? 'Could not reach local /api/auth. Restart npm run dev or use Local Preview Mode below.'
-          : 'Authentication service returned an unexpected response.'
+          ? 'Could not connect to sign-in. Try refreshing or use Preview Mode below.'
+          : 'Could not sign in right now. Please try again.'
       );
     }
 
@@ -2321,10 +2309,10 @@ async function checkInitialAuth() {
         authStatusPill.hidden = false;
         if (data.configured) {
           authStatusPill.classList.remove('is-warn');
-          authStatusText.textContent = 'Operator Auth Active · Signed HttpOnly Cookie';
+          authStatusText.textContent = 'Ready to sign in';
         } else {
           authStatusPill.classList.add('is-warn');
-          authStatusText.textContent = 'Set DASHBOARD_USERS in .env or Vercel Env Vars';
+          authStatusText.textContent = 'Dashboard sign-in is not set up yet';
         }
       }
 

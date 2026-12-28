@@ -114,7 +114,8 @@ async function persistLiveContent(content, summary) {
       console.error('Cron Blob write failed (falling back to GitHub):', blobWarning);
       if (!hasGithub) {
         if (isQuotaOrRateError(err)) {
-          throw new Error('Vercel Blob free-tier quota exceeded and GITHUB_TOKEN is not configured.');
+          console.error('Cron Blob free-tier quota exceeded and GITHUB_TOKEN is not configured.');
+          throw new Error('Could not save match reminders right now.');
         }
         throw err;
       }
@@ -266,6 +267,7 @@ export default async function handler(req, res) {
       upcomingMilestones,
     });
   } catch (err) {
-    return res.status(500).json({ error: err?.message || 'Cron check failed.' });
+    console.error('Cron check error:', err?.message || err);
+    return res.status(500).json({ error: 'Could not check match reminders right now.' });
   }
 }

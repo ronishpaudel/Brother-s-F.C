@@ -91,9 +91,9 @@ export default async function handler(req, res) {
 
     if (!result.ok) {
       if (result.reason === 'not_configured') {
+        console.error('Auth API: DASHBOARD_USERS / ADMIN_PASSWORD not configured.');
         return res.status(503).json({
-          error:
-            'Dashboard login is not configured yet. Add DASHBOARD_USERS (or ADMIN_PASSWORD) in Vercel Environment Variables.',
+          error: 'Dashboard sign-in is not set up yet. Please contact the site manager.',
         });
       }
       recordFailure(rateKey);

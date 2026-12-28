@@ -35,14 +35,14 @@ export default async function handler(req, res) {
 
   const session = verifySession(req);
   if (!session) {
-    return res.status(401).json({ error: 'Unauthorized. Please sign in to /dashboard.' });
+    return res.status(401).json({ error: 'Your session ended. Please sign in again.' });
   }
 
   const { hasBlob, hasGithub, mode } = getStorageCapabilities();
   if (!hasBlob && !hasGithub) {
+    console.error('Publish API: neither BLOB_READ_WRITE_TOKEN nor GITHUB_TOKEN is configured.');
     return res.status(503).json({
-      error:
-        'No storage backend configured. Add BLOB_READ_WRITE_TOKEN (instant) and/or GITHUB_TOKEN in Vercel Environment Variables.',
+      error: 'Saving is not available right now. Please try again later.',
     });
   }
 
@@ -52,23 +52,23 @@ export default async function handler(req, res) {
   if (body.action === 'uploadImage') {
     const { dataUrl, filename } = body;
     if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
-      return res.status(400).json({ error: 'Invalid image payload.' });
+      return res.status(400).json({ error: 'Please choose a valid photo and try again.' });
     }
 
     const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
     if (!match) {
-      return res.status(400).json({ error: 'Malformed base64 image.' });
+      return res.status(400).json({ error: 'Could not read that photo. Please pick another one.' });
     }
 
     const mime = match[1].toLowerCase();
     const base64Data = match[2];
     if (!ALLOWED_MIME.has(mime)) {
-      return res.status(400).json({ error: 'Only JPEG, PNG, and WebP images are supported.' });
+      return res.status(400).json({ error: 'Please choose a JPG, PNG, or WebP photo.' });
     }
 
     const buffer = Buffer.from(base64Data, 'base64');
     if (buffer.byteLength > MAX_IMAGE_BYTES) {
-      return res.status(413).json({ error: 'Image is too large (max 2.5 MB after compression).' });
+      return res.status(413).json({ error: 'This photo is too large. Please pick a smaller photo.' });
     }
 
     const ext = extFromMime(mime);
@@ -93,10 +93,8 @@ export default async function handler(req, res) {
         blobWarning = err?.message || 'Vercel Blob upload failed';
         console.error('Vercel Blob upload error (falling back to GitHub):', blobWarning);
         if (!hasGithub) {
-          const hint = isQuotaOrRateError(err)
-            ? 'Vercel Blob free-tier quota exceeded. Add GITHUB_TOKEN in Vercel env vars for automatic GitHub fallback.'
-            : `Image upload failed: ${blobWarning}`;
-          return res.status(503).json({ error: hint });
+          console.error('Upload failed (no GitHub fallback):', isQuotaOrRateError(err) ? 'quota/rate' : blobWarning);
+          return res.status(503).json({ error: 'Could not save the photo right now. Please try again later.' });
         }
         fallbackUsed = true;
       }
@@ -120,7 +118,8 @@ export default async function handler(req, res) {
         savedTo.push('github');
       } catch (err) {
         if (!publicUrl) {
-          return res.status(500).json({ error: `Image upload failed on both Vercel Blob and GitHub: ${err.message}` });
+          console.error('Image upload failed on both Vercel Blob and GitHub:', err.message);
+          return res.status(500).json({ error: 'Could not save the photo right now. Please try again.' });
         }
         // If Blob already succeeded, keep going even if GitHub mirror had a hiccup
         console.error('GitHub image backup warning:', err.message);
@@ -175,10 +174,8 @@ export default async function handler(req, res) {
         blobWarning = err?.message || 'Vercel Blob write failed';
         console.error('Vercel Blob publish error (falling back to GitHub):', blobWarning);
         if (!hasGithub) {
-          const hint = isQuotaOrRateError(err)
-            ? 'Vercel Blob free-tier limit exceeded. Add GITHUB_TOKEN in Vercel env vars for automatic GitHub fallback.'
-            : `Failed to publish to Vercel Blob: ${blobWarning}`;
-          return res.status(503).json({ error: hint });
+          console.error('Publish failed (no GitHub fallback):', isQuotaOrRateError(err) ? 'quota/rate' : blobWarning);
+          return res.status(503).json({ error: 'Could not save your changes right now. Please try again later.' });
         }
         fallbackUsed = true;
       }
@@ -196,8 +193,9 @@ export default async function handler(req, res) {
         savedTo.push('github');
       } catch (err) {
         if (!instant) {
+          console.error('Failed to publish to both Vercel Blob and GitHub:', err.message);
           return res.status(500).json({
-            error: `Failed to publish to both Vercel Blob and GitHub: ${err.message}`,
+            error: 'Could not save your changes right now. Please try again.',
           });
         }
         console.error('GitHub JSON mirror warning:', err.message);
