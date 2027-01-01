@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-27T11:58:13.233Z",
-  "updatedBy": "github-actions-cron",
+  "updatedAt": "2027-01-01T15:05:00.175Z",
+  "updatedBy": "admin",
   "stats": {
     "finals": 5,
     "podiums": 2,
@@ -714,29 +714,7 @@
       "link": ""
     }
   ],
-  "matches": [
-    {
-      "id": "match-fc-snagari-my5hnnm1",
-      "opponent": {
-        "en": "Fc snagari",
-        "ne": "एफसी नागरी"
-      },
-      "competition": {
-        "en": "Khajura goldcup",
-        "ne": "खजुरा गोल्डकप"
-      },
-      "venue": {
-        "en": "Khajura ground d gau",
-        "ne": "खजुरा मैदान गौ"
-      },
-      "kickoffAt": "2026-12-27T14:00:00+05:45",
-      "status": "completed",
-      "alertsEnabled": true,
-      "sentAlerts": {
-        "30m": "2026-12-27T07:46:23.607Z"
-      }
-    }
-  ],
+  "matches": [],
   "about": {
     "kicker": {
       "en": "EST. 2074/08/21 BS · KHAJURA-4, BANKE, LUMBINI PROVINCE, NEPAL",
